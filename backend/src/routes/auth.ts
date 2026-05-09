@@ -27,11 +27,11 @@ router.post('/login', async (req, res) => {
       { expiresIn: '7d' }
     );
 
-    res.json({
-      accessToken,
-      refreshToken,
-      user: { id: user.id, email: user.email, name: user.name, role: user.role },
-    });
+res.json({
+  accessToken,
+  refreshToken,
+  user: { id: user.id, email: user.email, name: user.name, role: user.role, avatarUrl: user.avatarUrl },
+});
   } catch (error) {
     res.status(500).json({ error: 'Login failed' });
   }
@@ -66,10 +66,10 @@ router.get('/me', async (req, res) => {
   try {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
-      select: { id: true, email: true, name: true, role: true },
-    });
+const user = await prisma.user.findUnique({
+  where: { id: decoded.userId },
+  select: { id: true, email: true, name: true, role: true, avatarUrl: true },
+});
     if (!user) return res.status(401).json({ error: 'User not found' });
     res.json(user);
   } catch {

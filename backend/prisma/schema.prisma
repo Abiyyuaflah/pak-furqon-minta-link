@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "./generated/client"
 }
 
 datasource db {
@@ -26,10 +27,15 @@ model Page {
   id          String   @id @default(cuid())
   slug        String   @unique
   title       String
+  content     String?  @db.Text
   metaTitle   String?
   metaDesc    String?
   isPublished Boolean  @default(false)
-  sections    Json
+  phone       String?
+  email       String?
+  address     String?
+  mapsUrl     String?
+  sections    Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   updatedBy   String?
@@ -86,4 +92,30 @@ model SiteConfig {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+model PartnerLogo {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model DocumentationGallery {
+  id        String   @id @default(cuid())
+  title     String
+  url       String
+  isActive  Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model ExperiencePartner {
+  id        String   @id @default(cuid())
+  year      String
+  category  String
+  logoUrl   String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
 }

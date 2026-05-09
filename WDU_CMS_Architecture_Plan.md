@@ -620,7 +620,7 @@ CONTACT_EMAIL_TO=wahanadata@yahoo.com
 # App
 CLIENT_URL=https://wdu.co.id
 NODE_ENV=production
-PORT=3001
+PORT=3002
 ```
 
 ---

@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
+import { verifyAdmin } from '../middleware/auth';
 
 const router = Router();
 const prisma = new PrismaClient();
 
-router.get('/', async (req, res) => {
+router.get('/', verifyAdmin, async (req, res) => {
   const projects = await prisma.project.findMany({
     where: req.query.highlight === 'true' ? { isHighlight: true } : undefined,
     orderBy: { order: 'asc' },
@@ -12,13 +13,13 @@ router.get('/', async (req, res) => {
   res.json(projects);
 });
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', verifyAdmin, async (req, res) => {
   const project = await prisma.project.findUnique({ where: { id: req.params.id } });
   if (!project) return res.status(404).json({ error: 'Project not found' });
   res.json(project);
 });
 
-router.post('/', async (req, res) => {
+router.post('/', verifyAdmin, async (req, res) => {
   const { title, client, category, year, description, imageUrl, isHighlight } = req.body;
   const maxOrder = await prisma.project.aggregate({ _max: { order: true } });
   const project = await prisma.project.create({
@@ -30,7 +31,7 @@ router.post('/', async (req, res) => {
   res.json(project);
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', verifyAdmin, async (req, res) => {
   const { title, client, category, year, description, imageUrl, isHighlight } = req.body;
   const project = await prisma.project.update({
     where: { id: req.params.id },
@@ -39,7 +40,7 @@ router.put('/:id', async (req, res) => {
   res.json(project);
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', verifyAdmin, async (req, res) => {
   await prisma.project.delete({ where: { id: req.params.id } });
   res.json({ success: true });
 });
