@@ -84,7 +84,7 @@ const Navbar = () => {
               href={profilePdf}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-col items-center justify-center bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-900 text-white px-7 py-3 rounded-xl leading-snug transition-all hover:scale-105 active:scale-95 shadow-md"
+              className="inline-flex flex-col items-center justify-center bg-emerald-600 text-white px-7 py-3 rounded-xl leading-snug transition-all hover:bg-emerald-700 hover:scale-105 active:scale-95 shadow-md"
             >
               <span className="text-[11px] uppercase tracking-wider font-bold opacity-90">
                 Download
@@ -148,7 +148,7 @@ const Navbar = () => {
                 href={profilePdf}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full bg-gradient-to-r from-emerald-500 to-emerald-800 text-white py-4 rounded-xl font-bold flex flex-col items-center"
+                className="w-full bg-emerald-600 text-white py-4 rounded-xl font-bold flex flex-col items-center hover:bg-emerald-700 transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 <span className="text-xs">Download</span>
