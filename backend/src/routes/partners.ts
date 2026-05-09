@@ -1,8 +1,7 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../lib/prisma';
 import { verifyAdmin } from '../middleware/auth';
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // Public: Get all partners (for ExperiencePage)
 router.get('/', async (req, res) => {

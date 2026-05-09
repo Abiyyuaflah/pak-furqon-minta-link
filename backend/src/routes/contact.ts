@@ -1,9 +1,8 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../lib/prisma';
 import { verifyAdmin, verifySuperAdmin } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 router.post('/', async (req, res) => {
   try {

@@ -1,11 +1,10 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../lib/prisma';
 import { uploadGallery } from '../middleware/upload';
 import { Request, Response } from 'express';
 import { verifyAdmin } from '../middleware/auth';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // Get media with optional type filter
 router.get('/', verifyAdmin, async (req: Request, res: Response) => {

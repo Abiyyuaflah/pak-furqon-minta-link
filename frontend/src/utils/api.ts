@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_URL) || 'http://localhost:5000/api',
+  baseURL: (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_URL) || 'http://localhost:3001/api/v1',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -19,7 +19,10 @@ api.interceptors.request.use((config) => {
       }
     }
   } catch (error) {
-    console.error('Error reading auth token from storage:', error);
+    const accessToken = localStorage.getItem('accessToken');
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
   }
   return config;
 });

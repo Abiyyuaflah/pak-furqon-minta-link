@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "./generated/client"
 }
 
 datasource db {
@@ -19,6 +18,7 @@ model User {
   passwordHash String
   name         String
   role         Role     @default(EDITOR)
+  avatarUrl    String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -42,14 +42,23 @@ model Page {
 }
 
 model Service {
-  id          String   @id @default(cuid())
-  title       String
-  description String
-  icon        String?
-  order       Int      @default(0)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  title            String
+  shortDescription String
+  fullDescription  String?
+  icon             String?
+  order            Int      @default(0)
+  isActive         Boolean  @default(true)
+  features         String[]
+  benefits         String[]
+  process          Json?
+  technologies     Json?
+  pricing          Json?
+  gallery          String[]
+  faqs             Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 model Project {
@@ -85,6 +94,7 @@ model ContactMessage {
   subject   String?
   message   String
   isRead    Boolean  @default(false)
+  isReplied Boolean  @default(false)
   createdAt DateTime @default(now())
 }
 
@@ -94,12 +104,18 @@ model SiteConfig {
   updatedAt DateTime @updatedAt
 }
 
-model PartnerLogo {
+model Partner {
   id        String   @id @default(cuid())
   name      String
-  url       String
+  category  String
+  logo      String?
+  image     String?
+  website   String?
   isActive  Boolean  @default(true)
+  year      String?
+  order     Int      @default(0)
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model DocumentationGallery {
@@ -118,4 +134,29 @@ model ExperiencePartner {
   logoUrl   String
   order     Int      @default(0)
   createdAt DateTime @default(now())
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  page      String
+  referrer  String?
+  userAgent String?
+  country   String?
+  city      String?
+  device    String   @default("desktop")
+  browser   String?
+  os        String?
+  isUnique  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model DailyStats {
+  id        String   @id @default(cuid())
+  date      DateTime @unique
+  pageViews Int      @default(0)
+  visitors  Int      @default(0)
+  topPages  Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

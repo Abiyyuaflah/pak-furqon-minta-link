@@ -1,11 +1,10 @@
 import express from 'express';
 import upload, { uploadDocument, uploadPartnerLogo } from '../middleware/upload';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../lib/prisma';
 import { Request, Response } from 'express';
 import { verifyAdmin } from '../middleware/auth';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 router.post('/', verifyAdmin, upload.single('avatar'), (req: Request, res: Response) => {
   try {
