@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import Footer from '../components/Footer';
+import Hero from '../components/Hero';
 import api from '../utils/api';
 
 interface Project {
@@ -58,9 +59,21 @@ const ExperiencePage: React.FC = () => {
     };
 
     useEffect(() => {
-        api.get('/pages/pengalaman').then(res => setCms(res.data?.sections || {})).catch(() => {});
+        api.get('/pages/public/pengalaman').then(res => setCms(res.data?.sections || {})).catch(() => {});
         api.get('/projects').then(res => setProjects(res.data)).catch(() => {});
     }, []);
+
+    // Prepare Hero Data
+    const heroProps = useMemo(() => {
+        const rawTitle = get('hero_title', 'Jejak Kolaborasi\nDan Kepercayaan');
+        const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
+        
+        return {
+            headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
+            description: (get('hero_body', 'Kami bangga telah bermitra dengan berbagai institusi pemerintah dan swasta dalam mewujudkan transformasi data yang berdampak nyata bagi masyarakat.')).replace(/<[^>]*>?/gm, ''),
+            carouselImages: get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/1384bbe7-3362-446d-b989-77114335e7ea-scaled.jpg') ? [get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/1384bbe7-3362-446d-b989-77114335e7ea-scaled.jpg')] : undefined
+        };
+    }, [cms]);
 
     const groupedData = projects.length > 0 
         ? projects.reduce((acc, p) => {
@@ -96,24 +109,7 @@ const ExperiencePage: React.FC = () => {
         <div className="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
             <main>
                 {/* Hero Section */}
-                <section className="relative min-h-screen flex items-center overflow-hidden text-white">
-                    <div className="absolute inset-0 z-0">
-                        <img alt="Meeting" className="w-full h-full object-cover" src={get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/1384bbe7-3362-446d-b989-77114335e7ea-scaled.jpg')}></img>
-                        <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/80 via-emerald-900/50 to-transparent"></div>
-                    </div>
-                    <div className="relative z-10 max-w-7xl mx-auto px-8 w-full">
-                        <span className="label-md inline-block mb-4 text-emerald-100 font-bold tracking-[0.2em] uppercase reveal-down">{get('hero_subtitle', 'Intelligence • Strategy • Growth')}</span>
-                        <h1 className="text-6xl md:text-7xl font-bold tracking-tighter mb-6 leading-[1.1] reveal-left">{get('hero_title', 'The Authority in Data Consulting.')}</h1>
-                        <div 
-                            className="text-lg md:text-xl text-white/90 leading-relaxed font-light mb-10 max-w-xl reveal-left delay-200 space-y-4"
-                            dangerouslySetInnerHTML={{ __html: get('hero_body', 'Wahana Data Utama memberikan solusi strategis berbasis data untuk masa depan bisnis Anda yang berkelanjutan dan terukur.') }}
-                        />
-                    </div>
-                    <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce text-white/50">
-                        <span className="text-xs uppercase tracking-widest mb-2 font-semibold">Scroll</span>
-                        <span className="material-symbols-outlined">expand_more</span>
-                    </div>
-                </section>
+                <Hero data={heroProps} />
 
                 <section className="py-16 bg-gray-50" id="experience">
                     <div className="max-w-7xl mx-auto px-8">

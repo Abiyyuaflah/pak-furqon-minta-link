@@ -8,7 +8,7 @@ const Navbar = () => {
   const [profilePdf, setProfilePdf] = useState('#');
 
   useEffect(() => {
-    axios.get('/api/v1/config').then(res => {
+    axios.get('/api/v1/config/public').then(res => {
       const pdf = res.data.find((item: any) => item.key === 'company_profile_pdf');
       if (pdf && pdf.value) {
         setProfilePdf(pdf.value);

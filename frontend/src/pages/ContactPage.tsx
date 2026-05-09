@@ -1,12 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Footer from '../components/Footer';
+import Hero from '../components/Hero';
+import api from '../utils/api';
 
 const ContactPage: React.FC = () => {
+  const [cms, setCms] = useState<Record<string, string>>({});
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
-  React.useEffect(() => {
+  useEffect(() => {
+    api.get('/pages/public/kontak').then(res => setCms(res.data?.sections || {})).catch(() => {});
+  }, []);
+
+  const get = (key: string, fallback: string) => cms[key] || fallback;
+
+  // Prepare Hero Data
+  const heroProps = useMemo(() => {
+    const rawTitle = get('hero_title', 'Ayo Mulai\nDiskusi Strategis');
+    const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
+    
+    return {
+      headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
+      description: (get('hero_subtitle', 'Hubungi tim ahli kami untuk konsultasi mengenai kebutuhan riset, pengolahan data, atau solusi IT yang tepat bagi tantangan bisnis Anda saat ini.')).replace(/<[^>]*>?/gm, ''),
+      carouselImages: get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/91ff19eb-9bae-41be-bd79-86c09efa26ae.jpg') ? [get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/91ff19eb-9bae-41be-bd79-86c09efa26ae.jpg')] : undefined
+    };
+  }, [cms]);
+
+  useEffect(() => {
     const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -45,24 +66,8 @@ const ContactPage: React.FC = () => {
 
   return (
     <div className="bg-surface text-on-surface antialiased">
-      {/* Hero Section - Full Photo */}
-      <header className="relative h-[500px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img
-            alt="Hubungi Kami"
-            className="w-full h-full object-cover brightness-75 transition-transform duration-1000 hover:scale-105"
-            src="https://wahanadata.co.id/wp-content/uploads/2025/01/91ff19eb-9bae-41be-bd79-86c09efa26ae.jpg"
-          />
-          <div className="absolute inset-0 bg-emerald-950/40 backdrop-blur-[1px]"></div>
-        </div>
-        <div className="relative z-10 text-center px-8">
-          <span className="text-emerald-100 font-bold tracking-[0.3em] uppercase mb-4 block reveal-down">Connect With Us</span>
-          <h1 className="text-5xl md:text-7xl font-black text-white uppercase tracking-tighter drop-shadow-2xl mb-6 reveal-up">
-            Silahkan Hubungi Kami
-          </h1>
-          <div className="w-24 h-2 bg-emerald-500 mx-auto rounded-full shadow-lg reveal-up delay-200"></div>
-        </div>
-      </header>
+      {/* Hero Section */}
+      <Hero data={heroProps} />
 
       {/* Content Row: Office Info */}
       <section className="py-24 bg-surface-container-low overflow-hidden">

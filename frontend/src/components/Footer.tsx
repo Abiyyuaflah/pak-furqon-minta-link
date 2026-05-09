@@ -13,7 +13,7 @@ const Footer: React.FC = () => {
   });
 
   useEffect(() => {
-    axios.get('/api/v1/config').then(res => {
+    axios.get('/api/v1/config/public').then(res => {
       const map = res.data.reduce((acc: any, item: any) => {
         acc[item.key] = item.value;
         return acc;

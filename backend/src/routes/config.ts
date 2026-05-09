@@ -6,6 +6,16 @@ import * as path from 'path';
 
 const router = Router();
 
+// Public endpoint - get all configs (no auth required)
+router.get('/public', async (req, res) => {
+  try {
+    const configs = await prisma.siteConfig.findMany();
+    res.json(configs);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 router.get('/', verifyAdmin, async (req, res) => {
   try {
     const configs = await prisma.siteConfig.findMany();

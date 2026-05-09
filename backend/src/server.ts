@@ -16,6 +16,7 @@ import mediaRoutes from './routes/media';
 import partnerRoutes from './routes/partners';
 import contentRoutes from './routes/content';
 import analyticsRoutes from './routes/analytics';
+import galleryRoutes from './routes/gallery';
 
 dotenv.config();
 
@@ -57,6 +58,7 @@ app.use('/api/v1/media', mediaRoutes);
 app.use('/api/v1/partners', partnerRoutes);
 app.use('/api/v1/content', contentRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
+app.use('/api/v1/gallery', galleryRoutes);
 
 app.get('/api/v1/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

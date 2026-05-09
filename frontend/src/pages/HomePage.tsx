@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, useMemo } from 'react';
 import Footer from '../components/Footer';
+import Hero from '../components/Hero';
 import api from '../utils/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
@@ -26,7 +27,7 @@ const HomePage = () => {
 
   // Fetch CMS content for home page
   useEffect(() => {
-    api.get('/pages/home')
+    api.get('/pages/public/home')
       .then((res: any) => {
         const sections = res.data?.sections || {};
         setPageContent(sections);
@@ -41,10 +42,14 @@ const HomePage = () => {
       })
       .catch(() => {});
 
-    // Fetch active clients
-    api.get('/clients')
+    // Fetch active partners (formerly clients)
+    api.get('/partners', { params: { active: 'true' } })
       .then((res: any) => {
-        setClients(res.data);
+        const mappedPartners = res.data.map((p: any) => ({
+          ...p,
+          logoUrl: p.logo || p.image || '', // Ensure compatibility with Client interface
+        }));
+        setClients(mappedPartners);
       })
       .catch(() => {});
 
@@ -61,6 +66,19 @@ const HomePage = () => {
 
   // Helper: get CMS value or fallback
   const cms = (key: string, fallback: string) => pageContent[key] || fallback;
+
+  // Prepare Hero Data from CMS
+  const heroProps = useMemo(() => {
+    const rawTitle = pageContent['hero_title'] || 'Data Terpadu,\nSolusi Cerdas\nHasil Maksimal';
+    // Strip HTML if any (simple regex)
+    const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
+    
+    return {
+      headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
+      description: (pageContent['hero_subtitle'] || 'Kami mengubah kompleksitas data menjadi wawasan strategis yang mendorong pertumbuhan bisnis Anda melalui teknologi analisis mutakhir.').replace(/<[^>]*>?/gm, ''),
+      carouselImages: pageContent['hero_image'] ? [pageContent['hero_image']] : undefined
+    };
+  }, [pageContent]);
 
   useEffect(() => {
     const slider = sliderRef.current;
@@ -216,35 +234,8 @@ const HomePage = () => {
   return (
     <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased">
       {/* 1. Hero Section */}
-      <header className="relative min-h-screen flex items-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img
-            alt="Professional corporate meeting"
-            className="w-full h-full object-cover"
-            src={cms('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/a3f30e87-3b43-418b-b4ba-4529ed4e895a.jpg')}
-          />
-          <div className="absolute inset-0 bg-emerald-950/70"></div>
-        </div>
-        <div className="relative z-10 max-w-7xl mx-auto px-8 w-full">
-          <div className="w-full">
-            <h1 className="text-5xl md:text-7xl font-extrabold text-white leading-[1.1] mb-8 tracking-tight reveal-left [&>p]:m-0">
-              {pageContent['hero_title'] ? (
-                <span dangerouslySetInnerHTML={{ __html: pageContent['hero_title'] }} />
-              ) : (
-                <>Data Terpadu, Solusi Cerdas, <span className="text-emerald-400">Hasil Maksimal</span></>
-              )}
-            </h1>
-            <div 
-              className="text-lg md:text-xl text-emerald-50/80 mb-10 leading-relaxed font-body reveal-left delay-200 space-y-4"
-              dangerouslySetInnerHTML={{ __html: cms('hero_subtitle', 'Kami menghadirkan ekosistem data yang transformatif untuk mendorong pertumbuhan bisnis Anda melalui integrasi teknologi mutakhir dan analisis mendalam.') }}
-            />
-          </div>
-        </div>
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce text-white/50">
-          <span className="text-xs uppercase tracking-widest mb-2 font-semibold">Scroll</span>
-          <span className="material-symbols-outlined">expand_more</span>
-        </div>
-      </header>
+      <Hero data={heroProps} isHome={true} />
+
       {/* 2. Services Section */}
       <section className="py-32 bg-slate-50" id="services">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
