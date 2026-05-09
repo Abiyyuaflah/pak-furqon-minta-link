@@ -119,7 +119,7 @@ export default function AdminHero() {
         services: true,
         contact: true,
       };
-      
+
       dbPages.forEach((p: any) => {
         if (p.slug === 'home') initialStates.home = p.isPublished;
         if (p.slug === 'tentang-kami') initialStates.about = p.isPublished;
@@ -143,7 +143,7 @@ export default function AdminHero() {
         contact: 'kontak'
       };
       const targetSlug = slugMap[key];
-      
+
       if (targetSlug) {
         await api.patch(`/pages/${targetSlug}/publish`, { isPublished: newStatus });
         await refreshPages(); // Update global context for public site

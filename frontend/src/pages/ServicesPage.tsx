@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
+import Hero from '../components/Hero';
 import api from '../utils/api';
 
 interface Service {
@@ -26,11 +27,25 @@ const ServicesPage = () => {
   ];
 
   useEffect(() => {
-    api.get('/pages/layanan').then(res => setCms(res.data?.sections || {})).catch(() => {});
+    api.get('/pages/public/layanan').then(res => setCms(res.data?.sections || {})).catch(() => {});
     api.get('/services').then(res => setServices(res.data.filter((s: Service) => s.isActive))).catch(() => {});
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
+
+  // Prepare Hero Data
+  const heroProps = useMemo(() => {
+    const rawTitle = cms['hero_title'] || 'Solusi Adaptif\nUntuk Bisnis Digital';
+    const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
+    
+    return {
+      headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
+      description: (cms['hero_subtitle'] || 'Dari riset pasar hingga pengembangan aplikasi, kami menyediakan ekosistem layanan lengkap untuk membantu organisasi Anda mengambil keputusan berbasis data.').replace(/<[^>]*>?/gm, ''),
+      carouselImages: cms['hero_image'] ? [cms['hero_image']] : ['https://sis.wahanadata.co.id/img/wdu-building.jpg'],
+      ctaText: cms['cta_text'] || 'Mulai Sekarang',
+      ctaLink: '/kontak'
+    };
+  }, [cms]);
 
   useEffect(() => {
     const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
@@ -45,28 +60,7 @@ const ServicesPage = () => {
 
   return (
     <div className="bg-surface text-on-surface font-body selection:bg-emerald-100 selection:text-emerald-900 antialiased overflow-x-hidden">
-      <header className="relative py-24 md:pb-32 bg-white">
-        <div className="max-w-7xl mx-auto px-8 grid md:grid-cols-2 gap-12 items-center">
-          <div className="z-10 reveal-left">
-            <h1 className="text-6xl md:text-8xl font-black text-slate-900 leading-[1.05] tracking-tighter mb-8 [&>p]:m-0">
-              <span dangerouslySetInnerHTML={{ __html: get('hero_title', 'Solusi Data Terpadu') }} />
-            </h1>
-            <div 
-              className="text-xl text-slate-600 mb-10 leading-relaxed font-medium space-y-4"
-              dangerouslySetInnerHTML={{ __html: get('hero_subtitle', 'Membantu transformasi digital melalui riset mendalam, analisis akurat, dan konsultasi IT yang strategis.') }}
-            />
-            <div className="flex gap-4">
-              <Link className="bg-[linear-gradient(135deg,#06402b_0%,#10b981_100%)] text-white px-10 py-5 rounded-2xl font-bold hover:scale-105 transition-all shadow-xl active:scale-95 inline-block" to="/kontak">
-                {get('cta_text', 'Mulai Sekarang')}
-              </Link>
-            </div>
-          </div>
-          <div className="relative reveal-right">
-            <div className="absolute -inset-4 bg-emerald-500/10 rounded-full blur-3xl"></div>
-            <img className="relative w-full h-[600px] object-cover rounded-[3rem] shadow-2xl z-10" alt="Professional Analytics" src={get('hero_image', 'https://sis.wahanadata.co.id/img/wdu-building.jpg')} />
-          </div>
-        </div>
-      </header>
+      <Hero data={heroProps} />
 
       {/* Section 2: Intro */}
       <section className="py-32 bg-slate-50">

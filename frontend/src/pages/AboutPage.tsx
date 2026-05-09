@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 import Footer from '../components/Footer';
+import Hero from '../components/Hero';
 import api from '../utils/api';
 
 const AboutPage = () => {
@@ -8,11 +9,11 @@ const AboutPage = () => {
   const [siteConfig, setSiteConfig] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    api.get('/pages/tentang-kami')
+    api.get('/pages/public/tentang-kami')
       .then(res => setCms(res.data?.sections || {}))
       .catch(() => {});
 
-    api.get('/config')
+    api.get('/config/public')
       .then(res => {
         const map = res.data.reduce((acc: any, item: any) => {
           acc[item.key] = item.value;
@@ -24,6 +25,18 @@ const AboutPage = () => {
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
+
+  // Prepare Hero Data
+  const heroProps = useMemo(() => {
+    const rawTitle = get('hero_title', 'Dedikasi Kami\nUntuk Akurasi Data');
+    const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
+    
+    return {
+      headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
+      description: (get('hero_subtitle', 'Sejak 2006, Wahana Data Utama telah menjadi pionir dalam riset dan analisis data, menggabungkan pengalaman puluhan tahun dengan inovasi teknologi masa depan.')).replace(/<[^>]*>?/gm, ''),
+      carouselImages: get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/feac7c05-7818-4564-951d-893e14f37bfe-scaled.jpg') ? [get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/feac7c05-7818-4564-951d-893e14f37bfe-scaled.jpg')] : undefined
+    };
+  }, [cms]);
 
   useEffect(() => {
     const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
@@ -37,25 +50,7 @@ const AboutPage = () => {
   return (
     <div className="bg-background text-on-surface font-body antialiased">
       {/* Hero Section */}
-      <header className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img className="w-full h-full object-cover" alt="Background" src={get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/feac7c05-7818-4564-951d-893e14f37bfe-scaled.jpg')} />
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/90 via-emerald-900/60 to-transparent"></div>
-        </div>
-        <div className="relative z-10 text-center px-6 max-w-4xl mx-auto mt-20">
-          <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-6 reveal-up [&>p]:m-0">
-            <span dangerouslySetInnerHTML={{ __html: get('hero_title', 'Your Data Is Our Business') }} />
-          </h1>
-          <div 
-            className="text-lg md:text-xl text-emerald-50/80 font-body mb-10 max-w-2xl mx-auto opacity-90 reveal-up delay-200 space-y-4"
-            dangerouslySetInnerHTML={{ __html: get('hero_subtitle', 'Transforming complex information into strategic intelligence. Experience the future of research and analytical excellence.') }} 
-          />
-        </div>
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce text-white/50">
-          <span className="text-xs uppercase tracking-widest mb-2 font-semibold">Scroll</span>
-          <span className="material-symbols-outlined">expand_more</span>
-        </div>
-      </header>
+      <Hero data={heroProps} />
 
       {/* Tentang Kami Section */}
       <section className="py-24 bg-surface">
