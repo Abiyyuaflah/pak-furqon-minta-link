@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Mail, Loader2, AlertCircle } from 'lucide-react';
+import { Lock, Mail, Loader2 } from 'lucide-react';
 import api from '../services/api';
 import { useAuthStore } from '../store/authStore';
 
@@ -32,111 +32,63 @@ export default function AdminLogin() {
       setAuth(res.data.user, res.data.accessToken);
       navigate('/admin');
     } catch (err: any) {
-      const serverError = err.response?.data?.error || 'Email atau password salah';
-      setError(serverError);
+      setError(err.response?.data?.error || 'Email atau password salah');
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 transition-colors duration-300">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-blue-500/10 blur-[120px]" />
-        <div className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] rounded-full bg-indigo-500/10 blur-[120px]" />
-      </div>
+    <div className="min-h-screen flex items-center justify-center p-4 font-body relative overflow-hidden bg-slate-900">
+      {/* Full Screen Background Image */}
+      <div 
+        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: 'url("/img/wdu-building.jpg")' }}
+      />
+      {/* Dark Minimalist Overlay */}
+      <div className="absolute inset-0 z-0 bg-[#022c22]/80 backdrop-blur-sm" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 backdrop-blur-sm">
-          <div className="p-8">
-            <div className="flex flex-col items-center mb-8">
-              <div className="h-24 w-auto mb-4">
-                <img src="https://wahanadata.co.id/img/wdu-ijo.png" alt="WDU Logo" className="h-full object-contain" />
-              </div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Admin Portal</h1>
-              <p className="text-slate-500 dark:text-slate-400 mt-1">Silakan masuk untuk mengelola konten</p>
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-[400px] relative z-10">
+        <div className="bg-white/95 dark:bg-emerald-950/90 border border-white/10 shadow-2xl">
+          <div className="p-10">
+            <div className="flex flex-col items-center mb-10">
+              <img src="https://wahanadata.co.id/img/wdu-ijo.png" alt="Logo" className="max-h-12 w-auto object-contain mb-6" />
+              <h1 className="text-[10px] font-black text-slate-900 dark:text-white tracking-[0.4em] uppercase opacity-40 text-center">Content Management System</h1>
             </div>
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence>
               {error && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-center gap-3 text-red-600 dark:text-red-400 text-sm"
-                >
-                  <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                  <p>{error}</p>
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6 p-4 bg-rose-50 text-rose-600 text-[10px] font-black uppercase tracking-widest border-l-4 border-rose-500">
+                  {error}
                 </motion.div>
               )}
             </AnimatePresence>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
-                  Email
-                </label>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <div className="space-y-1">
+                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Email Address</label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input
-                    {...register('email')}
-                    type="email"
-                    placeholder="nama@wahanadata.com"
-                    className={`w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-800/50 border ${
-                      errors.email ? 'border-red-500' : 'border-slate-200 dark:border-slate-700'
-                    } rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all dark:text-white`}
-                  />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
+                  <input {...register('email')} type="email" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-900/20 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-none" />
                 </div>
-                {errors.email && (
-                  <p className="text-red-500 text-xs mt-1.5 ml-1">{errors.email.message}</p>
-                )}
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
-                  Password
-                </label>
+              <div className="space-y-1">
+                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input
-                    {...register('password')}
-                    type="password"
-                    placeholder="••••••••"
-                    className={`w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-800/50 border ${
-                      errors.password ? 'border-red-500' : 'border-slate-200 dark:border-slate-700'
-                    } rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all dark:text-white`}
-                  />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
+                  <input {...register('password')} type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-900/20 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-none" />
                 </div>
-                {errors.password && (
-                  <p className="text-red-500 text-xs mt-1.5 ml-1">{errors.password.message}</p>
-                )}
               </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-500/25 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2 mt-2"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Memproses...
-                  </>
-                ) : (
-                  'Masuk ke Dashboard'
-                )}
+              <button type="submit" disabled={isSubmitting} className="w-full bg-emerald-600 text-white font-black py-4 uppercase tracking-[0.2em] text-[10px] active:scale-95 transition-all rounded-none">
+                {isSubmitting ? '...' : 'Sign In'}
               </button>
             </form>
           </div>
-          
-          <div className="bg-slate-50 dark:bg-slate-800/50 p-4 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
-            &copy; 2026 Wahana Data Utama. All rights reserved.
+          <div className="p-6 border-t border-slate-50 dark:border-emerald-900/10 text-center">
+             <p className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">© 2026 Wahana Data Utama</p>
           </div>
         </div>
       </motion.div>
     </div>
   );
-}
+}

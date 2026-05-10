@@ -11,6 +11,16 @@ interface Service {
   isActive: boolean;
 }
 
+// Sidebar Menu Icons helper
+const MaterialIcon = ({ name, active = false, className = "" }: { name: string, active?: boolean, className?: string }) => (
+  <span
+    className={`material-symbols-outlined ${className}`}
+    style={{ fontVariationSettings: `'FILL' ${active ? 1 : 0}` }}
+  >
+    {name}
+  </span>
+);
+
 export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -67,26 +77,25 @@ export default function ServicesPage() {
     try {
       if (editingService) {
         await api.put(`/services/${editingService.id}`, formData);
-        setToast('Layanan berhasil diperbarui!');
+        setToast('Disimpan');
       } else {
         await api.post('/services', formData);
-        setToast('Layanan baru berhasil dibuat!');
+        setToast('Berhasil');
       }
       fetchServices();
       closeDrawer();
     } catch (error) {
-      console.error('Failed to save service:', error);
-      setToast('Gagal menyimpan layanan');
+      setToast('Gagal');
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (window.confirm('Hapus layanan ini?')) {
+    if (window.confirm('Hapus layanan?')) {
       try {
         await api.delete(`/services/${id}`);
-        setToast('Layanan berhasil dihapus');
+        setToast('Dihapus');
         fetchServices();
       } catch (error) {
         console.error('Failed to delete service:', error);
@@ -95,224 +104,89 @@ export default function ServicesPage() {
   };
 
   return (
-    <div className="p-8 md:p-12 space-y-12 max-w-[1600px] mx-auto pb-20">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10">
-        <div>
-          <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white">Layanan</h1>
-          <p className="text-sm text-outline font-medium mt-1">Manajemen solusi & kapabilitas untuk website Anda.</p>
-        </div>
-        <button 
-          onClick={() => openDrawer()}
-          className="gradient-btn text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all uppercase"
-        >
-          <span className="material-symbols-outlined">add_circle</span>
-          Tambah Layanan
-        </button>
+    <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
+      <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-6 rounded-none border border-slate-100 dark:border-emerald-900/10 shadow-sm">
+        <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-widest uppercase">Layanan</h1>
+        <button onClick={() => openDrawer()} className="bg-emerald-600 text-white px-5 py-2 rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Baru</button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10">
         {isLoading ? (
-          <div className="col-span-full py-20 text-center text-zinc-500 font-bold uppercase tracking-widest text-xs animate-pulse">Menyelaraskan Portofolio Layanan...</div>
+          <div className="col-span-full py-20 text-center opacity-20"><MaterialIcon name="refresh" className="animate-spin text-4xl" /></div>
         ) : services.map((service, i) => (
           <motion.div 
             key={service.id} 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            className="p-8 rounded-[2.5rem] border transition-all duration-500 group relative overflow-hidden bg-white dark:bg-zinc-900 border-gray-100 dark:border-zinc-800 shadow-sm hover:shadow-2xl hover:-translate-y-2 dark:hover:border-primary/30"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.05 }}
+            className="bg-white dark:bg-emerald-950/20 p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors"
+            onClick={() => openDrawer(service)}
           >
-            <div className="absolute top-6 right-6 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 z-20">
-              <button 
-                onClick={() => openDrawer(service)} 
-                className="w-9 h-9 rounded-xl flex items-center justify-center transition-all bg-blue-50 dark:bg-zinc-800 text-blue-600 dark:text-primary hover:bg-blue-600 dark:hover:bg-primary hover:text-white dark:hover:text-zinc-950 shadow-sm"
-                title="Edit Layanan"
-              >
-                <span className="material-symbols-outlined text-lg">edit</span>
-              </button>
-              <button 
-                onClick={() => handleDelete(service.id)} 
-                className="w-9 h-9 rounded-xl flex items-center justify-center transition-all bg-red-50 dark:bg-zinc-800 text-red-600 dark:text-zinc-500 hover:bg-red-600 dark:hover:bg-red-500 hover:text-white shadow-sm"
-                title="Hapus Layanan"
-              >
-                <span className="material-symbols-outlined text-lg">delete</span>
-              </button>
-            </div>
-
-            <div className="absolute -bottom-6 -right-6 opacity-[0.03] group-hover:opacity-[0.08] transition-all duration-700 group-hover:scale-110 pointer-events-none">
-              {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                <img src={service.icon} alt="" className="w-40 h-40 object-contain grayscale" />
-              ) : (
-                <span className="material-symbols-outlined text-[150px] text-green-700 dark:text-primary">{service.icon || 'analytics'}</span>
-              )}
-            </div>
-
-            <div className="relative z-10">
-              <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-8 bg-green-50 dark:bg-zinc-800/50 text-green-700 dark:text-primary group-hover:scale-110 transition-transform duration-500 shadow-inner">
-                {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                  <img src={service.icon} alt="" className="w-8 h-8 object-contain" />
-                ) : (
-                  <span className="material-symbols-outlined text-4xl">{service.icon || 'analytics'}</span>
-                )}
+            <div className="flex justify-between items-start mb-10">
+              <div className="w-10 h-10 rounded-none bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
+                  {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
+                    <img src={service.icon} alt="" className="w-6 h-6 object-contain" />
+                  ) : (
+                    <MaterialIcon name={service.icon || 'analytics'} className="text-xl text-emerald-600" />
+                  )}
               </div>
+              <button onClick={(e) => { e.stopPropagation(); handleDelete(service.id); }} className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-rose-300 hover:text-rose-600 transition-all"><MaterialIcon name="delete" className="text-sm" /></button>
+            </div>
              
-              <h3 className="font-black text-xl mb-3 tracking-tight text-gray-900 dark:text-white group-hover:text-primary transition-colors">{service.title}</h3>
-              <p className="text-sm line-clamp-3 leading-relaxed mb-8 font-medium text-gray-500 dark:text-zinc-500">{service.description}</p>
+            <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase mb-2 group-hover:text-emerald-600 transition-colors">{service.title}</h3>
+            <p className="text-[10px] font-medium leading-relaxed text-slate-400 dark:text-emerald-100/30 line-clamp-2 mb-6">{service.description}</p>
              
-              <div className="flex items-center justify-between pt-6 border-t border-gray-50 dark:border-zinc-800">
-                <div className="flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${service.isActive ? 'bg-green-600 dark:bg-primary' : 'bg-gray-300 dark:bg-zinc-700'}`}></span>
-                  <span className={`text-[10px] font-black uppercase tracking-widest ${service.isActive ? 'text-green-600 dark:text-primary' : 'text-gray-400 dark:text-zinc-600'}`}>{service.isActive ? 'Aktif' : 'Non-aktif'}</span>
-                </div>
+            <div className="mt-auto pt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-2">
+                <div className={`w-1.5 h-1.5 rounded-none ${service.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
+                <span className="text-[7px] font-black uppercase tracking-widest">{service.isActive ? 'AKTIF' : 'HIDDEN'}</span>
               </div>
+              <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600" />
             </div>
           </motion.div>
         ))}
       </div>
 
-      {/* Side Panel Drawer */}
       <AnimatePresence>
         {isDrawerOpen && (
-          <div className="fixed inset-0 z-50">
-            {/* Overlay */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeDrawer}
-              className="absolute inset-0 bg-slate-900/20 backdrop-blur-sm cursor-pointer"
-            />
-            
-            {/* Drawer Panel */}
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="absolute right-0 top-0 bottom-0 w-full max-w-2xl bg-slate-50 dark:bg-zinc-900 shadow-2xl flex flex-col border-l border-slate-200 dark:border-zinc-800"
-            >
-              {/* Drawer Header */}
-              <div className="px-8 py-6 bg-white dark:bg-zinc-800 border-b border-slate-200 dark:border-zinc-700 flex items-center justify-between sticky top-0 z-20 shadow-sm">
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={closeDrawer}
-                    className="w-10 h-10 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-700 transition-colors flex items-center justify-center text-slate-400 hover:text-slate-600 dark:text-zinc-400 dark:hover:text-white"
-                  >
-                    <span className="material-symbols-outlined">close</span>
-                  </button>
-                  <div>
-                    <h2 className="text-xl font-black text-slate-800 dark:text-white">{editingService ? 'Edit Layanan' : 'Layanan Baru'}</h2>
-                    <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mt-0.5">{editingService ? 'Perbarui informasi' : 'Tambah layanan baru'}</p>
-                  </div>
+          <div className="fixed inset-0 z-50 flex justify-end">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeDrawer} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
+            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="bg-white dark:bg-emerald-950 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
+              <div className="px-8 py-6 border-b border-slate-50 dark:border-emerald-900/10 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-emerald-950">
+                <div>
+                  <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-widest uppercase">{editingService ? 'Edit Layanan' : 'Layanan Baru'}</h2>
+                  <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">Konfigurasi Kapabilitas</p>
                 </div>
-                <button
-                  type="submit"
-                  form="service-form"
-                  disabled={isSaving}
-                  className="px-4 py-2 bg-primary text-zinc-950 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-green-700 dark:hover:bg-emerald-400 transition-all disabled:opacity-50 flex items-center gap-2 shadow-sm active:scale-95"
-                >
-                  {isSaving ? (
-                    <>
-                        <span className="w-3 h-3 border-2 border-zinc-950/40 border-t-zinc-950 rounded-full animate-spin"></span>
-                        Menyimpan...
-                      </>
-                  ) : (
-                    <>
-                        <span className="material-symbols-outlined text-base">cloud_upload</span>
-                        Simpan
-                      </>
-                  )}
-                </button>
+                <button onClick={closeDrawer} className="w-8 h-8 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-all"><MaterialIcon name="close" /></button>
               </div>
-
-              {/* Drawer Content */}
-              <form id="service-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Nama Layanan</label>
-                  <input 
-                    required
-                    className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all dark:text-white"
-                    value={formData.title}
-                    onChange={e => setFormData({...formData, title: e.target.value})}
-                  />
+              <form id="service-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
+                <div className="space-y-2">
+                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Nama Layanan</label>
+                  <input required placeholder="e.g. Analisis Data" className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
                 </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1 flex items-center justify-between">
-                    Ikon (Material Symbol / URL)
-                    {formData.icon && (formData.icon.startsWith('http') || formData.icon.startsWith('/')) && (
-                      <span className="text-[8px] bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded">Asset Media</span>
-                    )}
-                  </label>
-                  <div className="relative flex gap-2">
-                    <div className="relative flex-1">
-                      <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-xl text-gray-400 dark:text-zinc-600">
-                        {(formData.icon?.startsWith('http') || formData.icon?.startsWith('/')) ? 'image' : (formData.icon || 'analytics')}
-                      </span>
-                      <input 
-                        required
-                        className="w-full pl-12 pr-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 focus:bg-white dark:focus:bg-zinc-900 focus:border-emerald-500 dark:focus:border-emerald-400 text-gray-900 dark:text-white"
-                        placeholder="e.g. analytics"
-                        value={formData.icon || ''}
-                        onChange={e => setFormData({...formData, icon: e.target.value})}
-                      />
-                    </div>
-                    <button 
-                      type="button"
-                      onClick={() => setIsPickerOpen(true)}
-                      className="p-3 bg-green-50 dark:bg-zinc-800 text-green-700 dark:text-emerald-400 rounded-xl hover:bg-green-700 dark:hover:bg-emerald-400 hover:text-white dark:hover:text-zinc-950 transition-all shadow-sm"
-                    >
-                      <span className="material-symbols-outlined">image</span>
-                    </button>
+                <div className="space-y-2">
+                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Ikon / Visual</label>
+                  <div className="relative group">
+                    <input required className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none pr-12" placeholder="analytics" value={formData.icon || ''} onChange={e => setFormData({...formData, icon: e.target.value})} />
+                    <button type="button" onClick={() => setIsPickerOpen(true)} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all"><MaterialIcon name="image" className="text-sm" /></button>
                   </div>
                 </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Deskripsi</label>
-                  <textarea 
-                    required
-                    rows={4}
-                    className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all resize-none dark:text-white"
-                    value={formData.description}
-                    onChange={e => setFormData({...formData, description: e.target.value})}
-                  />
+                <div className="space-y-2">
+                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Deskripsi</label>
+                  <textarea required rows={5} placeholder="..." className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-medium outline-none resize-none" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
                 </div>
-
-                <div className="flex items-center gap-3 py-2">
-                  <input 
-                    type="checkbox"
-                    id="isServiceActive"
-                    checked={formData.isActive}
-                    onChange={e => setFormData({...formData, isActive: e.target.checked})}
-                    className="w-5 h-5 rounded-lg border-none transition-all bg-gray-100 dark:bg-zinc-800 accent-green-600 dark:accent-emerald-400"
-                  />
-                  <label htmlFor="isServiceActive" className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Layanan Aktif</label>
+                <div className="p-6 bg-slate-50 dark:bg-emerald-900/5 border border-slate-100 dark:border-emerald-900/10 flex items-center justify-between">
+                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Status Aktif</p>
+                  <button type="button" onClick={() => setFormData({...formData, isActive: !formData.isActive})} className={`w-12 h-6 rounded-none relative transition-all ${formData.isActive ? 'bg-emerald-600' : 'bg-slate-200'}`}><div className={`absolute top-1 w-4 h-4 bg-white transition-all ${formData.isActive ? 'left-7' : 'left-1'}`} /></button>
                 </div>
-
-                <div className="h-10"></div>
               </form>
+              <div className="p-8 border-t border-slate-50 dark:border-emerald-900/10 bg-white dark:bg-emerald-950">
+                 <button type="submit" form="service-form" disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Simpan Data</button>
+              </div>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {toast && (
-          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-emerald-400/20">
-            <span className="material-symbols-outlined text-emerald-400">check_circle</span>
-            <span className="font-bold text-sm">{toast}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <MediaPicker 
-        isOpen={isPickerOpen}
-        onClose={() => setIsPickerOpen(false)}
-        onSelect={(url) => {
-          setFormData(p => ({ ...p, icon: url }));
-          setIsPickerOpen(false);
-        }}
-      />
+      <MediaPicker isOpen={isPickerOpen} onClose={() => setIsPickerOpen(false)} onSelect={(url) => { setFormData(p => ({ ...p, icon: url })); setIsPickerOpen(false); }} />
     </div>
   );
 }
