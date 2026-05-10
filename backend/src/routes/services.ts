@@ -21,13 +21,17 @@ router.get('/:id', verifyAdmin, async (req, res) => {
 router.post('/', verifyAdmin, async (req, res) => {
   const { title, slug, shortDescription, fullDescription, icon, features, benefits, process, technologies, pricing, gallery, faqs } = req.body;
   const maxOrder = await prisma.service.aggregate({ _max: { order: true } });
+  
+  const generateSlug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  const serviceSlug = slug || generateSlug(title);
+  
   const service = await prisma.service.create({
     data: {
       title,
-      slug,
-      shortDescription,
-      fullDescription,
-      icon,
+      slug: serviceSlug,
+      shortDescription: shortDescription || title,
+      fullDescription: fullDescription || '',
+      icon: icon || 'analytics',
       features: features || [],
       benefits: benefits || [],
       process: process || [],
