@@ -1,5 +1,27 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.1 — UI Enhancements (2026-05-10)
+
+### Added
+- **Footer Redesign**
+  - Refreshed footer style with modern gradient background
+  - Added subtle blur effects and decorative elements
+  - Improved layout with grid structure
+  - Added contact info with hover animations
+  - Added social media buttons with interactive effects
+
+- **Animations (Framer Motion)**
+  - Staggered fade-in animation on footer load
+  - Slide animation on contact item hover
+  - Scale animation on social buttons hover
+  - Button tap feedback on download action
+
+### Modified
+- Global favicon now uses local WDU-Icon.png
+- Page title now shows proper "Wahana Data Utama" in browser tab
+
+---
+
 ## v1.0.0 — Initial Combine (2026-05-09)
 
 ### Added
