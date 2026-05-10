@@ -18,6 +18,10 @@
 
 ### Modified
 - Global favicon now uses local WDU-Icon.png
+
+### Fixed
+- Services API: Auto-generate slug from title if not provided
+- Services API: Added default values for shortDescription and fullDescription
 - Page title now shows proper "Wahana Data Utama" in browser tab
 
 ---
