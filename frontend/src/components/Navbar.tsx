@@ -13,7 +13,7 @@ const Navbar = () => {
       if (pdf && pdf.value) {
         setProfilePdf(pdf.value);
       }
-    }).catch(() => {});
+    }).catch(() => { });
   }, []);
 
   const navLinks = [
@@ -37,7 +37,7 @@ const Navbar = () => {
           {/* LOGO (GEDE DI DESKTOP 🔥) */}
           <Link to="/" className="flex items-center">
             <img
-              src="https://wahanadata.co.id/img/wdu-ijo.png"
+              src="/img/wdu-ijo.png"
               alt="Wahana Data Utama Logo"
               className="h-8 md:h-10 lg:h-12 w-auto max-w-[240px] object-contain"
             />
@@ -144,7 +144,7 @@ const Navbar = () => {
 
             {/* CTA MOBILE */}
             <div className="pt-4">
-              <a 
+              <a
                 href={profilePdf}
                 target="_blank"
                 rel="noopener noreferrer"

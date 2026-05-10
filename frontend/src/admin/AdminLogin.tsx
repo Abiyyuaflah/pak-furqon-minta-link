@@ -39,7 +39,7 @@ export default function AdminLogin() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 font-body relative overflow-hidden bg-slate-900">
       {/* Full Screen Background Image */}
-      <div 
+      <div
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: 'url("/img/wdu-building.jpg")' }}
       />
@@ -50,7 +50,7 @@ export default function AdminLogin() {
         <div className="bg-white/95 dark:bg-emerald-950/90 border border-white/10 shadow-2xl">
           <div className="p-10">
             <div className="flex flex-col items-center mb-10">
-              <img src="https://wahanadata.co.id/img/wdu-ijo.png" alt="Logo" className="max-h-12 w-auto object-contain mb-6" />
+              <img src="/img/wdu-ijo.png" alt="Logo" className="max-h-12 w-auto object-contain mb-6" />
               <h1 className="text-[10px] font-black text-slate-900 dark:text-white tracking-[0.4em] uppercase opacity-40 text-center">Content Management System</h1>
             </div>
 
@@ -85,7 +85,7 @@ export default function AdminLogin() {
             </form>
           </div>
           <div className="p-6 border-t border-slate-50 dark:border-emerald-900/10 text-center">
-             <p className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">© 2026 Wahana Data Utama</p>
+            <p className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">© 2026 Wahana Data Utama</p>
           </div>
         </div>
       </motion.div>

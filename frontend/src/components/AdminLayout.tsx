@@ -83,7 +83,7 @@ export default function AdminLayout() {
       <aside className={`${isSidebarOpen ? 'w-64' : 'w-20'} hidden lg:flex flex-col bg-white dark:bg-[#064e3b] border-r border-slate-200 dark:border-emerald-900/50 sticky top-0 h-screen z-50 transition-all duration-300`}>
         <div className="px-4 py-10 border-b border-slate-50 dark:border-emerald-900/10 flex flex-col items-center justify-center gap-4">
           <Link to="/" className={`${isSidebarOpen ? 'flex' : 'hidden'} flex-col items-center gap-4 w-full`}>
-            <img src="https://wahanadata.co.id/img/wdu-ijo.png" alt="Logo" className="max-h-10 w-auto object-contain" />
+            <img src="/img/wdu-ijo.png" alt="Logo" className="max-h-10 w-auto object-contain" />
             <span className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.3em] text-center opacity-40">Content Management System</span>
           </Link>
           <button onClick={() => setSidebarOpen(!isSidebarOpen)} className="p-2 border border-slate-100 dark:border-emerald-900/30 text-emerald-600 hover:bg-slate-50 transition-all">
