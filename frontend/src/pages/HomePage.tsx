@@ -38,7 +38,7 @@ const HomePage = () => {
       .then((res: any) => {
         setServices(res.data.filter((s: Service) => s.isActive));
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Fetch active partners (formerly clients)
     api.get('/partners', { params: { active: 'true' } })
@@ -49,7 +49,7 @@ const HomePage = () => {
         }));
         setClients(mappedPartners);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Fetch active gallery items
     galleryService.getAll(true)
@@ -59,7 +59,7 @@ const HomePage = () => {
           return res.data;
         });
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Helper: get CMS value or fallback
@@ -70,7 +70,7 @@ const HomePage = () => {
     const rawTitle = pageContent['hero_title'] || 'Data Terpadu,\nSolusi Cerdas\nHasil Maksimal';
     // Strip HTML if any (simple regex)
     const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
-    
+
     return {
       headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
       description: (pageContent['hero_subtitle'] || 'Kami mengubah kompleksitas data menjadi wawasan strategis yang mendorong pertumbuhan bisnis Anda melalui teknologi analisis mutakhir.').replace(/<[^>]*>?/gm, ''),
@@ -106,7 +106,7 @@ const HomePage = () => {
       const containerWidth = slider.clientWidth;
       const originalWidth = slider.scrollWidth / 3;
       const scrollAmount = window.innerWidth < 768 ? containerWidth : containerWidth / 3 + 8; // items per view
-      
+
       const itemsPerView = window.innerWidth < 768 ? 1 : 3;
       const totalOriginalItems = galleries.length;
       const maxIndex = Math.ceil(totalOriginalItems / itemsPerView) - 1;
@@ -114,7 +114,7 @@ const HomePage = () => {
       if (direction === 'right') {
         slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
         setCurrentGalleryIndex(prev => (prev >= maxIndex ? 0 : prev + 1));
-        
+
         setTimeout(() => {
           if (slider.scrollLeft >= originalWidth * 2 - scrollAmount) {
             slider.scrollTo({ left: slider.scrollLeft - originalWidth, behavior: 'auto' });
@@ -123,7 +123,7 @@ const HomePage = () => {
       } else {
         slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
         setCurrentGalleryIndex(prev => (prev <= 0 ? maxIndex : prev - 1));
-        
+
         setTimeout(() => {
           if (slider.scrollLeft <= originalWidth / 3) {
             slider.scrollTo({ left: slider.scrollLeft + originalWidth, behavior: 'auto' });
@@ -184,13 +184,13 @@ const HomePage = () => {
   };
 
   const FALLBACK_SERVICES = [
-      { icon: 'lightbulb', title: 'IT Consultation', description: 'Strategi teknologi yang selaras dengan visi bisnis Anda untuk efisiensi maksimal.' },
-      { icon: 'analytics', title: 'Data Analysis', description: 'Mengolah data mentah menjadi wawasan berharga untuk pengambilan keputusan yang presisi.' },
-      { icon: 'developer_mode', title: 'Application Development', description: 'Pengembangan solusi perangkat lunak kustom yang dirancang khusus untuk bisnis Anda.' },
-      { icon: 'calendar_today', title: 'Event Organizer', description: 'Kami dengan senang hati siap membantu mewujudkan acara impian Anda. Percayakan setiap detail kepada kami.' },
-      { icon: 'fact_check', title: 'Survei', description: 'Dapatkan wawasan berharga melalui survei yang dirancang khusus untuk memberi bisnis Anda keunggulan.' },
-      { icon: 'insights', title: 'Riset Pasar', description: 'Jelajahi peluang baru dan pahami tren pasar dengan riset pasar yang membantu bisnis Anda tetap di depan.' }
-    ];
+    { icon: 'lightbulb', title: 'IT Consultation', description: 'Strategi teknologi yang selaras dengan visi bisnis Anda untuk efisiensi maksimal.' },
+    { icon: 'analytics', title: 'Data Analysis', description: 'Mengolah data mentah menjadi wawasan berharga untuk pengambilan keputusan yang presisi.' },
+    { icon: 'developer_mode', title: 'Application Development', description: 'Pengembangan solusi perangkat lunak kustom yang dirancang khusus untuk bisnis Anda.' },
+    { icon: 'calendar_today', title: 'Event Organizer', description: 'Kami dengan senang hati siap membantu mewujudkan acara impian Anda. Percayakan setiap detail kepada kami.' },
+    { icon: 'fact_check', title: 'Survei', description: 'Dapatkan wawasan berharga melalui survei yang dirancang khusus untuk memberi bisnis Anda keunggulan.' },
+    { icon: 'insights', title: 'Riset Pasar', description: 'Jelajahi peluang baru dan pahami tren pasar dengan riset pasar yang membantu bisnis Anda tetap di depan.' }
+  ];
 
   const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
 
@@ -219,25 +219,25 @@ const HomePage = () => {
                 style={{ transitionDelay: `${(i % 3) * 100}ms` }}
               >
                 <div className="absolute -bottom-10 -right-10 opacity-5 group-hover/card:opacity-10 transition-opacity pointer-events-none">
-                   {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                      <img src={service.icon} alt="" className="w-48 h-48 object-contain grayscale" />
-                   ) : (
-                      <span className="material-symbols-outlined text-[180px] text-emerald-500">
-                        {service.icon || 'analytics'}
-                      </span>
-                   )}
+                  {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
+                    <img src={service.icon} alt="" className="w-48 h-48 object-contain grayscale" />
+                  ) : (
+                    <span className="material-symbols-outlined text-[180px] text-emerald-500">
+                      {service.icon || 'analytics'}
+                    </span>
+                  )}
                 </div>
 
                 <div className="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/30 rounded-[1.5rem] flex items-center justify-center mb-8 text-emerald-600 transition-transform group-hover/card:scale-110 group-hover/card:rotate-3 shadow-inner">
                   {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                     <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain" />
+                    <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain" />
                   ) : (
-                     <span className="material-symbols-outlined text-[42px] font-light">
-                       {service.icon || 'analytics'}
-                     </span>
+                    <span className="material-symbols-outlined text-[42px] font-light">
+                      {service.icon || 'analytics'}
+                    </span>
                   )}
                 </div>
-                
+
                 <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">
                   {service.title}
                 </h3>
@@ -253,7 +253,7 @@ const HomePage = () => {
       {/* 3. About Us/Leadership Section */}
       <section className="max-w-7xl mx-auto px-8 py-32 relative overflow-hidden" id="about">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-          <div className="rounded-xl shadow-lg">
+          <div className="rounded-xl">
             <img alt="Direktur Utama" className="w-full rounded-xl" src="https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_pak-yudi-only-768x631.png" />
           </div>
           <div className="flex flex-col space-y-6">
@@ -264,7 +264,7 @@ const HomePage = () => {
                 'Memiliki pengalaman yang luas serta didukung oleh tim profesional yang kompeten.'
               )}
             </h2>
-            <div 
+            <div
               className="text-on-surface-variant leading-relaxed text-lg space-y-4"
               dangerouslySetInnerHTML={{ __html: cms('about_body', 'Wahana Data Utama didirikan pada 2006 merupakan perusahaan riset dan survei yang berfokus pada bidang sosial-politik, ekonomi, pemasaran, pertanian, dan lainnya. Dengan visi menjadi penyedia data riset global, WDU didukung oleh tim profesional berpengalaman lebih dari 10 tahun. Berkantor di Bogor, kami telah memperoleh kepercayaan dari berbagai instansi pemerintah dan swasta untuk menangani berbagai proyek konsultasi, mulai dari riset hingga event organizing.') }}
             />
@@ -288,22 +288,22 @@ const HomePage = () => {
             </h2>
             <p className="text-lg text-emerald-50/80">{cms('clients_subtitle', 'Kami bangga menjadi bagian dari kesuksesan berbagai institusi pemerintah dan swasta.')}</p>
           </div>
-              <div className="relative group reveal-up delay-200">
-                <div
-                  ref={sliderRef}
-                  className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20"
-                  id="client-slider"
-                >
-                {[...clients, ...clients, ...clients].map((client, index) => (
-                  <div key={index} className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4">
-                    <img
-                      alt={client.name}
-                      className="max-h-20 w-full object-contain"
-                      src={client.logoUrl}
-                    />
-                  </div>
-                ))}
-              </div>
+          <div className="relative group reveal-up delay-200">
+            <div
+              ref={sliderRef}
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20"
+              id="client-slider"
+            >
+              {[...clients, ...clients, ...clients].map((client, index) => (
+                <div key={index} className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4">
+                  <img
+                    alt={client.name}
+                    className="max-h-20 w-full object-contain"
+                    src={client.logoUrl}
+                  />
+                </div>
+              ))}
+            </div>
             <button className="absolute top-1/2 left-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handlePrev}>
               <span className="material-symbols-outlined">arrow_back</span>
             </button>
@@ -321,7 +321,7 @@ const HomePage = () => {
               {cms('gallery_title', 'Potret Kegiatan dan Kolaborasi Kami')}
             </h2>
           </div>
-          
+
           <div className="relative group">
             <button
               onClick={() => scrollGallery('left')}
@@ -337,8 +337,8 @@ const HomePage = () => {
             >
               {galleries.length > 0 ? (
                 [...galleries, ...galleries, ...galleries].map((item, index) => (
-                  <div 
-                    key={index} 
+                  <div
+                    key={index}
                     className="flex-none w-full md:w-[calc(33.333%-16px)] snap-start"
                   >
                     <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-lg border border-slate-100 group/item">
@@ -372,9 +372,8 @@ const HomePage = () => {
             {galleries.length > 0 && Array.from({ length: Math.ceil(galleries.length / (window.innerWidth < 768 ? 1 : 3)) }).map((_, i) => (
               <button
                 key={i}
-                className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                  i === currentGalleryIndex ? 'bg-emerald-600 w-8' : 'bg-slate-200 hover:bg-slate-300'
-                }`}
+                className={`w-3 h-3 rounded-full transition-all duration-300 ${i === currentGalleryIndex ? 'bg-emerald-600 w-8' : 'bg-slate-200 hover:bg-slate-300'
+                  }`}
                 aria-label={`Go to slide ${i + 1}`}
                 onClick={() => {
                   if (gallerySliderRef.current) {
@@ -383,7 +382,7 @@ const HomePage = () => {
                     const itemsPerView = window.innerWidth < 768 ? 1 : 3;
                     const originalWidth = slider.scrollWidth / 3;
                     const targetScroll = (slider.scrollWidth / 3) + (i * containerWidth);
-                    
+
                     slider.scrollTo({ left: targetScroll, behavior: 'smooth' });
                     setCurrentGalleryIndex(i);
                   }
