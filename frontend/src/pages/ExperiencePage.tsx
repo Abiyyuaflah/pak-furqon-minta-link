@@ -102,7 +102,7 @@ const ExperiencePage: React.FC = () => {
         }, { threshold: 0.1 });
         reveals.forEach(reveal => observer.observe(reveal));
         return () => observer.disconnect();
-    }, []);
+    }, [projects, groupedData, activeYear, cms]);
 
     return (
 

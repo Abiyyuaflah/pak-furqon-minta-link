@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, useMemo } from 'react';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
+import Counter from '../components/Counter';
 import api from '../utils/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
@@ -144,7 +145,7 @@ const HomePage = () => {
     }, { threshold: 0.1 });
     reveals.forEach(reveal => observer.observe(reveal));
     return () => observer.disconnect();
-  }, []);
+  }, [services, galleries, clients, pageContent]);
 
   const handleNext = () => {
     const slider = sliderRef.current;
@@ -253,10 +254,10 @@ const HomePage = () => {
       {/* 3. About Us/Leadership Section */}
       <section className="max-w-7xl mx-auto px-8 py-32 relative overflow-hidden" id="about">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-          <div className="rounded-xl">
+          <div className="rounded-xl reveal-left">
             <img alt="Direktur Utama" className="w-full rounded-xl" src="https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_pak-yudi-only-768x631.png" />
           </div>
-          <div className="flex flex-col space-y-6">
+          <div className="flex flex-col space-y-6 reveal-right">
             <h2 className="text-4xl md:text-5xl font-headline font-extrabold text-on-surface leading-tight tracking-tight [&>p]:m-0">
               {pageContent['about_title'] ? (
                 <span dangerouslySetInnerHTML={{ __html: pageContent['about_title'] }} />
@@ -294,22 +295,32 @@ const HomePage = () => {
               className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20"
               id="client-slider"
             >
-              {[...clients, ...clients, ...clients].map((client, index) => (
-                <div key={index} className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4">
-                  <img
-                    alt={client.name}
-                    className="max-h-20 w-full object-contain"
-                    src={client.logoUrl}
-                  />
+              {clients.length > 0 ? (
+                [...clients, ...clients, ...clients].map((client, index) => (
+                  <div key={index} className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4">
+                    <img
+                      alt={client.name}
+                      className="max-h-20 w-full object-contain"
+                      src={client.logoUrl}
+                    />
+                  </div>
+                ))
+              ) : (
+                <div className="w-full text-center py-12 text-white/40 font-medium italic border-2 border-dashed border-white/10 rounded-3xl">
+                  Belum ada klien yang ditampilkan. Silakan atur di CMS.
                 </div>
-              ))}
+              )}
             </div>
-            <button className="absolute top-1/2 left-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handlePrev}>
-              <span className="material-symbols-outlined">arrow_back</span>
-            </button>
-            <button className="absolute top-1/2 right-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handleNext}>
-              <span className="material-symbols-outlined">arrow_forward</span>
-            </button>
+            {clients.length > 0 && (
+              <>
+                <button className="absolute top-1/2 left-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handlePrev}>
+                  <span className="material-symbols-outlined">arrow_back</span>
+                </button>
+                <button className="absolute top-1/2 right-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handleNext}>
+                  <span className="material-symbols-outlined">arrow_forward</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -322,7 +333,7 @@ const HomePage = () => {
             </h2>
           </div>
 
-          <div className="relative group">
+          <div className="relative group reveal-up delay-100">
             <button
               onClick={() => scrollGallery('left')}
               className="absolute top-1/2 -left-6 md:-left-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
@@ -368,7 +379,7 @@ const HomePage = () => {
           </div>
 
           {/* Pagination Dots */}
-          <div className="flex justify-center gap-3 mt-4">
+          <div className="flex justify-center gap-3 mt-4 reveal-up delay-200">
             {galleries.length > 0 && Array.from({ length: Math.ceil(galleries.length / (window.innerWidth < 768 ? 1 : 3)) }).map((_, i) => (
               <button
                 key={i}

@@ -45,7 +45,7 @@ const AboutPage = () => {
     }, { threshold: 0.1 });
     reveals.forEach(reveal => observer.observe(reveal));
     return () => observer.disconnect();
-  }, []);
+  }, [cms, siteConfig]);
 
   return (
     <div className="bg-background text-on-surface font-body antialiased">

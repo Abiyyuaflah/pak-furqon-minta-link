@@ -54,7 +54,7 @@ const ServicesPage = () => {
     }, { threshold: 0.1 });
     reveals.forEach(reveal => observer.observe(reveal));
     return () => observer.disconnect();
-  }, [services]);
+  }, [services, cms]);
 
   const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
 
