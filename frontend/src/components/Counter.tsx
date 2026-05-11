@@ -49,7 +49,7 @@ export default function Counter({ end, duration = 2000, suffix = "", label }: Co
 
   return (
     <div ref={countRef} className="flex flex-col items-center p-6 bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10">
-      <span className="text-4xl md:text-5xl font-black text-emerald-500 mb-2">
+      <span className="text-4xl md:text-5xl font-black text-emerald-600 mb-2">
         {count}{suffix}
       </span>
       <span className="text-sm font-bold uppercase tracking-widest text-slate-400 text-center">

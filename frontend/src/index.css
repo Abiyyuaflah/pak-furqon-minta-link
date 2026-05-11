@@ -56,3 +56,16 @@ body {
 .delay-300 { transition-delay: 300ms; }
 .delay-400 { transition-delay: 400ms; }
 .delay-500 { transition-delay: 500ms; }
+
+/* Global WDU Green Overrides */
+.text-emerald-600, .text-emerald-500, .text-green-600 {
+  color: #1a3d1c !important;
+}
+
+.bg-emerald-600, .bg-emerald-500, .bg-green-600 {
+  background-color: #1a3d1c !important;
+}
+
+.border-emerald-600, .border-emerald-500, .border-green-600 {
+  border-color: #1a3d1c !important;
+}
