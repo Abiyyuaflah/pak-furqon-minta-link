@@ -50,8 +50,8 @@ const AboutPage = () => {
       <section className="py-32">
         <div className="max-w-7xl mx-auto px-6 md:px-8 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <div className="relative reveal-left">
-            <div className="absolute -top-6 -right-6 w-full h-full bg-emerald-500/10 rounded-xl z-0"></div>
-            <img className="relative z-10 w-full object-cover rounded-xl shadow-2xl" alt="Kantor Wahana Data Utama" src={get('about_image', 'https://sis.wahanadata.co.id/img/wdu-building.jpg')} />
+            <div className="absolute -top-6 -right-6 w-full h-full "></div>
+            <img className="relative z-10 w-full object-cover rounded-xl" alt="Kantor Wahana Data Utama" src={get('about_image', 'https://sis.wahanadata.co.id/img/wdu-building.jpg')} />
           </div>
           <div className="space-y-6 reveal-right">
             <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight leading-tight">{get('about_title', 'Tentang Kami')}</h2>
