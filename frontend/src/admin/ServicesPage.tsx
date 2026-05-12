@@ -105,9 +105,9 @@ export default function ServicesPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-6 rounded-none border border-slate-100 dark:border-emerald-900/10 shadow-sm">
-        <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-widest uppercase">Layanan</h1>
-        <button onClick={() => openDrawer()} className="bg-emerald-600 text-white px-5 py-2 rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Baru</button>
+      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10 shadow-sm">
+        <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Layanan</h1>
+        <button onClick={() => openDrawer()} className="bg-emerald-600 text-white px-5 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Baru</button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10">
@@ -121,7 +121,7 @@ export default function ServicesPage() {
             onClick={() => openDrawer(service)}
           >
             <div className="flex justify-between items-start mb-10">
-              <div className="w-10 h-10 rounded-none bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
                   {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
                     <img src={service.icon} alt="" className="w-6 h-6 object-contain" />
                   ) : (
@@ -136,7 +136,7 @@ export default function ServicesPage() {
              
             <div className="mt-auto pt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity">
               <div className="flex items-center gap-2">
-                <div className={`w-1.5 h-1.5 rounded-none ${service.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
+                <div className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
                 <span className="text-[7px] font-black uppercase tracking-widest">{service.isActive ? 'AKTIF' : 'HIDDEN'}</span>
               </div>
               <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600" />
@@ -160,26 +160,26 @@ export default function ServicesPage() {
               <form id="service-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
                 <div className="space-y-2">
                   <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Nama Layanan</label>
-                  <input required placeholder="e.g. Analisis Data" className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
+                  <input required placeholder="e.g. Analisis Data" className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-xl px-4 py-3 text-xs font-bold outline-none" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
                 </div>
                 <div className="space-y-2">
                   <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Ikon / Visual</label>
                   <div className="relative group">
-                    <input required className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none pr-12" placeholder="analytics" value={formData.icon || ''} onChange={e => setFormData({...formData, icon: e.target.value})} />
+                    <input required className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-xl px-4 py-3 text-xs font-bold outline-none pr-12" placeholder="analytics" value={formData.icon || ''} onChange={e => setFormData({...formData, icon: e.target.value})} />
                     <button type="button" onClick={() => setIsPickerOpen(true)} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all"><MaterialIcon name="image" className="text-sm" /></button>
                   </div>
                 </div>
                 <div className="space-y-2">
                   <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Deskripsi</label>
-                  <textarea required rows={5} placeholder="..." className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-medium outline-none resize-none" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+                   <textarea required rows={5} placeholder="..." className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-xl px-4 py-3 text-xs font-medium outline-none resize-none" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
                 </div>
                 <div className="p-6 bg-slate-50 dark:bg-emerald-900/5 border border-slate-100 dark:border-emerald-900/10 flex items-center justify-between">
                   <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Status Aktif</p>
-                  <button type="button" onClick={() => setFormData({...formData, isActive: !formData.isActive})} className={`w-12 h-6 rounded-none relative transition-all ${formData.isActive ? 'bg-emerald-600' : 'bg-slate-200'}`}><div className={`absolute top-1 w-4 h-4 bg-white transition-all ${formData.isActive ? 'left-7' : 'left-1'}`} /></button>
+                  <button type="button" onClick={() => setFormData({...formData, isActive: !formData.isActive})} className={`w-12 h-6 rounded-full relative transition-all ${formData.isActive ? 'bg-emerald-600' : 'bg-slate-200'}`}><div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${formData.isActive ? 'left-7' : 'left-1'}`} /></button>
                 </div>
               </form>
               <div className="p-8 border-t border-slate-50 dark:border-emerald-900/10 bg-white dark:bg-emerald-950">
-                 <button type="submit" form="service-form" disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Simpan Data</button>
+                 <button type="submit" form="service-form" disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Simpan Data</button>
               </div>
             </motion.div>
           </div>

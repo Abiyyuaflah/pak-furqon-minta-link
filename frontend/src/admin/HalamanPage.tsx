@@ -168,9 +168,9 @@ export default function HalamanPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-6 rounded-none border border-slate-100 dark:border-emerald-900/10 shadow-sm">
-        <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-widest uppercase">Halaman</h1>
-        <button onClick={() => setToast('Segera hadir')} className="bg-emerald-600 text-white px-5 py-2 rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Baru</button>
+      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10 shadow-sm">
+        <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Halaman</h1>
+        <button onClick={() => setToast('Segera hadir')} className="bg-emerald-600 text-white px-5 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Baru</button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10">
@@ -185,7 +185,7 @@ export default function HalamanPage() {
               onClick={() => openEditor(page)}
             >
               <div className="flex justify-between items-start mb-10">
-                <div className={`w-10 h-10 rounded-none flex items-center justify-center border ${page.isPublished ? 'border-emerald-100 text-emerald-600 bg-emerald-50' : 'border-slate-100 text-slate-400 bg-slate-50'}`}>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${page.isPublished ? 'border-emerald-100 text-emerald-600 bg-emerald-50' : 'border-slate-100 text-slate-400 bg-slate-50'}`}>
                   <MaterialIcon name={page.slug === 'home' ? 'home' : page.slug === 'tentang-kami' ? 'info' : page.slug === 'layanan' ? 'handshake' : 'description'} className="text-xl" />
                 </div>
                 <div className={`text-[7px] font-black uppercase tracking-widest border px-1.5 py-0.5 ${page.isPublished ? 'text-emerald-500 border-emerald-500/20' : 'text-slate-300 border-slate-200'}`}>{page.isPublished ? 'LIVE' : 'DRAFT'}</div>
@@ -214,11 +214,11 @@ export default function HalamanPage() {
                 <button onClick={() => setEditingPage(null)} className="w-8 h-8 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-all"><MaterialIcon name="close" /></button>
               </div>
               <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
-                <div className="bg-slate-50 dark:bg-emerald-900/5 p-8 rounded-none border border-slate-100 dark:border-emerald-900/10">
+                <div className="bg-slate-50 dark:bg-emerald-900/5 p-8 rounded-2xl border border-slate-100 dark:border-emerald-900/10">
                    <h3 className="text-[9px] font-black text-slate-400 dark:text-white uppercase tracking-widest mb-6">Optimasi Meta</h3>
                    <div className="space-y-4">
-                     <input value={formData._metaTitle || ''} onChange={e => setFormData(p => ({ ...p, _metaTitle: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none" placeholder="Meta Title" />
-                     <textarea value={formData._metaDesc || ''} onChange={e => setFormData(p => ({ ...p, _metaDesc: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none resize-none" rows={3} placeholder="Meta Description" />
+                     <input value={formData._metaTitle || ''} onChange={e => setFormData(p => ({ ...p, _metaTitle: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-xl px-4 py-3 text-xs font-bold outline-none" placeholder="Meta Title" />
+                     <textarea value={formData._metaDesc || ''} onChange={e => setFormData(p => ({ ...p, _metaDesc: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-xl px-4 py-3 text-xs font-bold outline-none resize-none" rows={3} placeholder="Meta Description" />
                    </div>
                 </div>
                 {Object.entries(getGroupedFields(editingPage.slug)).map(([groupName, fields]) => (
@@ -231,7 +231,7 @@ export default function HalamanPage() {
                           <TiptapEditor content={formData[field.key] || ''} onChange={val => setFormData(p => ({ ...p, [field.key]: val }))} />
                         ) : (
                           <div className="relative group">
-                            <input value={formData[field.key] || ''} onChange={e => setFormData(p => ({ ...p, [field.key]: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none" placeholder={field.placeholder} />
+                            <input value={formData[field.key] || ''} onChange={e => setFormData(p => ({ ...p, [field.key]: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-xl px-4 py-3 text-xs font-bold outline-none" placeholder={field.placeholder} />
                             {field.type === 'image' && <button type="button" onClick={() => { setActiveField(field.key); setIsPickerOpen(true); }} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all"><MaterialIcon name="image" className="text-sm" /></button>}
                           </div>
                         )}
@@ -241,7 +241,7 @@ export default function HalamanPage() {
                 ))}
               </div>
               <div className="p-8 border-t border-slate-50 dark:border-emerald-900/10 bg-white dark:bg-emerald-950 flex gap-3">
-                <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Simpan Perubahan</button>
+                <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Simpan Perubahan</button>
               </div>
             </motion.div>
           </div>

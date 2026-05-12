@@ -4,6 +4,7 @@ import Hero from '../components/Hero';
 import api from '../utils/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface Service {
   id: string;
@@ -138,18 +139,7 @@ const HomePage = () => {
     }
   };
 
-  useEffect(() => {
-    const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("active");
-        }
-      });
-    }, { threshold: 0.1 });
-    reveals.forEach(reveal => observer.observe(reveal));
-    return () => observer.disconnect();
-  }, []);
+  useScrollReveal([services, galleries]);
 
   const handleNext = () => {
     const slider = sliderRef.current;
@@ -307,7 +297,7 @@ const HomePage = () => {
       {/* 3. About Us/Leadership Section */}
       <section className="max-w-7xl mx-auto px-8 py-32 relative overflow-hidden" id="about">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-          <div className="rounded-xl shadow-lg">
+          <div className="rounded-xl">
             <img alt="Direktur Utama" className="w-full rounded-xl" src="https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_pak-yudi-only-768x631.png" />
           </div>
           <div className="flex flex-col space-y-6">

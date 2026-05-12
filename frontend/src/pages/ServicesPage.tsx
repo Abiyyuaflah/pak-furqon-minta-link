@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import api from '../utils/api';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface Service {
   id: string;
@@ -47,34 +48,27 @@ const ServicesPage = () => {
     };
   }, [cms]);
 
-  useEffect(() => {
-    const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("active"); });
-    }, { threshold: 0.1 });
-    reveals.forEach(reveal => observer.observe(reveal));
-    return () => observer.disconnect();
-  }, [services]);
+  useScrollReveal([services]);
 
   const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
 
   return (
-    <div className="bg-surface text-on-surface font-body selection:bg-emerald-100 selection:text-emerald-900 antialiased overflow-x-hidden">
+    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased overflow-x-hidden">
       <Hero data={heroProps} />
 
       {/* Section 2: Intro */}
       <section className="py-32 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-8">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="flex flex-col md:flex-row gap-16 items-start">
             <div className="md:w-1/3 reveal-left">
               <span className="font-bold text-emerald-600 tracking-[0.3em] uppercase text-xs block mb-6">Layanan Kami</span>
-              <h2 className="text-5xl font-black text-slate-900 tracking-tight leading-tight [&>p]:m-0">
+              <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight leading-tight [&>p]:m-0">
                 <span dangerouslySetInnerHTML={{ __html: get('intro_title', 'Jelajahi beragam solusi terbaik!') }} />
               </h2>
             </div>
             <div className="md:w-2/3 reveal-right space-y-10">
               <div 
-                className="text-2xl text-slate-600 leading-relaxed font-medium space-y-4"
+                className="text-lg text-slate-600 leading-relaxed font-medium space-y-4"
                 dangerouslySetInnerHTML={{ __html: get('intro_body', 'Kami menyediakan ekosistem layanan komprehensif yang dirancang untuk menjawab tantangan data modern.') }}
               />
               <div className="pt-4">
@@ -115,8 +109,8 @@ const ServicesPage = () => {
                   )}
                 </div>
                 
-                <h3 className="text-2xl font-black text-slate-900 mb-6 tracking-tight">{service.title}</h3>
-                <p className="text-slate-600 leading-relaxed font-medium text-lg">
+                <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">{service.title}</h3>
+                <p className="text-slate-600 leading-relaxed font-medium text-base">
                   {('description' in service) ? service.description : (service as any).desc}
                 </p>
               </div>

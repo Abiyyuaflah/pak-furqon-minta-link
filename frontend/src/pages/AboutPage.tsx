@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import api from '../utils/api';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const AboutPage = () => {
   const [cms, setCms] = useState<Record<string, string>>({});
@@ -38,31 +39,24 @@ const AboutPage = () => {
     };
   }, [cms]);
 
-  useEffect(() => {
-    const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("active"); });
-    }, { threshold: 0.1 });
-    reveals.forEach(reveal => observer.observe(reveal));
-    return () => observer.disconnect();
-  }, []);
+  useScrollReveal([cms]);
 
   return (
-    <div className="bg-background text-on-surface font-body antialiased">
+    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased">
       {/* Hero Section */}
       <Hero data={heroProps} />
 
       {/* Tentang Kami Section */}
-      <section className="py-24 bg-surface">
-        <div className="max-w-screen-2xl mx-auto px-12 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+      <section className="py-32">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <div className="relative reveal-left">
             <div className="absolute -top-6 -right-6 w-full h-full bg-emerald-500/10 rounded-xl z-0"></div>
             <img className="relative z-10 w-full object-cover rounded-xl shadow-2xl" alt="Kantor Wahana Data Utama" src={get('about_image', 'https://sis.wahanadata.co.id/img/wdu-building.jpg')} />
           </div>
           <div className="space-y-6 reveal-right">
-            <h2 className="text-4xl font-bold text-on-surface tracking-tight">{get('about_title', 'Tentang Kami')}</h2>
+            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight leading-tight">{get('about_title', 'Tentang Kami')}</h2>
             <div 
-              className="text-on-surface-variant text-base leading-relaxed font-body text-justify space-y-4"
+              className="text-slate-600 text-base leading-relaxed space-y-4"
               dangerouslySetInnerHTML={{ __html: get('about_body', 'Wahana Data Utama didirikan pada tahun 2006, telah tumbuh menjadi perusahaan terkemuka dalam penyediaan layanan riset dan data di Indonesia dengan visi "Data Is Our Business" kami berkomitmen untuk menjadi pelopor dalam solusi data berbasis penelitian dengan memanfaatkan teknologi terkini, seperti analitik big data, pelaksanaan survei, dan Internet of Things (IoT), guna memberikan layanan yang relevan dan berdaya saing global di era revolusi Industri 5.0.') }}
             />
             {siteConfig.company_profile_pdf && (
@@ -71,7 +65,7 @@ const AboutPage = () => {
                    href={siteConfig.company_profile_pdf}
                    target="_blank"
                    rel="noopener noreferrer"
-                   className="inline-flex items-center gap-3 px-8 py-4 bg-emerald-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-emerald-600/20 hover:bg-emerald-700 hover:-translate-y-1 transition-all"
+                    className="inline-flex items-center gap-3 px-8 py-4 bg-emerald-600 text-white rounded-xl font-bold text-sm uppercase tracking-widest shadow-xl shadow-emerald-600/20 hover:bg-emerald-700 hover:scale-105 transition-all"
                  >
                    <span className="material-symbols-outlined">download</span>
                    Download Company Profile
@@ -83,29 +77,29 @@ const AboutPage = () => {
       </section>
 
       {/* Banner Section */}
-      <section className="relative py-20">
+      <section className="relative py-32">
         <div className="absolute inset-0 bg-emerald-900">
           <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, #bceddf 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
         </div>
-        <div className="relative z-10 max-w-screen-xl mx-auto px-12 text-center reveal-up">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-8 tracking-tight">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 text-center reveal-up">
+          <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-6 tracking-tight leading-tight">
             "{get('tagline', 'Data Is Our Business')}"
           </h2>
           <div className="w-24 h-1 bg-emerald-500 mx-auto mb-8"></div>
           <div 
-            className="text-emerald-50 text-lg md:text-xl font-body max-w-3xl mx-auto italic opacity-90 space-y-4"
+            className="text-emerald-50 text-lg md:text-xl max-w-3xl mx-auto italic opacity-90 space-y-4"
             dangerouslySetInnerHTML={{ __html: get('tagline_body', 'Komitmen kami adalah memberikan nilai tambah melalui setiap bit informasi yang kami kelola, memastikan akurasi dan kerahasiaan tetap menjadi prioritas utama.') }}
           />
         </div>
       </section>
 
       {/* Garda Terdepan Section */}
-      <section className="py-24 bg-surface-container-low">
-        <div className="max-w-screen-2xl mx-auto px-12">
-          <h3 className="text-3xl font-bold text-on-surface leading-tight mb-6 reveal-left">{get('innovation_title', 'Garda Terdepan Inovasi')}</h3>
+      <section className="py-32 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight reveal-left">{get('innovation_title', 'Garda Terdepan Inovasi')}</h3>
           <div className="reveal-right">
             <div 
-              className="text-on-surface-variant text-base leading-relaxed font-body text-justify space-y-4"
+              className="text-slate-600 text-base leading-relaxed space-y-4"
               dangerouslySetInnerHTML={{ __html: get('innovation_body', 'Didirikan oleh para profesional berpengalaman dengan spesialisasi lebih dari satu dekade, kami membangun fondasi perusahaan yang kokoh dalam setiap aspek operasional. Di tahun 2025, kami terus berkomitmen untuk menjadi mitra terpercaya yang menghadirkan inovasi dan perubahan signifikan dalam ekosistem data-driven yang berorientasi pada masa depan.') }}
             />
           </div>
@@ -113,10 +107,10 @@ const AboutPage = () => {
       </section>
 
       {/* Visi & Misi Section */}
-      <section className="py-24 bg-white" id="visi-misi">
-        <div className="max-w-7xl mx-auto px-8">
+      <section className="py-32" id="visi-misi">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="text-center mb-20 reveal-up">
-            <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">Visi &amp; Misi</h2>
+            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight leading-tight">Visi &amp; Misi</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-6xl mx-auto">
             <div className="relative bg-slate-50 p-12 pt-16 rounded-[2.5rem] border border-slate-100 transition-all duration-500 reveal-left">
@@ -138,11 +132,11 @@ const AboutPage = () => {
       </section>
 
       {/* Leadership Section */}
-      <section className="py-24 bg-surface-container-low overflow-hidden">
-        <div className="max-w-screen-2xl mx-auto px-12">
+      <section className="py-32 bg-slate-50 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="text-center mb-20">
-            <h2 className="text-4xl font-headline font-extrabold text-on-surface tracking-tight mb-4 reveal-up">{get('team_title', 'Jajaran Direksi')}</h2>
-            <p className="text-on-surface-variant max-w-2xl mx-auto font-body">{get('team_subtitle', 'Dipimpin oleh para ahli yang berkomitmen pada integritas dan keunggulan dalam pengelolaan data strategis.')}</p>
+            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight leading-tight reveal-up">{get('team_title', 'Jajaran Direksi')}</h2>
+            <p className="text-slate-600 max-w-2xl mx-auto">{get('team_subtitle', 'Dipimpin oleh para ahli yang berkomitmen pada integritas dan keunggulan dalam pengelolaan data strategis.')}</p>
           </div>
           <div className="flex flex-col md:flex-row items-end justify-center gap-0 mb-20">
             <div className="relative group flex-1 flex justify-center md:mb-0 mb-8">

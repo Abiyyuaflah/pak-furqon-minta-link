@@ -212,10 +212,7 @@ export default function Hero({ data, isHome = false }: HeroProps) {
               <motion.h1
                 key={idx}
                 variants={titleRowVariants}
-                className={`font-black tracking-tighter leading-tight text-white ${isHome
-                    ? 'text-5xl md:text-7xl lg:text-8xl'
-                    : 'text-4xl md:text-6xl lg:text-7xl'
-                  }`}
+                className="font-black tracking-tighter leading-tight text-white text-5xl md:text-7xl lg:text-8xl"
               >
                 {line}
               </motion.h1>
@@ -225,10 +222,7 @@ export default function Hero({ data, isHome = false }: HeroProps) {
           {/* Description */}
           <motion.p
             variants={itemVariants}
-            className={`text-slate-300 leading-relaxed font-medium opacity-90 ${isHome
-                ? 'text-lg md:text-xl max-w-2xl'
-                : 'text-base md:text-lg max-w-3xl mx-auto'
-              }`}
+            className="text-slate-300 leading-relaxed font-medium opacity-90 text-lg md:text-xl max-w-2xl"
           >
             {heroData.description}
           </motion.p>
