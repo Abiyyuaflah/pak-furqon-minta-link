@@ -45,11 +45,7 @@ const HomePage = () => {
     // Fetch active partners (formerly clients)
     api.get('/partners', { params: { active: 'true' } })
       .then((res: any) => {
-        const mappedPartners = res.data.map((p: any) => ({
-          ...p,
-          logoUrl: p.logo || p.image || '', // Ensure compatibility with Client interface
-        }));
-        setClients(mappedPartners);
+        setClients(res.data);
       })
       .catch(() => {});
 
@@ -357,7 +353,7 @@ const HomePage = () => {
                     <img
                       alt={client.name}
                       className="max-h-20 w-full object-contain"
-                      src={client.logoUrl}
+                      src={client.logo}
                     />
                   </div>
                 ))}
