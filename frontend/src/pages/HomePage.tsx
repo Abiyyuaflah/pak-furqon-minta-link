@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState, useMemo } from 'react';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
-import api from '../utils/api';
+import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
 

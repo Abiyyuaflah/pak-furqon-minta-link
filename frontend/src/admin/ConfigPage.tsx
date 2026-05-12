@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import api from '../utils/api';
+import api from '../services/api';
 import MediaPicker from '../components/MediaPicker';
 
 interface ConfigItem {

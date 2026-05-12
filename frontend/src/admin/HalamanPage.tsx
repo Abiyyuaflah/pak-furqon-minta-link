@@ -88,6 +88,8 @@ export default function HalamanPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [activeField, setActiveField] = useState<string | null>(null);
+  const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+  const [newPageData, setNewPageData] = useState({ title: '', slug: '' });
 
   useEffect(() => { fetchPages(); }, []);
 
@@ -151,6 +153,28 @@ export default function HalamanPage() {
     }
   };
 
+  const handleCreatePage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPageData.title) return;
+    setIsSaving(true);
+    try {
+      await api.post('/pages', {
+        title: newPageData.title,
+        slug: newPageData.slug || newPageData.title.toLowerCase().replace(/\s+/g, '-'),
+        isPublished: false,
+        sections: {}
+      });
+      setToast('Halaman Baru Berhasil Dibuat');
+      setIsNewModalOpen(false);
+      setNewPageData({ title: '', slug: '' });
+      fetchPages();
+    } catch (err: any) {
+      setToast(err.response?.data?.error || 'Gagal membuat halaman');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const pageDisplay = INITIAL_PAGES.map(ip => {
     const found = pages.find(p => p.slug === ip.slug);
     return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
@@ -170,7 +194,7 @@ export default function HalamanPage() {
     <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
       <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-6 rounded-none border border-slate-100 dark:border-emerald-900/10 shadow-sm">
         <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-widest uppercase">Halaman</h1>
-        <button onClick={() => setToast('Segera hadir')} className="bg-emerald-600 text-white px-5 py-2 rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Baru</button>
+        <button onClick={() => setIsNewModalOpen(true)} className="bg-emerald-600 text-white px-5 py-2 rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Baru</button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10">
@@ -249,6 +273,42 @@ export default function HalamanPage() {
       </AnimatePresence>
 
       <MediaPicker isOpen={isPickerOpen} onClose={() => setIsPickerOpen(false)} onSelect={(url) => { if (activeField) { setFormData(p => ({ ...p, [activeField]: url })); setIsPickerOpen(false); } }} />
+
+      {/* Modal Halaman Baru */}
+      <AnimatePresence>
+        {isNewModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsNewModalOpen(false)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" />
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-white dark:bg-emerald-950 w-full max-w-md relative z-10 shadow-2xl p-8 border border-emerald-900/20">
+              <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-widest uppercase mb-6">Tambah Halaman Baru</h2>
+              <form onSubmit={handleCreatePage} className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Judul Halaman</label>
+                  <input required autoFocus value={newPageData.title} onChange={e => setNewPageData(p => ({ ...p, title: e.target.value }))} className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none" placeholder="Contoh: Portofolio" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Slug (Opsional)</label>
+                  <input value={newPageData.slug} onChange={e => setNewPageData(p => ({ ...p, slug: e.target.value }))} className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none font-mono" placeholder="portofolio" />
+                </div>
+                <div className="flex gap-3 pt-4">
+                  <button type="button" onClick={() => setIsNewModalOpen(false)} className="flex-1 py-3 border border-slate-100 dark:border-emerald-900/30 text-slate-400 font-black text-[9px] uppercase tracking-widest transition-all">Batal</button>
+                  <button type="submit" disabled={isSaving} className="flex-1 py-3 bg-emerald-600 text-white font-black text-[9px] uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">Buat Halaman</button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-none shadow-2xl flex items-center gap-3 border border-emerald-400/20">
+            <span className="material-symbols-outlined text-emerald-400">check_circle</span>
+            <span className="font-bold text-sm tracking-widest uppercase text-[10px]">{toast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
