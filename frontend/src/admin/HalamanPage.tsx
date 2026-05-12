@@ -122,9 +122,15 @@ export default function HalamanPage() {
 
   const openEditor = (page: Page) => {
     const meta = PAGE_META[page.slug];
-    if (!meta) return;
     const initial: Record<string, any> = {};
-    meta.fields.forEach(f => { initial[f.key] = page.sections?.[f.key] || ''; });
+    
+    if (meta) {
+      meta.fields.forEach(f => { initial[f.key] = page.sections?.[f.key] || ''; });
+    } else {
+      // Default fields for generic pages
+      initial['content'] = page.sections?.['content'] || '';
+    }
+    
     initial._metaTitle = page.metaTitle || '';
     initial._metaDesc = page.metaDesc || '';
     initial._isPublished = page.isPublished;
@@ -138,7 +144,12 @@ export default function HalamanPage() {
     try {
       const meta = PAGE_META[editingPage.slug];
       const sections: Record<string, string> = {};
-      meta.fields.forEach(f => { sections[f.key] = formData[f.key] || ''; });
+      if (meta) {
+        meta.fields.forEach(f => { sections[f.key] = formData[f.key] || ''; });
+      } else {
+        sections['content'] = formData['content'] || '';
+      }
+      
       await api.put(`/pages/${editingPage.slug}`, {
         title: editingPage.title, metaTitle: formData._metaTitle, metaDesc: formData._metaDesc, sections, isPublished: formData._isPublished,
       });
@@ -175,14 +186,41 @@ export default function HalamanPage() {
     }
   };
 
-  const pageDisplay = INITIAL_PAGES.map(ip => {
-    const found = pages.find(p => p.slug === ip.slug);
-    return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
-  });
+  const handleDeletePage = async (slug: string) => {
+    if (INITIAL_PAGES.find(p => p.slug === slug)) {
+      setToast('Halaman Utama tidak bisa dihapus');
+      return;
+    }
+    
+    if (window.confirm('Hapus halaman ini secara permanen?')) {
+      try {
+        await api.delete(`/pages/${slug}`);
+        setToast('Halaman Dihapus');
+        fetchPages();
+      } catch (err: any) {
+        setToast('Gagal menghapus halaman');
+      }
+    }
+  };
+
+  const pageDisplay = [
+    ...INITIAL_PAGES.map(ip => {
+      const found = pages.find(p => p.slug === ip.slug);
+      return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
+    }),
+    ...pages.filter(p => !INITIAL_PAGES.find(ip => ip.slug === p.slug))
+  ];
 
   const getGroupedFields = (slug: string) => {
     const meta = PAGE_META[slug];
-    if (!meta) return {};
+    if (!meta) {
+      // Default grouping for generic pages
+      return {
+        'Konten Halaman': [
+          { key: 'content', label: 'Isi Konten', type: 'textarea', group: 'Konten Halaman' }
+        ]
+      } as any;
+    };
     return meta.fields.reduce((acc, field) => {
       if (!acc[field.group]) acc[field.group] = [];
       acc[field.group].push(field);
@@ -212,7 +250,17 @@ export default function HalamanPage() {
                 <div className={`w-10 h-10 rounded-none flex items-center justify-center border ${page.isPublished ? 'border-emerald-100 text-emerald-600 bg-emerald-50' : 'border-slate-100 text-slate-400 bg-slate-50'}`}>
                   <MaterialIcon name={page.slug === 'home' ? 'home' : page.slug === 'tentang-kami' ? 'info' : page.slug === 'layanan' ? 'handshake' : 'description'} className="text-xl" />
                 </div>
-                <div className={`text-[7px] font-black uppercase tracking-widest border px-1.5 py-0.5 ${page.isPublished ? 'text-emerald-500 border-emerald-500/20' : 'text-slate-300 border-slate-200'}`}>{page.isPublished ? 'LIVE' : 'DRAFT'}</div>
+                <div className="flex items-center gap-3">
+                  <div className={`text-[7px] font-black uppercase tracking-widest border px-1.5 py-0.5 ${page.isPublished ? 'text-emerald-500 border-emerald-500/20' : 'text-slate-300 border-slate-200'}`}>{page.isPublished ? 'LIVE' : 'DRAFT'}</div>
+                  {!INITIAL_PAGES.find(ip => ip.slug === page.slug) && (
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); handleDeletePage(page.slug); }} 
+                      className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-slate-300 hover:text-rose-600 transition-all"
+                    >
+                      <MaterialIcon name="delete" className="text-sm" />
+                    </button>
+                  )}
+                </div>
               </div>
               <h3 className="text-xs font-black text-slate-900 dark:text-white tracking-widest uppercase group-hover:text-emerald-600 transition-colors">{page.title}</h3>
               <p className="text-[9px] font-mono text-slate-300 mt-2">/{page.slug}</p>
@@ -263,6 +311,20 @@ export default function HalamanPage() {
                     ))}
                   </div>
                 ))}
+
+                <div className="p-6 bg-slate-50 dark:bg-emerald-900/5 border border-slate-100 dark:border-emerald-900/10 flex items-center justify-between">
+                  <div>
+                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Status Publikasi</p>
+                    <p className="text-[8px] font-bold text-emerald-600 uppercase mt-1">{formData._isPublished ? 'Halaman ini sedang Live' : 'Halaman ini dalam Draf'}</p>
+                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => setFormData(p => ({ ...p, _isPublished: !p._isPublished }))} 
+                    className={`w-12 h-6 rounded-none relative transition-all ${formData._isPublished ? 'bg-emerald-600' : 'bg-slate-200'}`}
+                  >
+                    <div className={`absolute top-1 w-4 h-4 bg-white transition-all ${formData._isPublished ? 'left-7' : 'left-1'}`} />
+                  </button>
+                </div>
               </div>
               <div className="p-8 border-t border-slate-50 dark:border-emerald-900/10 bg-white dark:bg-emerald-950 flex gap-3">
                 <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Simpan Perubahan</button>
