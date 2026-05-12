@@ -264,7 +264,7 @@ export default function Hero({ data, isHome = false }: HeroProps) {
           <span className="text-[9px] font-bold text-white/30 uppercase tracking-[0.3em] [writing-mode:vertical-lr]">
             Scroll
           </span>
-          <div className="w-px h-12 bg-gradient-to-b from-emerald-500/50 to-transparent" />
+          <div className="w-px h-12 bg-gradient-to-b from-[#1a3d1c]/50 to-transparent" />
         </motion.div>
       )}
     </section>
