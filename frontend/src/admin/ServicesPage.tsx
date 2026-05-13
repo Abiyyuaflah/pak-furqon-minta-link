@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 import MediaPicker from '../components/MediaPicker';
 import TiptapEditor from '../components/TiptapEditor';
+import { logActivity } from '../utils/activityLogger';
 
 interface Service {
   id: string;
@@ -78,9 +79,25 @@ export default function ServicesPage() {
       if (editingService) {
         await api.put(`/services/${editingService.id}`, formData);
         setToast('✅ Perubahan Disimpan');
+        logActivity({
+          action: 'Mengubah',
+          actor: 'Administrator',
+          target: formData.title || 'Layanan',
+          section: 'Layanan',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       } else {
         await api.post('/services', formData);
         setToast('✅ Layanan Berhasil Ditambahkan');
+        logActivity({
+          action: 'Membuat',
+          actor: 'Administrator',
+          target: formData.title || 'Layanan Baru',
+          section: 'Layanan',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       }
       fetchServices();
       closeDrawer();
@@ -94,8 +111,17 @@ export default function ServicesPage() {
   const handleDelete = async (id: string) => {
     if (window.confirm('Hapus layanan?')) {
       try {
+        const targetTitle = services.find(s => s.id === id)?.title || 'Layanan';
         await api.delete(`/services/${id}`);
         setToast('🗑️ Layanan Dihapus');
+        logActivity({
+          action: 'Menghapus',
+          actor: 'Administrator',
+          target: targetTitle,
+          section: 'Layanan',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
         fetchServices();
       } catch (error) {
         console.error('Failed to delete service:', error);

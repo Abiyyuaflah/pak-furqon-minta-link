@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clientService, Client } from '../services/client';
 import MediaPicker from '../components/MediaPicker';
+import { logActivity } from '../utils/activityLogger';
 
 // Material Icon Helper
 const MaterialIcon = ({ name, className = "" }: { name: string, className?: string }) => (
@@ -66,9 +67,25 @@ export default function ClientsPage() {
       if (editingClient) {
         await clientService.update(editingClient.id, formData);
         setToast('✅ Klien Berhasil Diperbarui');
+        logActivity({
+          action: 'Mengubah',
+          actor: 'Administrator',
+          target: formData.name || 'Klien',
+          section: 'Klien Kami',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       } else {
         await clientService.create(formData as { name: string; category: string; logo: string });
         setToast('✅ Klien Baru Berhasil Ditambahkan');
+        logActivity({
+          action: 'Membuat',
+          actor: 'Administrator',
+          target: formData.name || 'Klien Baru',
+          section: 'Klien Kami',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       }
       fetchClients();
       handleCloseModal();
@@ -82,8 +99,17 @@ export default function ClientsPage() {
   const handleDelete = async (id: string) => {
     if (window.confirm('Hapus klien ini?')) {
       try {
+        const targetName = clients.find(c => c.id === id)?.name || 'Klien';
         await clientService.delete(id);
         setToast('🗑️ Klien Dihapus');
+        logActivity({
+          action: 'Menghapus',
+          actor: 'Administrator',
+          target: targetName,
+          section: 'Klien Kami',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
         fetchClients();
       } catch (error) {
         console.error('Failed to delete client:', error);

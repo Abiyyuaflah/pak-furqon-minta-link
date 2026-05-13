@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 import MediaPicker from '../components/MediaPicker';
 import TiptapEditor from '../components/TiptapEditor';
+import { logActivity } from '../utils/activityLogger';
 
 interface Project {
   id: string;
@@ -84,9 +85,25 @@ export default function ExperiencePage() {
       if (editingProject) {
         await api.put(`/projects/${editingProject.id}`, formData);
         setToast('✅ Project Berhasil Diperbarui');
+        logActivity({
+          action: 'Mengubah',
+          actor: 'Administrator',
+          target: formData.title || 'Project',
+          section: 'Portofolio',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       } else {
         await api.post('/projects', formData);
         setToast('✅ Project Baru Berhasil Dibuat');
+        logActivity({
+          action: 'Membuat',
+          actor: 'Administrator',
+          target: formData.title || 'Project Baru',
+          section: 'Portofolio',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       }
       fetchProjects();
       closeDrawer();
@@ -100,8 +117,17 @@ export default function ExperiencePage() {
   const handleDelete = async (id: string) => {
     if (window.confirm('Hapus project ini?')) {
       try {
+        const targetTitle = projects.find(p => p.id === id)?.title || 'Project';
         await api.delete(`/projects/${id}`);
         setToast('🗑️ Project Dihapus');
+        logActivity({
+          action: 'Menghapus',
+          actor: 'Administrator',
+          target: targetTitle,
+          section: 'Portofolio',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
         fetchProjects();
       } catch (error) {
         console.error('Failed to delete project:', error);

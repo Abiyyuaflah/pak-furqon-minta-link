@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 import MediaPicker from '../components/MediaPicker';
+import { logActivity } from '../utils/activityLogger';
 import TiptapEditor from '../components/TiptapEditor';
 
 interface Page {
@@ -163,6 +164,14 @@ export default function HalamanPage() {
         title: editingPage.title, metaTitle: formData._metaTitle, metaDesc: formData._metaDesc, sections, isPublished: formData._isPublished,
       });
       setToast('Disimpan');
+      logActivity({
+        action: 'Mengubah',
+        actor: 'Administrator',
+        target: editingPage.title,
+        section: 'Halaman',
+        page: 'Admin Panel',
+        type: 'admin'
+      });
       setEditingPage(null);
       navigate('/admin/pages');
       fetchPages();
@@ -185,6 +194,14 @@ export default function HalamanPage() {
         sections: {}
       });
       setToast('Halaman Baru Berhasil Dibuat');
+      logActivity({
+        action: 'Membuat',
+        actor: 'Administrator',
+        target: newPageData.title,
+        section: 'Halaman',
+        page: 'Admin Panel',
+        type: 'admin'
+      });
       setIsNewModalOpen(false);
       setNewPageData({ title: '', slug: '' });
       fetchPages();
@@ -204,6 +221,14 @@ export default function HalamanPage() {
     if (window.confirm('Hapus halaman ini secara permanen?')) {
       try {
         await api.delete(`/pages/${slug}`);
+        logActivity({
+          action: 'Menghapus',
+          actor: 'Administrator',
+          target: 'Halaman',
+          section: slug,
+          page: 'Admin Panel',
+          type: 'admin'
+        });
         setToast('Halaman Dihapus');
         fetchPages();
       } catch (err: any) {
