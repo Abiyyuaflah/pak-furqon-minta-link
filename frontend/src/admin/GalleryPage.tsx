@@ -138,7 +138,7 @@ export default function GalleryPage() {
           <div className="flex gap-2">
             <button 
               onClick={() => handleOpenModal()}
-              className="gradient-btn text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all uppercase"
+              className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all uppercase"
             >
               <span className="material-symbols-outlined">add_photo_alternate</span>
               Tambah Galeri
@@ -211,7 +211,7 @@ export default function GalleryPage() {
               </div>
               <form onSubmit={handleSubmit} className="p-8 space-y-6">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Gambar</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Gambar</label>
                   <div className="relative flex gap-2">
                     <input 
                       required
@@ -231,7 +231,7 @@ export default function GalleryPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Judul (Opsional)</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Judul (Opsional)</label>
                   <input 
                     className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
                     value={formData.title}
@@ -242,7 +242,7 @@ export default function GalleryPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Kategori (Opsional)</label>
+                    <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Kategori (Opsional)</label>
                     <input 
                       className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
                       value={formData.category || ''}
@@ -263,7 +263,7 @@ export default function GalleryPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Deskripsi (Opsional)</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Deskripsi (Opsional)</label>
                   <textarea 
                     className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white resize-none"
                     value={formData.description || ''}

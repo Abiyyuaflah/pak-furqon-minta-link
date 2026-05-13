@@ -170,7 +170,7 @@ export default function MediaPage() {
               >
                 Pilih
               </button>
-              <label className="gradient-btn text-white px-5 py-2.5 rounded-xl font-black text-[10px] flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all cursor-pointer uppercase">
+              <label className="bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-black text-[10px] flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all cursor-pointer uppercase">
                 <span className="material-symbols-outlined text-sm">add</span>
                 Upload
                 <input type="file" className="hidden" onChange={handleFileUpload} disabled={isUploading} />

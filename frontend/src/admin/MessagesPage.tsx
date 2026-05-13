@@ -118,7 +118,7 @@ export default function MessagesPage() {
           </button>
           <button 
             onClick={handleMarkAllAsRead}
-            className="px-6 py-2.5 gradient-btn text-white font-bold rounded-xl shadow-lg hover:scale-105 transition-all flex items-center gap-2"
+            className="px-6 py-2.5 bg-emerald-600 text-white font-bold rounded-xl shadow-lg hover:scale-105 transition-all flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-xl">mark_email_read</span>
             Tandai Semua Dibaca
@@ -343,7 +343,7 @@ export default function MessagesPage() {
                 </button>
                 <button 
                   onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)}
-                  className="flex-1 flex items-center justify-center gap-2 gradient-btn text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-95"
+                  className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-95"
                 >
                   <span className="material-symbols-outlined">mail</span>
                   Balas via Email
