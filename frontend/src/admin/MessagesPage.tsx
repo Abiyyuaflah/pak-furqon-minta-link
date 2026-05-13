@@ -106,13 +106,13 @@ export default function MessagesPage() {
   return (
     <div className="p-8 space-y-8 max-w-7xl mx-auto pb-12">
       {/* Page Header */}
-      <div className="flex items-end justify-between mb-8">
+      <div className="flex items-end justify-between bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10">
         <div>
-          <h2 className="text-4xl font-extrabold tracking-tighter text-on-surface mb-2">Pesan Masuk</h2>
-          <p className="text-on-surface-variant font-medium">Kelola semua komunikasi masuk dari sistem manajemen konten Anda.</p>
+          <h2 className="text-2xl font-extrabold tracking-tighter text-emerald-900 dark:text-white mb-1">Pesan Masuk</h2>
+          <p className="text-sm text-outline font-medium mt-1">Kelola semua komunikasi masuk dari sistem manajemen konten Anda.</p>
         </div>
         <div className="flex gap-3">
-          <button className="px-6 py-2.5 bg-white border border-secondary-container text-secondary font-bold rounded-xl hover:bg-secondary-container/20 transition-all flex items-center gap-2">
+          <button className="px-6 py-2.5 bg-white border border-secondary-container text-secondary font-bold rounded-xl hover:bg-secondary-container/20 hover:text-white transition-all flex items-center gap-2">
             <span className="material-symbols-outlined text-xl">file_download</span>
             Ekspor CSV
           </button>
