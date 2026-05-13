@@ -30,6 +30,22 @@ router.get('/public/:slug', async (req, res) => {
   res.json(page);
 });
 
+// Public endpoint - update page sections (used by AdminHero sync)
+router.put('/public/:slug', verifyAdmin, async (req, res) => {
+  try {
+    const { sections } = req.body;
+    const page = await prisma.page.findUnique({ where: { slug: req.params.slug } });
+    if (!page) return res.status(404).json({ error: 'Page not found' });
+    const updated = await prisma.page.update({
+      where: { slug: req.params.slug },
+      data: { sections: { ...(page.sections as any || {}), ...sections } },
+    });
+    res.json(updated);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Public endpoint - get all published pages (for navigation)
 router.get('/public', async (req, res) => {
   const pages = await prisma.page.findMany({ 

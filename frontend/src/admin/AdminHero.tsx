@@ -332,6 +332,23 @@ export default function AdminHero() {
     try {
       await api.post('/config/bulk', { hero_config: JSON.stringify(settings) });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+
+      // Sync hero data to Page sections so public pages see the changes
+      const slugMap: Record<string, string> = { home: 'home', about: 'tentang-kami', experience: 'portfolio', services: 'layanan', contact: 'kontak' };
+      for (const [tab, slug] of Object.entries(slugMap)) {
+        const hero = settings?.heroes?.[tab];
+        if (!hero) continue;
+        const sections: Record<string, string> = {};
+        if (hero.headline) sections[`hero_title`] = hero.headline.join(', ');
+        if (hero.description) sections[`hero_subtitle`] = hero.description;
+        if (hero.bgImage) sections[`hero_image`] = hero.bgImage;
+        try {
+          await api.put(`/pages/public/${slug}`, { sections });
+        } catch (e) {
+          // Page might not exist, skip
+        }
+      }
+
       showToast('success', 'Hero settings saved to database!');
       const tabLabels: Record<string, string> = { home: 'Home', about: 'About Us', experience: 'Experience', services: 'Services', contact: 'Contact' };
       logActivity({
