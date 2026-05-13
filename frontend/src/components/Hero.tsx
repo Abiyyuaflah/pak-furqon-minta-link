@@ -73,13 +73,13 @@ export default function Hero({ data, isHome = false }: HeroProps) {
           }
           if (data.ctaText) newData.ctaText = data.ctaText;
           if (data.ctaLink) newData.ctaLink = data.ctaLink;
-          
+
           if (data.headline) {
-            newData.headline = Array.isArray(data.headline) 
-              ? data.headline 
+            newData.headline = Array.isArray(data.headline)
+              ? data.headline
               : (data as any).headline?.split('\n').filter((l: string) => l.trim() !== '') || prev.headline;
           }
-          
+
           return newData;
         });
         return;
@@ -91,7 +91,7 @@ export default function Hero({ data, isHome = false }: HeroProps) {
           const sectionsData = JSON.parse(storedSections);
           const homeSections = sectionsData['Beranda'] || [];
           const heroSection = homeSections.find((s: any) => s.type === 'Hero');
-          
+
           if (heroSection?.content && heroSection.status === 'Published') {
             const { badge, headline, description, bgImage } = heroSection.content;
             setHeroData((prev) => ({
@@ -114,9 +114,13 @@ export default function Hero({ data, isHome = false }: HeroProps) {
     return () => window.removeEventListener('storage', loadSettings);
   }, [data]);
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"]
+  const { scrollY } = useScroll();
+  const scrollYProgress = useTransform(scrollY, (latest) => {
+    const el = heroRef.current;
+    if (!el) return 0;
+    const rect = el.getBoundingClientRect();
+    const progress = -rect.top / el.offsetHeight;
+    return Math.max(0, Math.min(1, progress));
   });
 
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
@@ -161,12 +165,11 @@ export default function Hero({ data, isHome = false }: HeroProps) {
   };
 
   return (
-    <section 
-      ref={heroRef} 
+    <section
+      ref={heroRef}
       onMouseMove={handleMouseMove}
-      className={`relative flex items-center overflow-hidden bg-slate-950 ${
-        isHome ? 'h-screen min-h-[650px]' : 'h-[500px] md:h-[600px]'
-      }`}
+      className={`relative flex items-center overflow-hidden bg-slate-950 ${isHome ? 'h-screen min-h-[650px]' : 'h-[500px] md:h-[600px]'
+        }`}
     >
       {/* Background - Carousel for Home, Single for Others */}
       <div className="absolute inset-0 z-0">
@@ -197,8 +200,8 @@ export default function Hero({ data, isHome = false }: HeroProps) {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        style={{ 
-          y: textY, 
+        style={{
+          y: textY,
           opacity,
           rotateX,
           rotateY,
@@ -213,11 +216,10 @@ export default function Hero({ data, isHome = false }: HeroProps) {
               <motion.h1
                 key={idx}
                 variants={titleRowVariants}
-                className={`font-black tracking-tighter leading-tight text-white ${
-                  isHome 
-                    ? 'text-5xl md:text-7xl lg:text-8xl' 
+                className={`font-black tracking-tighter leading-tight text-white ${isHome
+                    ? 'text-5xl md:text-7xl lg:text-8xl'
                     : 'text-4xl md:text-6xl lg:text-7xl'
-                }`}
+                  }`}
               >
                 {line}
               </motion.h1>
@@ -227,27 +229,27 @@ export default function Hero({ data, isHome = false }: HeroProps) {
           {/* Description */}
           <motion.p
             variants={itemVariants}
-            className={`text-slate-300 leading-relaxed font-medium opacity-90 ${
-              isHome 
-                ? 'text-lg md:text-xl max-w-2xl' 
+            className={`text-slate-300 leading-relaxed font-medium opacity-90 ${isHome
+                ? 'text-lg md:text-xl max-w-2xl'
                 : 'text-base md:text-lg max-w-3xl mx-auto'
-            }`}
+              }`}
           >
             {heroData.description}
           </motion.p>
         </div>
       </motion.div>
 
+
+
       {/* Slide Indicators - Only on Home */}
       {isHome && heroData.carouselImages.length > 1 && (
-        <div className="absolute bottom-10 left-6 md:left-12 flex items-center gap-4 z-20">
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-4 z-20">
           {heroData.carouselImages.map((_, i) => (
             <button
               key={i}
               onClick={() => setCurrentIndex(i)}
-              className={`h-1 rounded-full transition-all duration-300 ${
-                currentIndex === i ? 'w-8 bg-emerald-500' : 'w-2 bg-white/20'
-              }`}
+              className={`h-1 rounded-full transition-all duration-300 ${currentIndex === i ? 'w-8 bg-emerald-500' : 'w-2 bg-white/20'
+                }`}
             />
           ))}
         </div>

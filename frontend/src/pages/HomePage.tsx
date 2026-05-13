@@ -44,11 +44,7 @@ const HomePage = () => {
     // Fetch active partners (formerly clients)
     api.get('/partners', { params: { active: 'true' } })
       .then((res: any) => {
-        const mappedPartners = res.data.map((p: any) => ({
-          ...p,
-          logoUrl: p.logo || p.image || '', // Ensure compatibility with Client interface
-        }));
-        setClients(mappedPartners);
+        setClients(res.data);
       })
       .catch(() => { });
 
@@ -197,7 +193,7 @@ const HomePage = () => {
 
 
   return (
-    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased">
+    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased relative">
       {/* 1. Hero Section */}
       <Hero data={heroProps} isHome={true} />
 
@@ -292,7 +288,7 @@ const HomePage = () => {
           <div className="relative group reveal-up delay-200">
             <div
               ref={sliderRef}
-              className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20"
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20 relative"
               id="client-slider"
             >
               {clients.length > 0 ? (
@@ -301,7 +297,7 @@ const HomePage = () => {
                     <img
                       alt={client.name}
                       className="max-h-20 w-full object-contain"
-                      src={client.logoUrl}
+                      src={client.logo}
                     />
                   </div>
                 ))
@@ -344,7 +340,7 @@ const HomePage = () => {
             <div
               ref={gallerySliderRef}
               id="gallery-slider"
-              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory"
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory relative"
             >
               {galleries.length > 0 ? (
                 [...galleries, ...galleries, ...galleries].map((item, index) => (
