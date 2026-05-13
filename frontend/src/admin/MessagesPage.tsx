@@ -88,7 +88,7 @@ export default function MessagesPage() {
     } else if (!finalPhone.startsWith('62') && finalPhone.length > 0) {
       finalPhone = '62' + finalPhone;
     }
-    
+
     const text = encodeURIComponent(`Halo ${name}, terima kasih telah menghubungi Wahana Data Utama. Menanggapi pesan Anda mengenai...`);
     window.open(`https://wa.me/${finalPhone}?text=${text}`, '_blank');
   };
@@ -97,7 +97,7 @@ export default function MessagesPage() {
     const mailSubject = encodeURIComponent(`Re: ${subject} - Wahana Data Utama`);
     const body = encodeURIComponent(`Halo ${name},\n\nTerima kasih telah menghubungi kami.\n\n`);
     const mailtoUrl = `mailto:${email}?subject=${mailSubject}&body=${body}`;
-    
+
     // Create hidden link and click it (most robust method for mailto)
     const link = document.createElement('a');
     link.href = mailtoUrl;
@@ -112,11 +112,11 @@ export default function MessagesPage() {
           <p className="text-sm text-outline font-medium mt-1">Kelola semua komunikasi masuk dari sistem manajemen konten Anda.</p>
         </div>
         <div className="flex gap-3">
-          <button className="px-6 py-2.5 bg-white border border-secondary-container text-secondary font-bold rounded-xl hover:bg-secondary-container/20 hover:text-white transition-all flex items-center gap-2">
+          <button className="px-6 py-2.5 bg-white border border-secondary-container text-secondary font-bold rounded-xl hover:bg-secondary-container/20 dark:hover:text-white transition-all flex items-center gap-2">
             <span className="material-symbols-outlined text-xl">file_download</span>
             Ekspor CSV
           </button>
-          <button 
+          <button
             onClick={handleMarkAllAsRead}
             className="px-6 py-2.5 bg-emerald-600 text-white font-bold rounded-xl shadow-lg hover:scale-105 transition-all flex items-center gap-2"
           >
@@ -127,7 +127,7 @@ export default function MessagesPage() {
       </div>
 
       {/* Bento Style Table Wrapper */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="bg-surface-container-lowest rounded-[2rem] emerald-glow overflow-hidden border border-outline-variant/10 font-body"
@@ -136,13 +136,13 @@ export default function MessagesPage() {
         <div className="p-6 flex flex-wrap items-center justify-between gap-4 bg-surface-container-low/50">
           <div className="flex items-center gap-4">
             <div className="flex bg-surface-container-lowest dark:bg-emerald-950/20 rounded-lg p-1 border border-secondary-container">
-              <button 
+              <button
                 onClick={() => setFilter('ALL')}
                 className={`px-4 py-1.5 rounded-md text-xs font-extrabold transition-all ${filter === 'ALL' ? 'bg-primary text-white' : 'text-slate-500 hover:text-primary'}`}
               >
                 Semua
               </button>
-              <button 
+              <button
                 onClick={() => setFilter('UNREAD')}
                 className={`px-4 py-1.5 rounded-md text-xs font-extrabold transition-all ${filter === 'UNREAD' ? 'bg-primary text-white' : 'text-slate-500 hover:text-primary'}`}
               >
@@ -174,56 +174,54 @@ export default function MessagesPage() {
                 {messages
                   .filter(m => filter === 'ALL' ? true : !m.isRead)
                   .map((msg) => (
-                  <tr 
-                    key={msg.id} 
-                    onClick={() => {
-                      setSelectedMessage(msg);
-                      if (!msg.isRead) handleToggleRead(msg.id, false);
-                    }}
-                    className="hover:bg-primary-container/5 transition-colors group cursor-pointer"
-                  >
-                    <td className="px-8 py-5">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm ring-2 ring-white shadow-sm ${
-                          !msg.isRead ? 'bg-primary text-white' : 'bg-surface-container-high text-outline'
-                        }`}>
-                          {msg.name?.charAt(0) || '?'}
+                    <tr
+                      key={msg.id}
+                      onClick={() => {
+                        setSelectedMessage(msg);
+                        if (!msg.isRead) handleToggleRead(msg.id, false);
+                      }}
+                      className="hover:bg-primary-container/5 transition-colors group cursor-pointer"
+                    >
+                      <td className="px-8 py-5">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm ring-2 ring-white shadow-sm ${!msg.isRead ? 'bg-primary text-white' : 'bg-surface-container-high text-outline'
+                            }`}>
+                            {msg.name?.charAt(0) || '?'}
+                          </div>
+                          <div>
+                            <p className={`text-sm font-extrabold ${!msg.isRead ? 'text-on-surface' : 'text-slate-500'}`}>{msg.name || 'Tanpa Nama'}</p>
+                            <p className="text-[10px] text-slate-400 font-bold tracking-tight">{msg.email}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className={`text-sm font-extrabold ${!msg.isRead ? 'text-on-surface' : 'text-slate-500'}`}>{msg.name || 'Tanpa Nama'}</p>
-                          <p className="text-[10px] text-slate-400 font-bold tracking-tight">{msg.email}</p>
+                      </td>
+                      <td className="px-6 py-5">
+                        <p className={`text-sm font-extrabold truncate max-w-xs ${!msg.isRead ? 'text-on-surface' : 'text-slate-500'}`}>{msg.subject}</p>
+                        <p className="text-xs text-slate-400 truncate max-w-xs font-medium">{msg.message}</p>
+                      </td>
+                      <td className="px-6 py-5 text-center">
+                        <span className={`text-xs font-extrabold ${!msg.isRead ? 'text-on-surface' : 'text-slate-400'}`}>
+                          {new Date(msg.createdAt).toLocaleDateString('id-ID')}
+                        </span>
+                      </td>
+                      <td className="px-6 py-5 text-center">
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${!msg.isRead ? 'bg-primary text-white' : 'bg-surface-container-high text-on-surface-variant'
+                          }`}>
+                          {!msg.isRead ? 'Baru' : 'Dibaca'}
+                        </span>
+                      </td>
+                      <td className="px-8 py-5 text-right">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={(e) => { e.stopPropagation(); handleDelete(msg.id); }}
+                            className="p-2 hover:bg-error-container/50 rounded-lg text-error transition-all opacity-0 group-hover:opacity-100"
+                            title="Hapus"
+                          >
+                            <span className="material-symbols-outlined text-xl font-bold">delete</span>
+                          </button>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5">
-                      <p className={`text-sm font-extrabold truncate max-w-xs ${!msg.isRead ? 'text-on-surface' : 'text-slate-500'}`}>{msg.subject}</p>
-                      <p className="text-xs text-slate-400 truncate max-w-xs font-medium">{msg.message}</p>
-                    </td>
-                    <td className="px-6 py-5 text-center">
-                      <span className={`text-xs font-extrabold ${!msg.isRead ? 'text-on-surface' : 'text-slate-400'}`}>
-                        {new Date(msg.createdAt).toLocaleDateString('id-ID')}
-                      </span>
-                    </td>
-                    <td className="px-6 py-5 text-center">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
-                        !msg.isRead ? 'bg-primary text-white' : 'bg-surface-container-high text-on-surface-variant'
-                      }`}>
-                        {!msg.isRead ? 'Baru' : 'Dibaca'}
-                      </span>
-                    </td>
-                    <td className="px-8 py-5 text-right">
-                      <div className="flex justify-end gap-2">
-                        <button 
-                          onClick={(e) => { e.stopPropagation(); handleDelete(msg.id); }}
-                          className="p-2 hover:bg-error-container/50 rounded-lg text-error transition-all opacity-0 group-hover:opacity-100"
-                          title="Hapus"
-                        >
-                          <span className="material-symbols-outlined text-xl font-bold">delete</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           )}
@@ -255,8 +253,8 @@ export default function MessagesPage() {
       {/* Contextual Note (Bento Sub-element) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="col-span-2 bg-secondary-container/20 p-6 rounded-[1.5rem] flex items-center gap-6 border border-primary/10">
-          <div className="w-16 h-16 bg-surface-container-lowest dark:bg-emerald-900 rounded-full flex-shrink-0 flex items-center justify-center shadow-md">
-            <span className="material-symbols-outlined text-primary text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
+          <div className="w-16 h-16 bg-surface-container-lowest dark:bg-emerald-950 rounded-full flex-shrink-0 flex items-center justify-center shadow-md">
+            <span className="material-symbols-outlined text-primary dark:text-emerald-300 text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
           </div>
           <div>
             <h4 className="text-lg font-extrabold text-emerald-900 dark:text-emerald-50 mb-1">Penyaringan Cerdas Aktif</h4>
@@ -266,11 +264,11 @@ export default function MessagesPage() {
           </div>
         </div>
         <div className="bg-surface-container-high/40 p-6 rounded-[1.5rem] flex flex-col justify-center border border-outline-variant/10">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-400 mb-2">Kapasitas Kotak Masuk</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-400 dark:text-zinc-300 mb-2">Kapasitas Kotak Masuk</p>
           <div className="w-full bg-surface-container-lowest dark:bg-emerald-900 rounded-full h-2 mb-3 overflow-hidden shadow-inner">
-            <div className="bg-primary h-full rounded-full" style={{ width: '65%' }}></div>
+            <div className="bg-primary dark:bg-emerald-400 h-full rounded-full" style={{ width: '65%' }}></div>
           </div>
-          <p className="text-xs font-bold text-on-surface">3.2 GB <span className="text-slate-400">dari 5 GB digunakan</span></p>
+          <p className="text-xs font-bold text-on-surface dark:text-white">3.2 GB <span className="text-slate-400 dark:text-zinc-400">dari 5 GB digunakan</span></p>
         </div>
       </div>
 
@@ -278,9 +276,9 @@ export default function MessagesPage() {
       <AnimatePresence>
         {selectedMessage && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ opacity: 0 }} 
-              animate={{ opacity: 1 }} 
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedMessage(null)}
               className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
@@ -304,7 +302,7 @@ export default function MessagesPage() {
                     </span>
                   </div>
                 </div>
-                <button 
+                <button
                   onClick={() => setSelectedMessage(null)}
                   className="p-2 hover:bg-slate-100 dark:hover:bg-emerald-900 rounded-full transition-colors text-slate-400"
                 >
@@ -319,7 +317,7 @@ export default function MessagesPage() {
                     {selectedMessage.message}
                   </p>
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 bg-surface-container-lowest dark:bg-emerald-900 border border-secondary-container rounded-xl">
                     <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Email Pengirim</p>
@@ -334,14 +332,14 @@ export default function MessagesPage() {
 
               {/* Modal Footer (Action Bar) */}
               <div className="p-8 pt-4 bg-surface-container-low/30 border-t border-surface-container-high flex gap-4">
-                <button 
+                <button
                   onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)}
                   className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-95"
                 >
                   <span className="material-symbols-outlined">chat</span>
                   Balas via WhatsApp
                 </button>
-                <button 
+                <button
                   onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)}
                   className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-95"
                 >
