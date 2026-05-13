@@ -211,15 +211,14 @@ export default function HalamanPage() {
     ...pages.filter(p => !INITIAL_PAGES.find(ip => ip.slug === p.slug))
   ];
 
-  const getGroupedFields = (slug: string) => {
+  const getGroupedFields = (slug: string): Record<string, { key: string; label: string; type: string; placeholder?: string; group: string }[]> => {
     const meta = PAGE_META[slug];
     if (!meta) {
-      // Default grouping for generic pages
       return {
         'Konten Halaman': [
           { key: 'content', label: 'Isi Konten', type: 'textarea', group: 'Konten Halaman' }
         ]
-      } as any;
+      };
     };
     return meta.fields.reduce((acc, field) => {
       if (!acc[field.group]) acc[field.group] = [];

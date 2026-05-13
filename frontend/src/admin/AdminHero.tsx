@@ -188,18 +188,35 @@ export default function AdminHero() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  // Load settings from localStorage
+  // Load settings from database (SiteConfig) with localStorage fallback
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        setSettings({ ...defaultSettings, ...parsed });
-      } catch (e) {
-        console.error("Failed to parse settings", e);
-      }
-    }
-    setIsLoaded(true);
+    api.get('/config/public')
+      .then(res => {
+        const configs = res.data;
+        const heroConfig = configs.find((c: any) => c.key === 'hero_config');
+        if (heroConfig) {
+          try {
+            const parsed = JSON.parse(heroConfig.value);
+            setSettings({ ...defaultSettings, ...parsed });
+          } catch (e) {
+            console.error("Failed to parse hero_config", e);
+          }
+        }
+        setIsLoaded(true);
+      })
+      .catch(() => {
+        // Fallback: load from localStorage
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            setSettings({ ...defaultSettings, ...parsed });
+          } catch (e) {
+            console.error("Failed to parse settings", e);
+          }
+        }
+        setIsLoaded(true);
+      });
   }, []);
 
   const handleHeroChange = (field: string, value: any) => {
@@ -312,19 +329,24 @@ export default function AdminHero() {
 
   const handleSaveAll = async () => {
     setIsSaving(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-    showToast('success', 'Hero settings saved successfully!');
-    const tabLabels: Record<string, string> = { home: 'Home', about: 'About Us', experience: 'Experience', services: 'Services', contact: 'Contact' };
-    logActivity({
-      action: 'Saving',
-      actor: user?.name || user?.email || 'Admin',
-      target: `Hero Section — ${tabLabels[activeHeroTab] || activeHeroTab}`,
-      section: 'Hero / Pages',
-      page: 'Admin Panel',
-      type: 'public',
-      detail: `Badge: "${settings?.heroes?.[activeHeroTab]?.badgeText || ''}" | Headline: "${settings?.heroes?.[activeHeroTab]?.headline?.[0] || ''}"`,
-    });
+    try {
+      await api.post('/config/bulk', { hero_config: JSON.stringify(settings) });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      showToast('success', 'Hero settings saved to database!');
+      const tabLabels: Record<string, string> = { home: 'Home', about: 'About Us', experience: 'Experience', services: 'Services', contact: 'Contact' };
+      logActivity({
+        action: 'Saving',
+        actor: user?.name || user?.email || 'Admin',
+        target: `Hero Section — ${tabLabels[activeHeroTab] || activeHeroTab}`,
+        section: 'Hero / Pages',
+        page: 'Admin Panel',
+        type: 'public',
+        detail: `Badge: "${settings?.heroes?.[activeHeroTab]?.badgeText || ''}" | Headline: "${settings?.heroes?.[activeHeroTab]?.headline?.[0] || ''}"`,
+      });
+    } catch (err) {
+      console.error('Failed to save hero config to database:', err);
+      showToast('error', 'Failed to save to database. Check server.');
+    }
     setIsSaving(false);
   };
 

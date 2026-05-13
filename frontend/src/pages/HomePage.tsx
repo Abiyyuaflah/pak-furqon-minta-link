@@ -9,7 +9,7 @@ import { galleryService, Gallery } from '../services/gallery';
 interface Service {
   id: string;
   title: string;
-  description: string;
+  shortDescription: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -35,7 +35,7 @@ const HomePage = () => {
         // silently fall back to hardcoded defaults
       });
 
-    api.get('/services')
+    api.get('/services/public')
       .then((res: any) => {
         setServices(res.data.filter((s: Service) => s.isActive));
       })
@@ -240,7 +240,7 @@ const HomePage = () => {
                 </h3>
                 <div className="w-12 h-[3px] bg-emerald-600 rounded-full mb-8 opacity-40"></div>
                 <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
-                  {('description' in service) ? service.description : (service as any).desc}
+                  {('shortDescription' in service) ? service.shortDescription : (service as any).desc}
                 </p>
               </div>
             ))}

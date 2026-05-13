@@ -8,7 +8,7 @@ import api from '../services/api';
 interface Service {
   id: string;
   title: string;
-  description: string;
+  shortDescription: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -28,7 +28,7 @@ const ServicesPage = () => {
 
   useEffect(() => {
     api.get('/pages/public/layanan').then(res => setCms(res.data?.sections || {})).catch(() => {});
-    api.get('/services').then(res => setServices(res.data.filter((s: Service) => s.isActive))).catch(() => {});
+    api.get('/services/public').then(res => setServices(res.data.filter((s: Service) => s.isActive))).catch(() => {});
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
@@ -117,7 +117,7 @@ const ServicesPage = () => {
                 
                 <h3 className="text-2xl font-black text-slate-900 mb-6 tracking-tight">{service.title}</h3>
                 <p className="text-slate-600 leading-relaxed font-medium text-lg">
-                  {('description' in service) ? service.description : (service as any).desc}
+                  {('shortDescription' in service) ? service.shortDescription : (service as any).desc}
                 </p>
               </div>
             ))}

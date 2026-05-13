@@ -10,7 +10,7 @@ interface Project {
   year: number;
   description: string | null;
   imageUrl: string | null;
-  isActive: boolean;
+  isHighlight: boolean;
   category: string;
 }
 
@@ -20,7 +20,7 @@ export default function ExperiencePage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [formData, setFormData] = useState<Partial<Project>>({
-    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isActive: true
+    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export default function ExperiencePage() {
     } else {
       setEditingProject(null);
       setFormData({
-        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isActive: true
+        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
       });
     }
     setIsDrawerOpen(true);
@@ -70,7 +70,7 @@ export default function ExperiencePage() {
     setIsDrawerOpen(false);
     setEditingProject(null);
     setFormData({
-      title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isActive: true
+      title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
     });
   };
 
@@ -192,8 +192,8 @@ export default function ExperiencePage() {
 
               <div className="mt-8 pt-6 border-t border-gray-50 dark:border-zinc-800 flex justify-between items-center">
                 <div className="flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${project.isActive ? 'bg-green-600 dark:bg-primary' : 'bg-gray-300 dark:bg-zinc-700'}`}></span>
-                  <span className={`text-[10px] font-black uppercase tracking-widest ${project.isActive ? 'text-green-600 dark:text-primary' : 'text-gray-400 dark:text-zinc-600'}`}>{project.isActive ? 'Aktif' : 'Non-aktif'}</span>
+                  <span className={`w-2 h-2 rounded-full ${project.isHighlight ? 'bg-green-600 dark:bg-primary' : 'bg-gray-300 dark:bg-zinc-700'}`}></span>
+                  <span className={`text-[10px] font-black uppercase tracking-widest ${project.isHighlight ? 'text-green-600 dark:text-primary' : 'text-gray-400 dark:text-zinc-600'}`}>{project.isHighlight ? 'Highlight' : 'Regular'}</span>
                 </div>
               </div>
             </motion.div>
@@ -339,12 +339,12 @@ export default function ExperiencePage() {
                 <div className="flex items-center gap-3 py-1">
                   <input 
                     type="checkbox"
-                    id="isProjectActive"
-                    checked={formData.isActive}
-                    onChange={e => setFormData({...formData, isActive: e.target.checked})}
+                    id="isProjectHighlight"
+                    checked={formData.isHighlight}
+                    onChange={e => setFormData({...formData, isHighlight: e.target.checked})}
                     className="w-5 h-5 rounded-lg border-none transition-all bg-gray-100 dark:bg-zinc-800 accent-green-600 dark:accent-emerald-400"
                   />
-                  <label htmlFor="isProjectActive" className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Project Aktif / Tampilkan</label>
+                  <label htmlFor="isProjectHighlight" className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Tandai sebagai Highlight</label>
                 </div>
 
                 <div className="h-10"></div>
