@@ -2,7 +2,7 @@ import { useRef, useEffect, useState, useMemo } from 'react';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import Counter from '../components/Counter';
-import api from '../services/api';
+import api from '../utils/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
 
