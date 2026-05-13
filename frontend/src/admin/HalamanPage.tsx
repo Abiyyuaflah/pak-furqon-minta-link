@@ -36,7 +36,15 @@ const timeAgo = (date: string) => {
   return new Date(date).toLocaleDateString('id-ID');
 };
 
-const PAGE_META: Record<string, { label: string; fields: { key: string; label: string; type: 'text' | 'textarea' | 'image'; placeholder?: string; group: string }[] }> = {
+interface PageField {
+  key: string;
+  label: string;
+  type: 'text' | 'textarea' | 'image';
+  placeholder?: string;
+  group: string;
+}
+
+const PAGE_META: Record<string, { label: string; fields: PageField[] }> = {
   'home': {
     label: 'Beranda',
     fields: [
@@ -211,7 +219,7 @@ export default function HalamanPage() {
     ...pages.filter(p => !INITIAL_PAGES.find(ip => ip.slug === p.slug))
   ];
 
-  const getGroupedFields = (slug: string) => {
+  const getGroupedFields = (slug: string): Record<string, PageField[]> => {
     const meta = PAGE_META[slug];
     if (!meta) {
       // Default grouping for generic pages
@@ -219,13 +227,13 @@ export default function HalamanPage() {
         'Konten Halaman': [
           { key: 'content', label: 'Isi Konten', type: 'textarea', group: 'Konten Halaman' }
         ]
-      } as any;
+      };
     };
     return meta.fields.reduce((acc, field) => {
       if (!acc[field.group]) acc[field.group] = [];
       acc[field.group].push(field);
       return acc;
-    }, {} as Record<string, typeof meta.fields>);
+    }, {} as Record<string, PageField[]>);
   };
 
   return (
@@ -293,10 +301,10 @@ export default function HalamanPage() {
                      <textarea value={formData._metaDesc || ''} onChange={e => setFormData(p => ({ ...p, _metaDesc: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none resize-none" rows={3} placeholder="Meta Description" />
                    </div>
                 </div>
-                {Object.entries(getGroupedFields(editingPage.slug)).map(([groupName, fields]) => (
+                {(Object.entries(getGroupedFields(editingPage.slug)) as [string, PageField[]][]).map(([groupName, fields]) => (
                   <div key={groupName} className="space-y-6">
                     <h3 className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] border-b border-emerald-100 pb-2">{groupName}</h3>
-                    {fields.map(field => (
+                    {fields.map((field: PageField) => (
                       <div key={field.key} className="space-y-2">
                         <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{field.label}</label>
                         {field.type === 'textarea' ? (
