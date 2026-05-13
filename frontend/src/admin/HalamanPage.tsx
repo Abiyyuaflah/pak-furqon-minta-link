@@ -98,6 +98,7 @@ export default function HalamanPage() {
   const [activeField, setActiveField] = useState<string | null>(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [newPageData, setNewPageData] = useState({ title: '', slug: '' });
+  const [isDeleting, setIsDeleting] = useState<string | null>(null);
 
   useEffect(() => { fetchPages(); }, []);
 
@@ -135,7 +136,6 @@ export default function HalamanPage() {
     if (meta) {
       meta.fields.forEach(f => { initial[f.key] = page.sections?.[f.key] || ''; });
     } else {
-      // Default fields for generic pages
       initial['content'] = page.sections?.['content'] || '';
     }
     
@@ -144,6 +144,7 @@ export default function HalamanPage() {
     initial._isPublished = page.isPublished;
     setFormData(initial);
     setEditingPage(page);
+    navigate(`/admin/pages/${page.slug}`);
   };
 
   const handleSave = async () => {
@@ -222,7 +223,6 @@ export default function HalamanPage() {
   const getGroupedFields = (slug: string): Record<string, PageField[]> => {
     const meta = PAGE_META[slug];
     if (!meta) {
-      // Default grouping for generic pages
       return {
         'Konten Halaman': [
           { key: 'content', label: 'Isi Konten', type: 'textarea', group: 'Konten Halaman' }
@@ -284,14 +284,14 @@ export default function HalamanPage() {
       <AnimatePresence>
         {editingPage && (
           <div className="fixed inset-0 z-50 flex justify-end">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditingPage(null)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { setEditingPage(null); navigate('/admin/pages'); }} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
             <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="bg-white dark:bg-emerald-950 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
               <div className="px-8 py-6 border-b border-slate-50 dark:border-emerald-900/10 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-emerald-950">
                 <div>
                   <h2 className="text-md font-black text-slate-900 dark:text-white tracking-widest uppercase">{editingPage.title}</h2>
                   <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">Konfigurasi Konten</p>
                 </div>
-                <button onClick={() => setEditingPage(null)} className="w-8 h-8 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-all"><MaterialIcon name="close" /></button>
+                <button onClick={() => { setEditingPage(null); navigate('/admin/pages'); }} className="w-8 h-8 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-all"><MaterialIcon name="close" /></button>
               </div>
               <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
                 <div className="bg-slate-50 dark:bg-emerald-900/5 p-8 rounded-none border border-slate-100 dark:border-emerald-900/10">
@@ -335,7 +335,10 @@ export default function HalamanPage() {
                 </div>
               </div>
               <div className="p-8 border-t border-slate-50 dark:border-emerald-900/10 bg-white dark:bg-emerald-950 flex gap-3">
-                <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Simpan Perubahan</button>
+                <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-2">
+                  {isSaving && <MaterialIcon name="refresh" className="animate-spin text-sm" />}
+                  {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
+                </button>
               </div>
             </motion.div>
           </div>
@@ -362,7 +365,10 @@ export default function HalamanPage() {
                 </div>
                 <div className="flex gap-3 pt-4">
                   <button type="button" onClick={() => setIsNewModalOpen(false)} className="flex-1 py-3 border border-slate-100 dark:border-emerald-900/30 text-slate-400 font-black text-[9px] uppercase tracking-widest transition-all">Batal</button>
-                  <button type="submit" disabled={isSaving} className="flex-1 py-3 bg-emerald-600 text-white font-black text-[9px] uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">Buat Halaman</button>
+                  <button type="submit" disabled={isSaving} className="flex-1 py-3 bg-emerald-600 text-white font-black text-[9px] uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
+                    {isSaving && <MaterialIcon name="refresh" className="animate-spin text-sm" />}
+                    {isSaving ? 'Proses...' : 'Buat Halaman'}
+                  </button>
                 </div>
               </form>
             </motion.div>
@@ -382,3 +388,4 @@ export default function HalamanPage() {
     </div>
   );
 }
+
