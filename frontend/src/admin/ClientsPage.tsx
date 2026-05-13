@@ -9,7 +9,7 @@ export default function ClientsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingClient, setEditingClient] = useState<Client | null>(null);
   const [formData, setFormData] = useState<Partial<Client>>({
-    name: '', logoUrl: '', isActive: true
+    name: '', category: '', logo: '', isActive: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -43,7 +43,7 @@ export default function ClientsPage() {
       setFormData(client);
     } else {
       setEditingClient(null);
-      setFormData({ name: '', logoUrl: '', isActive: true });
+      setFormData({ name: '', category: '', logo: '', isActive: true });
     }
     setIsModalOpen(true);
   };
@@ -60,7 +60,7 @@ export default function ClientsPage() {
         await clientService.update(editingClient.id, formData);
         setToast('Klien berhasil diperbarui!');
       } else {
-        await clientService.create(formData as { name: string; logoUrl: string });
+        await clientService.create(formData as { name: string; category: string; logo: string });
         setToast('Klien baru berhasil ditambahkan!');
       }
       fetchClients();
@@ -131,7 +131,7 @@ export default function ClientsPage() {
             {/* Client Logo */}
             <div className="w-full h-24 flex items-center justify-center p-4 mb-4 bg-gray-50 dark:bg-zinc-950 rounded-xl">
               <img 
-                src={client.logoUrl} 
+                src={client.logo} 
                 alt={client.name}
                 className="max-h-full max-w-full object-contain transition-all duration-500" 
               />
@@ -172,13 +172,23 @@ export default function ClientsPage() {
                   />
                 </div>
                 <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Kategori</label>
+                  <input
+                    required
+                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
+                    value={formData.category || ''}
+                    onChange={e => setFormData({...formData, category: e.target.value})}
+                    placeholder="cth: utama, teknologi, pendidikan"
+                  />
+                </div>
+                <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Logo URL</label>
                   <div className="relative flex gap-2">
                     <input 
                       required
                       className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
-                      value={formData.logoUrl || ''}
-                      onChange={e => setFormData({...formData, logoUrl: e.target.value})}
+                      value={formData.logo || ''}
+                      onChange={e => setFormData({...formData, logo: e.target.value})}
                     />
                     <button 
                       type="button"
@@ -222,7 +232,7 @@ export default function ClientsPage() {
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
         onSelect={(url) => {
-          setFormData(p => ({ ...p, logoUrl: url }));
+          setFormData(p => ({ ...p, logo: url }));
           setIsPickerOpen(false);
         }}
       />
