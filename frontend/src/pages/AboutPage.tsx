@@ -45,7 +45,7 @@ const AboutPage = () => {
     }, { threshold: 0.1 });
     reveals.forEach(reveal => observer.observe(reveal));
     return () => observer.disconnect();
-  }, []);
+  }, [cms, siteConfig]);
 
   return (
     <div className="bg-background text-on-surface font-body antialiased">
@@ -84,14 +84,14 @@ const AboutPage = () => {
 
       {/* Banner Section */}
       <section className="relative py-20">
-        <div className="absolute inset-0 bg-emerald-900">
+        <div className="absolute inset-0 bg-[#1a3d1c]">
           <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, #bceddf 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
         </div>
         <div className="relative z-10 max-w-screen-xl mx-auto px-12 text-center reveal-up">
           <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-8 tracking-tight">
             "{get('tagline', 'Data Is Our Business')}"
           </h2>
-          <div className="w-24 h-1 bg-emerald-500 mx-auto mb-8"></div>
+          <div className="w-24 h-1 bg-emerald-100/50 mx-auto mb-8"></div>
           <div 
             className="text-emerald-50 text-lg md:text-xl font-body max-w-3xl mx-auto italic opacity-90 space-y-4"
             dangerouslySetInnerHTML={{ __html: get('tagline_body', 'Komitmen kami adalah memberikan nilai tambah melalui setiap bit informasi yang kami kelola, memastikan akurasi dan kerahasiaan tetap menjadi prioritas utama.') }}
