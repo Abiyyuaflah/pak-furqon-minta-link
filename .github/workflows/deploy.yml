@@ -3,7 +3,7 @@ name: Deploy CMS WDU
 on:
   push:
     branches:
-      - production
+      - master
 
 jobs:
   deploy:
@@ -19,9 +19,9 @@ jobs:
           script: |
             cd /var/www/cms-wdu
             
-            # Update code
-            git fetch origin production
-            git reset --hard origin/production
+            # Update code from master branch
+            git fetch origin master
+            git reset --hard origin/master
             
             # Rebuild and restart containers
             docker compose up -d --build
@@ -29,6 +29,5 @@ jobs:
             # Sync database schema (Prisma)
             docker exec cms-api npx prisma db push
             
-            # Optional: Clean up unused images to save disk space
+            # Optional: Clean up unused images
             docker image prune -f
-
