@@ -182,12 +182,12 @@ log_info "Pushing to origin $CURRENT_BRANCH..."
 git push origin "$CURRENT_BRANCH" || log_error "Failed to push"
 log_success "Pushed to origin"
 
-log_info "Merging to main..."
-git checkout main
-git pull origin main
+log_info "Merging to master..."
+git checkout master
+git pull origin master
 git merge "$CURRENT_BRANCH" --no-edit || log_error "Merge conflict"
-git push origin main
-log_success "Merged and pushed to main"
+git push origin master
+log_success "Merged and pushed to master"
 
 log_info "Returning to $CURRENT_BRANCH..."
 git checkout "$CURRENT_BRANCH"
