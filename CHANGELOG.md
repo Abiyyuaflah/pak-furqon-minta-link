@@ -1,5 +1,13 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.2 — Automation (2026-05-15)
+
+### Added
+- **Sync Script (`sync.sh`)**
+  - Added manual synchronization script for production/develop branches
+  - Automated commit message generation based on file context
+  - Automated merging to main branch and container restart
+
 ## v1.0.1 — UI Enhancements (2026-05-10)
 
 ### Added
@@ -89,3 +97,23 @@ Role:     SUPER_ADMIN
 ## Ports
 - Backend: `http://localhost:3001`
 - Frontend: `http://localhost:5173`
+
+## [1.0.0-staging] - 2026-05-15
+### Added
+- Initial staging deployment on home.wahanadata.co.id.
+- Isolated Docker environment using port 8083.
+- New PostgreSQL database `wdu_cms` in existing sis-db container.
+- Custom Nginx configuration for React SPA routing (Fallback to index.html).
+- Reverse Proxy configuration in Nginx to handle `/api` paths.
+- Environment variables for CORS (`CLIENT_URL`) and JWT (`JWT_REFRESH_SECRET`).
+
+### Fixed
+- 404 Error: Added Nginx try_files for React Router support.
+- 405 Error: Added proxy_pass for backend API communication.
+- 500 Error: Resolved CORS "Origin not allowed" by whitelisting staging domain.
+- 500 Error: Resolved missing `JWT_REFRESH_SECRET` causing login failure.
+
+### Added (Automation)
+- GitHub Actions workflow (`.github/workflows/deploy.yml`) for automated deployment.
+- SSH-based deployment script using `appleboy/ssh-action`.
+- Automatic Docker rebuild and Prisma migration on push to `production` branch.
