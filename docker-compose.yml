@@ -1,0 +1,32 @@
+services:
+  cms-api:
+    build:
+      context: ./backend
+    container_name: cms-api
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://postgres:Nasigoreng123%40@db:5432/wdu_cms?schema=public
+      - PORT=3000
+      - NODE_ENV=production
+      - JWT_SECRET=supersecretcmskey2026
+      - JWT_REFRESH_SECRET=supersecretrefreshkey2026
+      - CLIENT_URL=https://home.wahanadata.co.id,http://home.wahanadata.co.id
+      - BASE_URL=https://home.wahanadata.co.id
+    networks:
+      - sis-wdu_sis-network
+
+  cms-frontend:
+    build:
+      context: ./frontend
+    container_name: cms-frontend
+    restart: unless-stopped
+    ports:
+      - "8083:80"
+    networks:
+      - sis-wdu_sis-network
+    depends_on:
+      - cms-api
+
+networks:
+  sis-wdu_sis-network:
+    external: true
