@@ -1,5 +1,13 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.2 — Automation (2026-05-15)
+
+### Added
+- **Sync Script (`sync.sh`)**
+  - Added manual synchronization script for production/develop branches
+  - Automated commit message generation based on file context
+  - Automated merging to main branch and container restart
+
 ## v1.0.1 — UI Enhancements (2026-05-10)
 
 ### Added
