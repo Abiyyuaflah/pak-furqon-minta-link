@@ -36,3 +36,4 @@ Rencana deployment CMS baru untuk Wahanadata dengan pendekatan **Staging-First**
 
 ---
 *Terakhir diupdate: 15 Mei 2026*
+# Deployment verification trigger
