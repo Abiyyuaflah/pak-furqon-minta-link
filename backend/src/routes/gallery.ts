@@ -27,9 +27,9 @@ router.get('/', async (req, res) => {
 // Admin: Create gallery item
 router.post('/', verifyAdmin, async (req, res) => {
   try {
-    const { title, url, isActive, order } = req.body;
+    const { title, imageUrl, url, description, category, isActive, order } = req.body;
     const item = await prisma.documentationGallery.create({
-      data: { title, url, isActive: isActive ?? true, order: order ?? 0 },
+      data: { title, url: imageUrl || url, description, category, isActive: isActive ?? true, order: order ?? 0 },
     });
     res.json(item);
   } catch (error: any) {
@@ -41,10 +41,10 @@ router.post('/', verifyAdmin, async (req, res) => {
 router.put('/:id', verifyAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, url, isActive, order } = req.body;
+    const { title, imageUrl, url, description, category, isActive, order } = req.body;
     const item = await prisma.documentationGallery.update({
       where: { id },
-      data: { title, url, isActive, order },
+      data: { title, url: imageUrl || url, description, category, isActive, order },
     });
     res.json(item);
   } catch (error: any) {
