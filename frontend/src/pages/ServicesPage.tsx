@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
-import api from '../utils/api';
+import api from '../services/api';
 
 interface Service {
   id: string;
@@ -54,7 +54,7 @@ const ServicesPage = () => {
     }, { threshold: 0.1 });
     reveals.forEach(reveal => observer.observe(reveal));
     return () => observer.disconnect();
-  }, [services]);
+  }, [services, cms]);
 
   const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
 
@@ -67,7 +67,7 @@ const ServicesPage = () => {
         <div className="max-w-7xl mx-auto px-8">
           <div className="flex flex-col md:flex-row gap-16 items-start">
             <div className="md:w-1/3 reveal-left">
-              <span className="font-bold text-emerald-600 tracking-[0.3em] uppercase text-xs block mb-6">Layanan Kami</span>
+              <span className="font-bold text-[#1a3d1c] tracking-[0.3em] uppercase text-xs block mb-6">Layanan Kami</span>
               <h2 className="text-5xl font-black text-slate-900 tracking-tight leading-tight [&>p]:m-0">
                 <span dangerouslySetInnerHTML={{ __html: get('intro_title', 'Jelajahi beragam solusi terbaik!') }} />
               </h2>

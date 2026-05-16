@@ -1,5 +1,31 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.3 — Backend Stability & UI Fixes (2026-05-16)
+
+### Fixed
+- **Gallery API TypeScript Error**
+  - Resolved `TS2353` error where `description` was not recognized in `DocumentationGallery` create/update inputs.
+  - Synchronized Prisma Client types by regenerating client from the schema.
+  - Fixed background process port conflicts (EADDRINUSE) on port 3001.
+
+- **UI & Theme Fixes**
+  - Fixed Dark Mode/Light Mode consistency issues in Admin pages.
+  - Centered navigation dots in Hero component for better alignment.
+  - Removed redundant backgrounds and shadows in `AboutPage` for a cleaner UI.
+  - Fixed responsive layout issues in `ClientsPage` and `Hero` section.
+
+### Modified
+- Frontend: Refactored `AboutPage.tsx` for improved readability and style consistency.
+- Frontend: Updated Tailwind configuration for better theme support.
+
+## v1.0.2 — Automation (2026-05-15)
+
+### Added
+- **Sync Script (`sync.sh`)**
+  - Added manual synchronization script for production/develop branches
+  - Automated commit message generation based on file context
+  - Automated merging to main branch and container restart
+
 ## v1.0.1 — UI Enhancements (2026-05-10)
 
 ### Added
@@ -18,6 +44,10 @@
 
 ### Modified
 - Global favicon now uses local WDU-Icon.png
+
+### Fixed
+- Services API: Auto-generate slug from title if not provided
+- Services API: Added default values for shortDescription and fullDescription
 - Page title now shows proper "Wahana Data Utama" in browser tab
 
 ---
@@ -85,3 +115,23 @@ Role:     SUPER_ADMIN
 ## Ports
 - Backend: `http://localhost:3001`
 - Frontend: `http://localhost:5173`
+
+## [1.0.0-staging] - 2026-05-15
+### Added
+- Initial staging deployment on home.wahanadata.co.id.
+- Isolated Docker environment using port 8083.
+- New PostgreSQL database `wdu_cms` in existing sis-db container.
+- Custom Nginx configuration for React SPA routing (Fallback to index.html).
+- Reverse Proxy configuration in Nginx to handle `/api` paths.
+- Environment variables for CORS (`CLIENT_URL`) and JWT (`JWT_REFRESH_SECRET`).
+
+### Fixed
+- 404 Error: Added Nginx try_files for React Router support.
+- 405 Error: Added proxy_pass for backend API communication.
+- 500 Error: Resolved CORS "Origin not allowed" by whitelisting staging domain.
+- 500 Error: Resolved missing `JWT_REFRESH_SECRET` causing login failure.
+
+### Added (Automation)
+- GitHub Actions workflow (`.github/workflows/deploy.yml`) for automated deployment.
+- SSH-based deployment script using `appleboy/ssh-action`.
+- Automatic Docker rebuild and Prisma migration on push to `production` branch.
