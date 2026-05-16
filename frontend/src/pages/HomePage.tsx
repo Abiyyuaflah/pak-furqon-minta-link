@@ -17,6 +17,7 @@ interface Service {
 
 const HomePage = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
+  const servicesSliderRef = useRef<HTMLDivElement>(null);
   const gallerySliderRef = useRef<HTMLDivElement>(null);
   const galleryInitialized = useRef(false);
   const [pageContent, setPageContent] = useState<Record<string, string>>({});
@@ -29,6 +30,18 @@ const HomePage = () => {
 
   const handleCloseZoom = useCallback(() => setZoomedImage(null), []);
   const handleCloseLogo = useCallback(() => setZoomedLogo(null), []);
+
+  const scrollServices = (direction: 'left' | 'right') => {
+    if (servicesSliderRef.current) {
+      const slider = servicesSliderRef.current;
+      const scrollAmount = slider.clientWidth;
+      if (direction === 'left') {
+        slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+      } else {
+        slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      }
+    }
+  };
 
   // Fetch CMS content for home page
   useEffect(() => {
@@ -275,16 +288,8 @@ const HomePage = () => {
                     {('description' in service) ? service.description : (service as any).desc}
                   </p>
                 </div>
-
-                <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">
-                  {service.title}
-                </h3>
-                <div className="w-12 h-[3px] bg-emerald-600 rounded-full mb-8 opacity-40"></div>
-                <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
-                  {('description' in service) ? service.description : (service as any).desc}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
