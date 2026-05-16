@@ -1,22 +1,37 @@
 # Changelog — WDU CMS Combine
 
-## v1.0.3 — Backend Stability & UI Fixes (2026-05-16)
+## v1.0.3 — Stability, UI Fixes & PR #7 Merge (2026-05-16)
+
+### Added
+- **Admin CMS Enhancements (HalamanPage)**
+  - Added delete functionality for pages.
+  - Added publish/unpublish toggle for page visibility.
+  - Improved page listing logic with better state management.
+- **Database Seeding & Recovery**
+  - Added comprehensive seeding logic for default pages (Home, About, Services, etc.) to prevent 404 errors.
+  - Added SQL utility scripts (`fix_db.sql`, `check_cols.sql`) for database schema recovery.
+  - Updated `backend/init-db.ts` for more robust database initialization.
 
 ### Fixed
+- **Auth & API Stability**
+  - Resolved `401 Unauthorized` errors by consolidating API services.
+  - Refactored `authStore.ts` for more reliable token handling.
+  - Consolidated `frontend/src/utils/api.ts` into `frontend/src/services/api.ts` to eliminate duplicate logic.
 - **Gallery API TypeScript Error**
-  - Resolved `TS2353` error where `description` was not recognized in `DocumentationGallery` create/update inputs.
-  - Synchronized Prisma Client types by regenerating client from the schema.
-  - Fixed background process port conflicts (EADDRINUSE) on port 3001.
-
+  - Resolved `TS2353` error where `description` was not recognized in `DocumentationGallery`.
+  - Synchronized Prisma Client types.
 - **UI & Theme Fixes**
-  - Fixed Dark Mode/Light Mode consistency issues in Admin pages.
-  - Centered navigation dots in Hero component for better alignment.
-  - Removed redundant backgrounds and shadows in `AboutPage` for a cleaner UI.
-  - Fixed responsive layout issues in `ClientsPage` and `Hero` section.
+  - Fixed non-responsive buttons in Admin Dashboard.
+  - Fixed Dark Mode/Light Mode consistency across all Admin pages.
+  - Centered navigation dots in Hero component.
+  - Cleaned up `AboutPage` UI by removing redundant shadows/backgrounds.
 
 ### Modified
-- Frontend: Refactored `AboutPage.tsx` for improved readability and style consistency.
-- Frontend: Updated Tailwind configuration for better theme support.
+- **Project Structure**
+  - Migrated API interceptors and base configuration to a single source of truth in `services/api.ts`.
+  - Updated client logos and default page content sections in `prisma/seed.ts`.
+- **Styling**
+  - Updated `index.css` with improved global styles and Tailwind configuration.
 
 ## v1.0.2 — Automation (2026-05-15)
 
