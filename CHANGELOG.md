@@ -1,8 +1,11 @@
 # Changelog — WDU CMS Combine
 
-## v1.0.3 — Stability, UI Fixes & PR #7/#8 Merge (2026-05-16)
+## v1.0.3 — Stability, UI Fixes & PR #7/#8/#10 Merge (2026-05-16)
 
 ### Added
+- **UI Redesign & Consistency (PR #10)**
+  - Redesigned button headers across multiple Admin pages (Clients, Experience, Gallery, Media, Messages, Profile, Users).
+  - Updated admin panel aesthetic with modernized rounded backgrounds in Dashboard, HalamanPage, and ServicesPage.
 - **Loading Screen Animation**
   - Added a global animated loading screen in `index.html` and `App.tsx` for better user experience during initial load.
   - Implemented smooth transitions and logo animations.
