@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
-import api from '../utils/api';
+import api from '../services/api';
 
 interface Project {
     id: string;
@@ -102,7 +102,7 @@ const ExperiencePage: React.FC = () => {
         }, { threshold: 0.1 });
         reveals.forEach(reveal => observer.observe(reveal));
         return () => observer.disconnect();
-    }, []);
+    }, [projects, groupedData, activeYear, cms]);
 
     return (
 
@@ -131,8 +131,8 @@ const ExperiencePage: React.FC = () => {
                                     key={year}
                                     onClick={() => setActiveYear(year)}
                                     className={`px-8 py-3 rounded-2xl font-bold transition-all duration-300 ${activeYear === year
-                                        ? "bg-emerald-600 text-white shadow-xl scale-105"
-                                        : "bg-white text-slate-500 hover:bg-emerald-50 hover:text-emerald-600 border border-slate-100 shadow-sm"
+                                        ? "bg-[#1a3d1c] text-white shadow-xl scale-105"
+                                        : "bg-white text-slate-500 hover:bg-emerald-50 hover:text-[#1a3d1c] border border-slate-100 shadow-sm"
                                         }`}
                                 >
                                     {year}

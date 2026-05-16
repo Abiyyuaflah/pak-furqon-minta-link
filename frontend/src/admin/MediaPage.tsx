@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import api from '../utils/api';
+import api from '../services/api';
 
 interface MediaFile {
   id: string;

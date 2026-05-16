@@ -2,7 +2,8 @@ import { useRef, useEffect, useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
-import api from '../utils/api';
+import Counter from '../components/Counter';
+import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
 
@@ -17,9 +18,7 @@ interface Service {
 const HomePage = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const gallerySliderRef = useRef<HTMLDivElement>(null);
-  const servicesSliderRef = useRef<HTMLDivElement>(null);
   const galleryInitialized = useRef(false);
-  const servicesInitialized = useRef(false);
   const [pageContent, setPageContent] = useState<Record<string, string>>({});
   const [services, setServices] = useState<Service[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -117,13 +116,6 @@ const HomePage = () => {
     }
   }, [galleries]);
 
-  useEffect(() => {
-    if (servicesSliderRef.current && services.length > 0 && !servicesInitialized.current) {
-      servicesSliderRef.current.scrollLeft = servicesSliderRef.current.scrollWidth / 3;
-      servicesInitialized.current = true;
-    }
-  }, [services]);
-
   const scrollGallery = (direction: 'left' | 'right') => {
     if (gallerySliderRef.current) {
       const slider = gallerySliderRef.current;
@@ -168,7 +160,7 @@ const HomePage = () => {
     }, { threshold: 0.1 });
     reveals.forEach(reveal => observer.observe(reveal));
     return () => observer.disconnect();
-  }, []);
+  }, [services, galleries, clients, pageContent]);
 
   const handleNext = () => {
     const slider = sliderRef.current;
@@ -218,36 +210,9 @@ const HomePage = () => {
 
   const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
 
-  const scrollServices = (direction: 'left' | 'right') => {
-    if (servicesSliderRef.current) {
-      const slider = servicesSliderRef.current;
-      const card = slider.querySelector('div');
-      const cardWidth = card?.clientWidth || 420;
-      const gap = 32;
-      const scrollAmount = cardWidth + gap;
-      const originalWidth = slider.scrollWidth / 3;
-
-      if (direction === 'left') {
-        slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-        setTimeout(() => {
-          if (slider.scrollLeft <= 0) {
-            slider.scrollLeft += originalWidth;
-          }
-        }, 350);
-      } else {
-        slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-        setTimeout(() => {
-          if (slider.scrollLeft >= originalWidth * 2 - scrollAmount) {
-            slider.scrollLeft -= originalWidth;
-          }
-        }, 350);
-      }
-    }
-  };
-
 
   return (
-    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased">
+    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased relative">
       {/* 1. Hero Section */}
       <Hero data={heroProps} isHome={true} />
 
@@ -310,26 +275,26 @@ const HomePage = () => {
                     {('description' in service) ? service.description : (service as any).desc}
                   </p>
                 </div>
-              ))}
-            </div>
 
-            <button
-              className="absolute top-1/2 -right-6 md:-right-10 -translate-y-1/2 w-12 h-12 rounded-full bg-white border border-emerald-500/20 text-emerald-600 flex items-center justify-center transition-all shadow-md hover:bg-emerald-600 hover:text-white z-20 hover:scale-110 active:scale-95"
-              onClick={() => scrollServices('right')}
-              title="Next"
-            >
-              <span className="material-symbols-outlined pointer-events-none">chevron_right</span>
-            </button>
+                <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">
+                  {service.title}
+                </h3>
+                <div className="w-12 h-[3px] bg-emerald-600 rounded-full mb-8 opacity-40"></div>
+                <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
+                  {('description' in service) ? service.description : (service as any).desc}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
       {/* 3. About Us/Leadership Section */}
       <section className="max-w-7xl mx-auto px-8 py-32 relative overflow-hidden" id="about">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-          <div className="rounded-xl shadow-lg">
+          <div className="rounded-xl reveal-left">
             <img alt="Direktur Utama" className="w-full rounded-xl" src="https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_pak-yudi-only-768x631.png" />
           </div>
-          <div className="flex flex-col space-y-6">
+          <div className="flex flex-col space-y-6 reveal-right">
             <h2 className="text-4xl md:text-5xl font-headline font-extrabold text-on-surface leading-tight tracking-tight [&>p]:m-0">
               {pageContent['about_title'] ? (
                 <span dangerouslySetInnerHTML={{ __html: pageContent['about_title'] }} />
@@ -475,7 +440,7 @@ const HomePage = () => {
             <div
               ref={gallerySliderRef}
               id="gallery-slider"
-              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory"
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory relative"
             >
               {galleries.length > 0 ? (
                 [...galleries, ...galleries, ...galleries].map((item, index) => (
@@ -520,7 +485,7 @@ const HomePage = () => {
           </div>
 
           {/* Pagination Dots */}
-          <div className="flex justify-center gap-3 mt-4">
+          <div className="flex justify-center gap-3 mt-4 reveal-up delay-200">
             {galleries.length > 0 && Array.from({ length: Math.ceil(galleries.length / (window.innerWidth < 768 ? 1 : 3)) }).map((_, i) => (
               <button
                 key={i}

@@ -1,16 +1,30 @@
 import { Client } from 'pg';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const DEFAULT_DB = 'postgres';
 const TARGET_DB = 'wdu_cms_db';
 
 async function initDatabase() {
-  const client = new Client({
+  const dbUrl = process.env.DATABASE_URL || '';
+  const connectionMatch = dbUrl.match(/postgresql:\/\/([^:]+):([^@]+)@([^:]+):(\d+)/);
+  
+  const clientConfig = connectionMatch ? {
+    user: connectionMatch[1],
+    password: decodeURIComponent(connectionMatch[2]),
+    host: connectionMatch[3],
+    port: parseInt(connectionMatch[4]),
+    database: DEFAULT_DB,
+  } : {
     host: 'localhost',
     port: 5432,
     user: 'postgres',
-    password: 'Nasigoreng123@',
+    password: 'rifasafitri567@',
     database: DEFAULT_DB,
-  });
+  };
+
+  const client = new Client(clientConfig);
 
   try {
     await client.connect();

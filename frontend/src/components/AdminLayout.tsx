@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
-import api from '../utils/api';
+import api from '../services/api';
 
 // Sidebar Menu Icons (Material Symbols)
 const MaterialIcon = ({ name, active = false, className = "" }: { name: string, active?: boolean, className?: string }) => (
