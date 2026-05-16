@@ -130,7 +130,7 @@ export default function ExperiencePage() {
           
           <button 
             onClick={() => openDrawer()}
-            className="gradient-btn text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all uppercase"
+            className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all uppercase"
           >
             <span className="material-symbols-outlined">add_circle</span>
             Tambah Project
@@ -171,7 +171,7 @@ export default function ExperiencePage() {
                 {project.imageUrl ? (
                   <img src={project.imageUrl} alt={project.title} className="max-h-full max-w-[80%] object-contain drop-shadow-sm" />
                 ) : (
-                  <div className="flex flex-col items-start gap-2 text-gray-300 dark:text-zinc-800">
+                  <div className="flex flex-col items-start gap-2 text-gray-400 dark:text-zinc-800">
                     <span className="material-symbols-outlined text-4xl">image</span>
                     <span className="text-[8px] font-black uppercase tracking-widest">No Logo</span>
                   </div>
@@ -181,19 +181,19 @@ export default function ExperiencePage() {
               <div className="space-y-2">
                 <div className="flex justify-between items-start gap-2">
                   <h3 className="font-black text-lg tracking-tight text-gray-900 dark:text-white leading-tight">{project.title}</h3>
-                  <span className="text-[10px] font-black text-gray-400 bg-gray-100 dark:bg-zinc-800 px-2 py-0.5 rounded flex-shrink-0">{project.year}</span>
+                  <span className="text-[10px] font-black text-gray-600 bg-gray-100 dark:bg-zinc-800 px-2 py-0.5 rounded flex-shrink-0">{project.year}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <p className="text-[10px] font-black text-green-600 dark:text-primary uppercase tracking-[0.2em]">{project.client}</p>
                   <span className="text-[10px] text-gray-300 dark:text-zinc-700">•</span>
-                  <p className="text-[10px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-widest">{project.category}</p>
+                  <p className="text-[10px] font-bold text-gray-500 dark:text-zinc-500 uppercase tracking-widest">{project.category}</p>
                 </div>
               </div>
 
               <div className="mt-8 pt-6 border-t border-gray-50 dark:border-zinc-800 flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${project.isActive ? 'bg-green-600 dark:bg-primary' : 'bg-gray-300 dark:bg-zinc-700'}`}></span>
-                  <span className={`text-[10px] font-black uppercase tracking-widest ${project.isActive ? 'text-green-600 dark:text-primary' : 'text-gray-400 dark:text-zinc-600'}`}>{project.isActive ? 'Aktif' : 'Non-aktif'}</span>
+                  <span className={`text-[10px] font-black uppercase tracking-widest ${project.isActive ? 'text-green-600 dark:text-primary' : 'text-gray-500 dark:text-zinc-600'}`}>{project.isActive ? 'Aktif' : 'Non-aktif'}</span>
                 </div>
               </div>
             </motion.div>
@@ -261,7 +261,7 @@ export default function ExperiencePage() {
               {/* Drawer Content */}
               <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Judul Project</label>
+                  <label className="text-[10px] font-black text-slate-600 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Judul Project</label>
                   <input 
                     required
                     className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all dark:text-white"
@@ -272,7 +272,7 @@ export default function ExperiencePage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Client / Instansi</label>
+                    <label className="text-[10px] font-black text-slate-600 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Client / Instansi</label>
                     <input 
                       required
                       className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all dark:text-white"
@@ -281,7 +281,7 @@ export default function ExperiencePage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Tahun</label>
+                    <label className="text-[10px] font-black text-slate-600 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Tahun</label>
                     <input 
                       type="number"
                       required
@@ -293,7 +293,7 @@ export default function ExperiencePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Kategori</label>
+                  <label className="text-[10px] font-black text-slate-600 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Kategori</label>
                   <input 
                     required
                     className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all dark:text-white"
@@ -304,7 +304,7 @@ export default function ExperiencePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1 flex items-center justify-between">
+                  <label className="text-[10px] font-black text-slate-600 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1 flex items-center justify-between">
                     Logo / Gambar Project
                     {formData.imageUrl && <span className="text-[8px] bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded">Asset Media</span>}
                   </label>
@@ -327,7 +327,7 @@ export default function ExperiencePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Deskripsi</label>
+                  <label className="text-[10px] font-black text-slate-600 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Deskripsi</label>
                   <textarea 
                     rows={3}
                     className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-medium focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all resize-none dark:text-white"

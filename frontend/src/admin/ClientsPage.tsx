@@ -92,7 +92,7 @@ export default function ClientsPage() {
         </div>
         <button 
           onClick={() => handleOpenModal()}
-          className="gradient-btn text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all uppercase"
+          className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all uppercase"
         >
           <span className="material-symbols-outlined">add_circle</span>
           Tambah Klien
@@ -141,7 +141,7 @@ export default function ClientsPage() {
               <h3 className="font-bold text-sm text-gray-900 dark:text-white truncate">{client.name}</h3>
               <div className="flex items-center justify-center gap-2 mt-2">
                 <span className={`w-2 h-2 rounded-full ${client.isActive ? 'bg-green-600 dark:bg-primary' : 'bg-gray-300 dark:bg-zinc-700'}`}></span>
-                <span className={`text-[10px] font-black uppercase tracking-widest ${client.isActive ? 'text-green-600 dark:text-primary' : 'text-gray-400 dark:text-zinc-600'}`}>{client.isActive ? 'Aktif' : 'Non-aktif'}</span>
+                <span className={`text-[10px] font-black uppercase tracking-widest ${client.isActive ? 'text-green-600 dark:text-primary' : 'text-gray-500 dark:text-zinc-600'}`}>{client.isActive ? 'Aktif' : 'Non-aktif'}</span>
               </div>
             </div>
           </motion.div>
@@ -163,7 +163,7 @@ export default function ClientsPage() {
               </div>
               <form onSubmit={handleSubmit} className="p-8 space-y-6">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Nama Klien</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Nama Klien</label>
                   <input 
                     required
                     className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
@@ -172,7 +172,7 @@ export default function ClientsPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Kategori</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Kategori</label>
                   <input
                     required
                     className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
@@ -182,7 +182,7 @@ export default function ClientsPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Logo URL</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Logo URL</label>
                   <div className="relative flex gap-2">
                     <input 
                       required
