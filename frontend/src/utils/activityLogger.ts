@@ -45,7 +45,25 @@ const MAX_LOGS = 50;
 export function getActivityLogs(): ActivityLog[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
+    const logs = stored ? JSON.parse(stored) : [];
+    
+    // Inisialisasi log pertama jika kosong
+    if (logs.length === 0) {
+      const initialLog: ActivityLog = {
+        id: 'initial_log',
+        action: 'Menyiapkan',
+        actor: 'Sistem',
+        target: 'Dashboard Admin',
+        section: 'Sistem',
+        page: 'Admin Panel',
+        timestamp: new Date().toISOString(),
+        type: 'system'
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([initialLog]));
+      return [initialLog];
+    }
+    
+    return logs;
   } catch {
     return [];
   }
