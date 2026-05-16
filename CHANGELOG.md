@@ -1,8 +1,11 @@
 # Changelog — WDU CMS Combine
 
-## v1.0.3 — Stability, UI Fixes & PR #7 Merge (2026-05-16)
+## v1.0.3 — Stability, UI Fixes & PR #7/#8 Merge (2026-05-16)
 
 ### Added
+- **Loading Screen Animation**
+  - Added a global animated loading screen in `index.html` and `App.tsx` for better user experience during initial load.
+  - Implemented smooth transitions and logo animations.
 - **Admin CMS Enhancements (HalamanPage)**
   - Added delete functionality for pages.
   - Added publish/unpublish toggle for page visibility.
@@ -25,6 +28,8 @@
   - Fixed Dark Mode/Light Mode consistency across all Admin pages.
   - Centered navigation dots in Hero component.
   - Cleaned up `AboutPage` UI by removing redundant shadows/backgrounds.
+- **Loading Screen Adjustment**
+  - Fixed and adjusted the loading screen icon (Zidan's version) for better visual alignment and clarity.
 
 ### Modified
 - **Project Structure**
