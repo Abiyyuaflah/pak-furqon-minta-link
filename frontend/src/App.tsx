@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import PublicLayout from './components/PublicLayout';
 import HomePage from './pages/HomePage';
@@ -21,6 +22,16 @@ import ServicesPageAdmin from './admin/ServicesPage';
 import UsersPage from './admin/UsersPage';
 
 function App() {
+  useEffect(() => {
+    const el = document.getElementById('loading-screen');
+    if (el) {
+      setTimeout(() => {
+        el.classList.add('is-exiting');
+        setTimeout(() => el.remove(), 1000);
+      }, 3000);
+    }
+  }, []);
+
   return (
     <>
       <ScrollToTop />

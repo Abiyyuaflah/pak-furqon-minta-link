@@ -131,7 +131,7 @@ export default function ServicesPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-6 rounded-none border border-slate-100 dark:border-emerald-900/10 shadow-sm">
+      <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-6 rounded-xl border border-slate-100 dark:border-emerald-900/10 shadow-sm">
         <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-widest uppercase">Layanan</h1>
         <button 
           onClick={() => openDrawer()} 
@@ -155,7 +155,7 @@ export default function ServicesPage() {
             <div className="absolute top-0 left-0 w-1 h-0 bg-emerald-600 group-hover:h-full transition-all duration-300" />
             
             <div className="flex justify-between items-start mb-10">
-              <div className="w-10 h-10 rounded-none bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
+              <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
                   {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
                     <img src={service.icon} alt="" className="w-6 h-6 object-contain" />
                   ) : (
@@ -178,7 +178,7 @@ export default function ServicesPage() {
              
             <div className="mt-auto pt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity">
               <div className="flex items-center gap-2">
-                <div className={`w-1.5 h-1.5 rounded-none ${service.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
+                <div className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
                 <span className="text-[7px] font-black uppercase tracking-widest">{service.isActive ? 'AKTIF' : 'HIDDEN'}</span>
               </div>
               <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600" />
