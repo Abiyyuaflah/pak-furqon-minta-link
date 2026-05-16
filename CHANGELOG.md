@@ -30,6 +30,9 @@
   - Cleaned up `AboutPage` UI by removing redundant shadows/backgrounds.
 - **Loading Screen Adjustment**
   - Fixed and adjusted the loading screen icon (Zidan's version) for better visual alignment and clarity.
+- **HomePage JSX Syntax Fix**
+  - Resolved `Adjacent JSX elements must be wrapped` error in `HomePage.tsx`.
+  - Restored missing `scrollServices` logic and `servicesSliderRef`.
 
 ### Modified
 - **Project Structure**
