@@ -1,8 +1,14 @@
 # Changelog — WDU CMS Combine
 
-## v1.0.3 — Stability, UI Fixes & PR #7/#8/#10 Merge (2026-05-16)
+## v1.0.3 — Stability, UI Fixes & PR #7/#8/#10/#11/#12 Merge (2026-05-16)
 
 ### Added
+- **Dark Mode UI Refinement (PR #12)**
+  - Fixed heading visibility and styling in Dark Mode for `ConfigPage` and `MessagesPage`.
+- **Activity Logging System (PR #11)**
+  - Integrated activity logging across Admin management pages (Clients, Experience, Halaman, Services) to track administrative actions.
+  - Added activity log feed to the Dashboard for real-time monitoring.
+  - Implemented empty state placeholders in the Dashboard for better UX.
 - **UI Redesign & Consistency (PR #10)**
   - Redesigned button headers across multiple Admin pages (Clients, Experience, Gallery, Media, Messages, Profile, Users).
   - Updated admin panel aesthetic with modernized rounded backgrounds in Dashboard, HalamanPage, and ServicesPage.
