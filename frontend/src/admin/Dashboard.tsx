@@ -203,14 +203,19 @@ export default function Dashboard() {
         <div className="bg-white dark:bg-emerald-950/20 p-6 rounded-xl border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
           <h2 className="text-sm font-black text-slate-900 dark:text-white tracking-tight mb-6">Log Terbaru</h2>
           <div className="space-y-3 flex-1 overflow-y-auto">
-            {activityLogs.slice(0, 5).map((log) => (
-              <div key={log.id} className="flex gap-3 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-all border border-transparent">
-                <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${getActivityColor(log.type)}`}>
+            {activityLogs.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-10 opacity-20">
+                <span className="material-symbols-outlined text-3xl mb-2">history</span>
+                <p className="text-[10px] font-black uppercase tracking-widest">Belum ada aktivitas</p>
+              </div>
+            ) : activityLogs.slice(0, 5).map((log) => (
+              <div key={log.id} className="flex gap-3 p-2 rounded-none hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-all border border-transparent">
+                <div className={`w-7 h-7 rounded-none flex items-center justify-center flex-shrink-0 ${getActivityColor(log.type)}`}>
                   <span className="material-symbols-outlined text-sm font-bold">{getActivityIcon(log.type)}</span>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-extrabold text-slate-900 dark:text-white truncate">{log.actor}</p>
-                  <p className="text-[9px] text-slate-500 dark:text-emerald-100/30 font-medium mt-0.5">{log.action}</p>
+                  <p className="text-[9px] text-slate-500 dark:text-emerald-100/30 font-medium mt-0.5">{log.action} {log.target}</p>
                 </div>
               </div>
             ))}
