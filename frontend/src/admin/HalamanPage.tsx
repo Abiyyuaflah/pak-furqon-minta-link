@@ -36,7 +36,15 @@ const timeAgo = (date: string) => {
   return new Date(date).toLocaleDateString('id-ID');
 };
 
-const PAGE_META: Record<string, { label: string; fields: { key: string; label: string; type: 'text' | 'textarea' | 'image'; placeholder?: string; group: string }[] }> = {
+interface PageField {
+  key: string;
+  label: string;
+  type: 'text' | 'textarea' | 'image';
+  placeholder?: string;
+  group: string;
+}
+
+const PAGE_META: Record<string, { label: string; fields: PageField[] }> = {
   'home': {
     label: 'Beranda',
     fields: [
@@ -88,6 +96,8 @@ export default function HalamanPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [activeField, setActiveField] = useState<string | null>(null);
+  const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+  const [newPageData, setNewPageData] = useState({ title: '', slug: '' });
 
   useEffect(() => { fetchPages(); }, []);
 
@@ -120,9 +130,15 @@ export default function HalamanPage() {
 
   const openEditor = (page: Page) => {
     const meta = PAGE_META[page.slug];
-    if (!meta) return;
     const initial: Record<string, any> = {};
-    meta.fields.forEach(f => { initial[f.key] = page.sections?.[f.key] || ''; });
+    
+    if (meta) {
+      meta.fields.forEach(f => { initial[f.key] = page.sections?.[f.key] || ''; });
+    } else {
+      // Default fields for generic pages
+      initial['content'] = page.sections?.['content'] || '';
+    }
+    
     initial._metaTitle = page.metaTitle || '';
     initial._metaDesc = page.metaDesc || '';
     initial._isPublished = page.isPublished;
@@ -136,7 +152,12 @@ export default function HalamanPage() {
     try {
       const meta = PAGE_META[editingPage.slug];
       const sections: Record<string, string> = {};
-      meta.fields.forEach(f => { sections[f.key] = formData[f.key] || ''; });
+      if (meta) {
+        meta.fields.forEach(f => { sections[f.key] = formData[f.key] || ''; });
+      } else {
+        sections['content'] = formData['content'] || '';
+      }
+      
       await api.put(`/pages/${editingPage.slug}`, {
         title: editingPage.title, metaTitle: formData._metaTitle, metaDesc: formData._metaDesc, sections, isPublished: formData._isPublished,
       });
@@ -151,26 +172,75 @@ export default function HalamanPage() {
     }
   };
 
-  const pageDisplay = INITIAL_PAGES.map(ip => {
-    const found = pages.find(p => p.slug === ip.slug);
-    return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
-  });
+  const handleCreatePage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPageData.title) return;
+    setIsSaving(true);
+    try {
+      await api.post('/pages', {
+        title: newPageData.title,
+        slug: newPageData.slug || newPageData.title.toLowerCase().replace(/\s+/g, '-'),
+        isPublished: false,
+        sections: {}
+      });
+      setToast('Halaman Baru Berhasil Dibuat');
+      setIsNewModalOpen(false);
+      setNewPageData({ title: '', slug: '' });
+      fetchPages();
+    } catch (err: any) {
+      setToast(err.response?.data?.error || 'Gagal membuat halaman');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
-  const getGroupedFields = (slug: string) => {
+  const handleDeletePage = async (slug: string) => {
+    if (INITIAL_PAGES.find(p => p.slug === slug)) {
+      setToast('Halaman Utama tidak bisa dihapus');
+      return;
+    }
+    
+    if (window.confirm('Hapus halaman ini secara permanen?')) {
+      try {
+        await api.delete(`/pages/${slug}`);
+        setToast('Halaman Dihapus');
+        fetchPages();
+      } catch (err: any) {
+        setToast('Gagal menghapus halaman');
+      }
+    }
+  };
+
+  const pageDisplay = [
+    ...INITIAL_PAGES.map(ip => {
+      const found = pages.find(p => p.slug === ip.slug);
+      return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
+    }),
+    ...pages.filter(p => !INITIAL_PAGES.find(ip => ip.slug === p.slug))
+  ];
+
+  const getGroupedFields = (slug: string): Record<string, PageField[]> => {
     const meta = PAGE_META[slug];
-    if (!meta) return {};
+    if (!meta) {
+      // Default grouping for generic pages
+      return {
+        'Konten Halaman': [
+          { key: 'content', label: 'Isi Konten', type: 'textarea', group: 'Konten Halaman' }
+        ]
+      };
+    };
     return meta.fields.reduce((acc, field) => {
       if (!acc[field.group]) acc[field.group] = [];
       acc[field.group].push(field);
       return acc;
-    }, {} as Record<string, typeof meta.fields>);
+    }, {} as Record<string, PageField[]>);
   };
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
       <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-6 rounded-none border border-slate-100 dark:border-emerald-900/10 shadow-sm">
         <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-widest uppercase">Halaman</h1>
-        <button onClick={() => setToast('Segera hadir')} className="bg-emerald-600 text-white px-5 py-2 rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Baru</button>
+        <button onClick={() => setIsNewModalOpen(true)} className="bg-emerald-600 text-white px-5 py-2 rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Baru</button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10">
@@ -188,7 +258,17 @@ export default function HalamanPage() {
                 <div className={`w-10 h-10 rounded-none flex items-center justify-center border ${page.isPublished ? 'border-emerald-100 text-emerald-600 bg-emerald-50' : 'border-slate-100 text-slate-400 bg-slate-50'}`}>
                   <MaterialIcon name={page.slug === 'home' ? 'home' : page.slug === 'tentang-kami' ? 'info' : page.slug === 'layanan' ? 'handshake' : 'description'} className="text-xl" />
                 </div>
-                <div className={`text-[7px] font-black uppercase tracking-widest border px-1.5 py-0.5 ${page.isPublished ? 'text-emerald-500 border-emerald-500/20' : 'text-slate-300 border-slate-200'}`}>{page.isPublished ? 'LIVE' : 'DRAFT'}</div>
+                <div className="flex items-center gap-3">
+                  <div className={`text-[7px] font-black uppercase tracking-widest border px-1.5 py-0.5 ${page.isPublished ? 'text-emerald-500 border-emerald-500/20' : 'text-slate-300 border-slate-200'}`}>{page.isPublished ? 'LIVE' : 'DRAFT'}</div>
+                  {!INITIAL_PAGES.find(ip => ip.slug === page.slug) && (
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); handleDeletePage(page.slug); }} 
+                      className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-slate-300 hover:text-rose-600 transition-all"
+                    >
+                      <MaterialIcon name="delete" className="text-sm" />
+                    </button>
+                  )}
+                </div>
               </div>
               <h3 className="text-xs font-black text-slate-900 dark:text-white tracking-widest uppercase group-hover:text-emerald-600 transition-colors">{page.title}</h3>
               <p className="text-[9px] font-mono text-slate-300 mt-2">/{page.slug}</p>
@@ -221,10 +301,10 @@ export default function HalamanPage() {
                      <textarea value={formData._metaDesc || ''} onChange={e => setFormData(p => ({ ...p, _metaDesc: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none resize-none" rows={3} placeholder="Meta Description" />
                    </div>
                 </div>
-                {Object.entries(getGroupedFields(editingPage.slug)).map(([groupName, fields]) => (
+                {(Object.entries(getGroupedFields(editingPage.slug)) as [string, PageField[]][]).map(([groupName, fields]) => (
                   <div key={groupName} className="space-y-6">
                     <h3 className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] border-b border-emerald-100 pb-2">{groupName}</h3>
-                    {fields.map(field => (
+                    {fields.map((field: PageField) => (
                       <div key={field.key} className="space-y-2">
                         <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{field.label}</label>
                         {field.type === 'textarea' ? (
@@ -239,6 +319,20 @@ export default function HalamanPage() {
                     ))}
                   </div>
                 ))}
+
+                <div className="p-6 bg-slate-50 dark:bg-emerald-900/5 border border-slate-100 dark:border-emerald-900/10 flex items-center justify-between">
+                  <div>
+                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Status Publikasi</p>
+                    <p className="text-[8px] font-bold text-emerald-600 uppercase mt-1">{formData._isPublished ? 'Halaman ini sedang Live' : 'Halaman ini dalam Draf'}</p>
+                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => setFormData(p => ({ ...p, _isPublished: !p._isPublished }))} 
+                    className={`w-12 h-6 rounded-none relative transition-all ${formData._isPublished ? 'bg-emerald-600' : 'bg-slate-200'}`}
+                  >
+                    <div className={`absolute top-1 w-4 h-4 bg-white transition-all ${formData._isPublished ? 'left-7' : 'left-1'}`} />
+                  </button>
+                </div>
               </div>
               <div className="p-8 border-t border-slate-50 dark:border-emerald-900/10 bg-white dark:bg-emerald-950 flex gap-3">
                 <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Simpan Perubahan</button>
@@ -249,6 +343,42 @@ export default function HalamanPage() {
       </AnimatePresence>
 
       <MediaPicker isOpen={isPickerOpen} onClose={() => setIsPickerOpen(false)} onSelect={(url) => { if (activeField) { setFormData(p => ({ ...p, [activeField]: url })); setIsPickerOpen(false); } }} />
+
+      {/* Modal Halaman Baru */}
+      <AnimatePresence>
+        {isNewModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsNewModalOpen(false)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" />
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-white dark:bg-emerald-950 w-full max-w-md relative z-10 shadow-2xl p-8 border border-emerald-900/20">
+              <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-widest uppercase mb-6">Tambah Halaman Baru</h2>
+              <form onSubmit={handleCreatePage} className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Judul Halaman</label>
+                  <input required autoFocus value={newPageData.title} onChange={e => setNewPageData(p => ({ ...p, title: e.target.value }))} className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none" placeholder="Contoh: Portofolio" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Slug (Opsional)</label>
+                  <input value={newPageData.slug} onChange={e => setNewPageData(p => ({ ...p, slug: e.target.value }))} className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-bold outline-none font-mono" placeholder="portofolio" />
+                </div>
+                <div className="flex gap-3 pt-4">
+                  <button type="button" onClick={() => setIsNewModalOpen(false)} className="flex-1 py-3 border border-slate-100 dark:border-emerald-900/30 text-slate-400 font-black text-[9px] uppercase tracking-widest transition-all">Batal</button>
+                  <button type="submit" disabled={isSaving} className="flex-1 py-3 bg-emerald-600 text-white font-black text-[9px] uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50">Buat Halaman</button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-none shadow-2xl flex items-center gap-3 border border-emerald-400/20">
+            <span className="material-symbols-outlined text-emerald-400">check_circle</span>
+            <span className="font-bold text-sm tracking-widest uppercase text-[10px]">{toast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

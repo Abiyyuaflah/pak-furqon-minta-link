@@ -2,7 +2,7 @@ import { useRef, useEffect, useState, useMemo } from 'react';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import Counter from '../components/Counter';
-import api from '../utils/api';
+import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
 
@@ -193,7 +193,7 @@ const HomePage = () => {
 
 
   return (
-    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased">
+    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased relative">
       {/* 1. Hero Section */}
       <Hero data={heroProps} isHome={true} />
 
@@ -288,7 +288,7 @@ const HomePage = () => {
           <div className="relative group reveal-up delay-200">
             <div
               ref={sliderRef}
-              className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20"
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20 relative"
               id="client-slider"
             >
               {clients.length > 0 ? (
@@ -340,7 +340,7 @@ const HomePage = () => {
             <div
               ref={gallerySliderRef}
               id="gallery-slider"
-              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory"
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory relative"
             >
               {galleries.length > 0 ? (
                 [...galleries, ...galleries, ...galleries].map((item, index) => (

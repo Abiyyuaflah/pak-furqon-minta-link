@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
-import api from '../utils/api';
+import api from '../services/api';
 
 const AboutPage = () => {
   const [cms, setCms] = useState<Record<string, string>>({});
