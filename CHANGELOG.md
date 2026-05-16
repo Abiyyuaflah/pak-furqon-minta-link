@@ -1,5 +1,23 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.3 — Backend Stability & UI Fixes (2026-05-16)
+
+### Fixed
+- **Gallery API TypeScript Error**
+  - Resolved `TS2353` error where `description` was not recognized in `DocumentationGallery` create/update inputs.
+  - Synchronized Prisma Client types by regenerating client from the schema.
+  - Fixed background process port conflicts (EADDRINUSE) on port 3001.
+
+- **UI & Theme Fixes**
+  - Fixed Dark Mode/Light Mode consistency issues in Admin pages.
+  - Centered navigation dots in Hero component for better alignment.
+  - Removed redundant backgrounds and shadows in `AboutPage` for a cleaner UI.
+  - Fixed responsive layout issues in `ClientsPage` and `Hero` section.
+
+### Modified
+- Frontend: Refactored `AboutPage.tsx` for improved readability and style consistency.
+- Frontend: Updated Tailwind configuration for better theme support.
+
 ## v1.0.2 — Automation (2026-05-15)
 
 ### Added
