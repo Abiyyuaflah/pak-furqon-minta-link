@@ -17,7 +17,6 @@ interface Service {
 
 const HomePage = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
-  const servicesSliderRef = useRef<HTMLDivElement>(null);
   const gallerySliderRef = useRef<HTMLDivElement>(null);
   const galleryInitialized = useRef(false);
   const [pageContent, setPageContent] = useState<Record<string, string>>({});
@@ -30,18 +29,6 @@ const HomePage = () => {
 
   const handleCloseZoom = useCallback(() => setZoomedImage(null), []);
   const handleCloseLogo = useCallback(() => setZoomedLogo(null), []);
-
-  const scrollServices = (direction: 'left' | 'right') => {
-    if (servicesSliderRef.current) {
-      const slider = servicesSliderRef.current;
-      const scrollAmount = slider.clientWidth;
-      if (direction === 'left') {
-        slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-      } else {
-        slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-      }
-    }
-  };
 
   // Fetch CMS content for home page
   useEffect(() => {
@@ -240,56 +227,42 @@ const HomePage = () => {
               <p className="text-lg text-slate-600 font-medium">{cms('services_subtitle', 'Kami merancang layanan yang adaptif untuk tantangan industri digital saat ini.')}</p>
             </div>
           </div>
-          <div className="relative group px-4">
-            <button
-              className="absolute top-1/2 -left-6 md:-left-10 -translate-y-1/2 w-12 h-12 rounded-full bg-white border border-emerald-500/20 text-emerald-600 flex items-center justify-center transition-all shadow-md hover:bg-emerald-600 hover:text-white z-20 hover:scale-110 active:scale-95"
-              onClick={() => scrollServices('left')}
-              title="Previous"
-            >
-              <span className="material-symbols-outlined pointer-events-none">chevron_left</span>
-            </button>
-
-            <div
-              ref={servicesSliderRef}
-              className="flex gap-8 overflow-x-auto hide-scrollbar pb-12 px-2"
-              id="services-slider"
-            >
-              {[...displayServices, ...displayServices, ...displayServices].map((service, i) => (
-                <div
-                  key={i}
-                  className="min-w-[32%] md:min-w-[31%] snap-start bg-white border border-slate-100 p-12 rounded-[3rem] transition-all duration-500 hover:shadow-2xl hover:shadow-emerald-900/10 flex flex-col items-center text-center relative overflow-hidden group/card reveal-up"
-                  style={{ transitionDelay: `${(i % 3) * 100}ms` }}
-                >
-                  <div className="absolute -bottom-10 -right-10 opacity-5 group-hover/card:opacity-10 transition-opacity pointer-events-none">
-                    {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                      <img src={service.icon} alt="" className="w-48 h-48 object-contain grayscale" />
-                    ) : (
-                      <span className="material-symbols-outlined text-[180px] text-emerald-500">
-                        {service.icon || 'analytics'}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/30 rounded-[1.5rem] flex items-center justify-center mb-8 text-emerald-600 transition-transform group-hover/card:scale-110 group-hover/card:rotate-3 shadow-inner">
-                    {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                      <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain" />
-                    ) : (
-                      <span className="material-symbols-outlined text-[42px] font-light">
-                        {service.icon || 'analytics'}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">
-                    {service.title}
-                  </h3>
-                  <div className="w-12 h-[3px] bg-emerald-500 rounded-full mb-8 opacity-40"></div>
-                  <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
-                    {('description' in service) ? service.description : (service as any).desc}
-                  </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
+            {displayServices.map((service, i) => (
+              <div
+                key={i}
+                className="bg-white border border-slate-100 p-12 rounded-[3rem] transition-all duration-500 hover:shadow-2xl hover:shadow-emerald-900/10 flex flex-col items-center text-center relative overflow-hidden group/card reveal-up"
+                style={{ transitionDelay: `${(i % 3) * 100}ms` }}
+              >
+                <div className="absolute -bottom-10 -right-10 opacity-5 group-hover/card:opacity-10 transition-opacity pointer-events-none">
+                  {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
+                    <img src={service.icon} alt="" className="w-48 h-48 object-contain grayscale" />
+                  ) : (
+                    <span className="material-symbols-outlined text-[180px] text-emerald-500">
+                      {service.icon || 'analytics'}
+                    </span>
+                  )}
                 </div>
-              ))}
-            </div>
+
+                <div className="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/30 rounded-[1.5rem] flex items-center justify-center mb-8 text-emerald-600 transition-transform group-hover/card:scale-110 group-hover/card:rotate-3 shadow-inner">
+                  {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
+                    <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain" />
+                  ) : (
+                    <span className="material-symbols-outlined text-[42px] font-light">
+                      {service.icon || 'analytics'}
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">
+                  {service.title}
+                </h3>
+                <div className="w-12 h-[3px] bg-emerald-500 rounded-full mb-8 opacity-40"></div>
+                <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
+                  {('description' in service) ? service.description : (service as any).desc}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

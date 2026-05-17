@@ -1,5 +1,14 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.4 — UI Layout Improvement (2026-05-17)
+
+### Modified
+- **Homepage Services Display Layout**
+  - Replaced the horizontal scrollable slider with a responsive grid layout (1 col mobile, 2 cols tablet, 3 cols desktop).
+  - Ensured all services are visible at once without requiring manual scrolling.
+  - Removed service-specific scroll buttons and infinite loop mapping logic for a cleaner UI.
+  - Cleaned up unused `servicesSliderRef` and `scrollServices` function in `HomePage.tsx`.
+
 ## v1.0.3 — Stability, UI Fixes & PR #7/#8/#10/#11/#12 Merge (2026-05-16)
 
 ### Added
