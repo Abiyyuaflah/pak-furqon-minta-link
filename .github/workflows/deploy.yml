@@ -1,0 +1,34 @@
+name: Deploy CMS WDU
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy to Server via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            cd /var/www/cms-wdu
+            
+            # Update code from master branch
+            git fetch origin master
+            git reset --hard origin/master
+            
+            # Rebuild and restart containers
+            docker compose up -d --build
+            
+            # Sync database schema (Prisma)
+            docker exec cms-api npx prisma db push
+            
+            # Optional: Clean up unused images
+            docker image prune -f

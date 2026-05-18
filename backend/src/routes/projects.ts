@@ -6,7 +6,9 @@ const router = Router();
 
 // Public: Get all projects
 router.get('/public', async (req, res) => {
+  const { highlight } = req.query;
   const projects = await prisma.project.findMany({
+    where: highlight === 'true' ? { isHighlight: true } : undefined,
     orderBy: { order: 'asc' },
   });
   res.json(projects);

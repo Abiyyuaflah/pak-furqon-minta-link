@@ -97,7 +97,7 @@ export default function Gallery() {
 
       // 2. Legacy / API Fallback
       try {
-        const { data } = await api.get('/projects?highlight=true');
+        const { data } = await api.get('/projects/public?highlight=true');
         const apiProjects = data.filter((p: Project) => p.imageUrl).sort((a: Project, b: Project) => a.order - b.order);
         if (apiProjects.length > 0) {
           setProjects(apiProjects);

@@ -89,7 +89,7 @@ export default function ConfigPage() {
           animate={{ opacity: 1, x: 0 }}
           className="bg-white dark:bg-emerald-950/20 p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
         >
-          <h2 className="text-lg font-extrabold text-on-surface flex items-center gap-2 border-b border-outline-variant/10 pb-4">
+          <h2 className="text-lg font-extrabold text-on-surface dark:text-white flex items-center gap-2 border-b border-outline-variant/10 pb-4">
             <span className="material-symbols-outlined text-primary">language</span>
             General Branding
           </h2>
@@ -122,7 +122,7 @@ export default function ConfigPage() {
               <button 
                 onClick={handleSave}
                 disabled={isSaving}
-                className="gradient-btn text-white px-8 py-3 rounded-xl font-extrabold shadow-lg shadow-primary/20 disabled:opacity-50"
+                className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-extrabold shadow-lg shadow-primary/20 disabled:opacity-50"
               >
                 {isSaving ? 'MENYIMPAN...' : 'SIMPAN PERUBAHAN'}
               </button>
@@ -135,7 +135,7 @@ export default function ConfigPage() {
           animate={{ opacity: 1, x: 0 }}
           className="bg-white dark:bg-emerald-950/20 p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
         >
-          <h2 className="text-lg font-extrabold text-on-surface flex items-center gap-2 border-b border-outline-variant/10 pb-4">
+          <h2 className="text-lg font-extrabold text-on-surface dark:text-white flex items-center gap-2 border-b border-outline-variant/10 pb-4">
             <span className="material-symbols-outlined text-tertiary">contact_mail</span>
             Kontak & Sosial Media
           </h2>

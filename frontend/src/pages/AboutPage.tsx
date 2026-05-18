@@ -11,7 +11,7 @@ const AboutPage = () => {
   useEffect(() => {
     api.get('/pages/public/tentang-kami')
       .then(res => setCms(res.data?.sections || {}))
-      .catch(() => {});
+      .catch(() => { });
 
     api.get('/config/public')
       .then(res => {
@@ -21,7 +21,7 @@ const AboutPage = () => {
         }, {});
         setSiteConfig(map);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
@@ -30,7 +30,7 @@ const AboutPage = () => {
   const heroProps = useMemo(() => {
     const rawTitle = get('hero_title', 'Dedikasi Kami\nUntuk Akurasi Data');
     const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
-    
+
     return {
       headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
       description: (get('hero_subtitle', 'Sejak 2006, Wahana Data Utama telah menjadi pionir dalam riset dan analisis data, menggabungkan pengalaman puluhan tahun dengan inovasi teknologi masa depan.')).replace(/<[^>]*>?/gm, ''),
@@ -56,27 +56,27 @@ const AboutPage = () => {
       <section className="py-24 bg-surface">
         <div className="max-w-screen-2xl mx-auto px-12 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <div className="relative reveal-left">
-            <div className="absolute -top-6 -right-6 w-full h-full bg-emerald-500/10 rounded-xl z-0"></div>
+            <div className="absolute -top-6 -right-6 w-full h-full z-0"></div>
             <img className="relative z-10 w-full object-cover rounded-xl shadow-2xl" alt="Kantor Wahana Data Utama" src={get('about_image', 'https://sis.wahanadata.co.id/img/wdu-building.jpg')} />
           </div>
           <div className="space-y-6 reveal-right">
             <h2 className="text-4xl font-bold text-on-surface tracking-tight">{get('about_title', 'Tentang Kami')}</h2>
-            <div 
+            <div
               className="text-on-surface-variant text-base leading-relaxed font-body text-justify space-y-4"
               dangerouslySetInnerHTML={{ __html: get('about_body', 'Wahana Data Utama didirikan pada tahun 2006, telah tumbuh menjadi perusahaan terkemuka dalam penyediaan layanan riset dan data di Indonesia dengan visi "Data Is Our Business" kami berkomitmen untuk menjadi pelopor dalam solusi data berbasis penelitian dengan memanfaatkan teknologi terkini, seperti analitik big data, pelaksanaan survei, dan Internet of Things (IoT), guna memberikan layanan yang relevan dan berdaya saing global di era revolusi Industri 5.0.') }}
             />
             {siteConfig.company_profile_pdf && (
-               <div className="pt-6">
-                 <a 
-                   href={siteConfig.company_profile_pdf}
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   className="inline-flex items-center gap-3 px-8 py-4 bg-emerald-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-emerald-600/20 hover:bg-emerald-700 hover:-translate-y-1 transition-all"
-                 >
-                   <span className="material-symbols-outlined">download</span>
-                   Download Company Profile
-                 </a>
-               </div>
+              <div className="pt-6">
+                <a
+                  href={siteConfig.company_profile_pdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 px-8 py-4 bg-emerald-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-emerald-600/20 hover:bg-emerald-700 hover:-translate-y-1 transition-all"
+                >
+                  <span className="material-symbols-outlined">download</span>
+                  Download Company Profile
+                </a>
+              </div>
             )}
           </div>
         </div>
@@ -92,7 +92,7 @@ const AboutPage = () => {
             "{get('tagline', 'Data Is Our Business')}"
           </h2>
           <div className="w-24 h-1 bg-emerald-100/50 mx-auto mb-8"></div>
-          <div 
+          <div
             className="text-emerald-50 text-lg md:text-xl font-body max-w-3xl mx-auto italic opacity-90 space-y-4"
             dangerouslySetInnerHTML={{ __html: get('tagline_body', 'Komitmen kami adalah memberikan nilai tambah melalui setiap bit informasi yang kami kelola, memastikan akurasi dan kerahasiaan tetap menjadi prioritas utama.') }}
           />
@@ -104,7 +104,7 @@ const AboutPage = () => {
         <div className="max-w-screen-2xl mx-auto px-12">
           <h3 className="text-3xl font-bold text-on-surface leading-tight mb-6 reveal-left">{get('innovation_title', 'Garda Terdepan Inovasi')}</h3>
           <div className="reveal-right">
-            <div 
+            <div
               className="text-on-surface-variant text-base leading-relaxed font-body text-justify space-y-4"
               dangerouslySetInnerHTML={{ __html: get('innovation_body', 'Didirikan oleh para profesional berpengalaman dengan spesialisasi lebih dari satu dekade, kami membangun fondasi perusahaan yang kokoh dalam setiap aspek operasional. Di tahun 2025, kami terus berkomitmen untuk menjadi mitra terpercaya yang menghadirkan inovasi dan perubahan signifikan dalam ekosistem data-driven yang berorientasi pada masa depan.') }}
             />
@@ -121,14 +121,14 @@ const AboutPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-6xl mx-auto">
             <div className="relative bg-slate-50 p-12 pt-16 rounded-[2.5rem] border border-slate-100 transition-all duration-500 reveal-left">
               <span className="absolute -top-5 left-10 bg-emerald-600 text-white px-8 py-2.5 rounded-xl text-sm font-black tracking-[0.2em] shadow-xl shadow-emerald-600/30">VISI</span>
-              <div 
+              <div
                 className="text-lg md:text-xl font-semibold text-slate-700 leading-relaxed [&>p]:m-0"
                 dangerouslySetInnerHTML={{ __html: get('visi', 'Menjadi perusahaan penyedia data riset dan survei global yang terpercaya') }}
               />
             </div>
             <div className="relative bg-slate-50 p-12 pt-16 rounded-[2.5rem] border border-slate-100 transition-all duration-500 reveal-right delay-200">
               <span className="absolute -top-5 left-10 bg-emerald-600 text-white px-8 py-2.5 rounded-xl text-sm font-black tracking-[0.2em] shadow-xl shadow-emerald-600/30">MISI</span>
-              <div 
+              <div
                 className="text-lg md:text-xl font-semibold text-slate-700 leading-relaxed whitespace-pre-line space-y-4"
                 dangerouslySetInnerHTML={{ __html: get('misi', '• Melakukan riset dan survei berbasis kaidah ilmiah\n• Menghasilkan data yang akurat, presisi, dan reliable\n• Mengelola kegiatan secara profesional dan sistematis\n• Mengembangkan inovasi dan solusi berbasis data') }}
               />

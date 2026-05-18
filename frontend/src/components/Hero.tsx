@@ -114,9 +114,13 @@ export default function Hero({ data, isHome = false }: HeroProps) {
     return () => window.removeEventListener('storage', loadSettings);
   }, [data]);
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"]
+  const { scrollY } = useScroll();
+  const scrollYProgress = useTransform(scrollY, (latest) => {
+    const el = heroRef.current;
+    if (!el) return 0;
+    const rect = el.getBoundingClientRect();
+    const progress = -rect.top / el.offsetHeight;
+    return Math.max(0, Math.min(1, progress));
   });
 
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
