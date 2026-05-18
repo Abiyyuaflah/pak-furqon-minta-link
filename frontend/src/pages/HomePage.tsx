@@ -1,10 +1,11 @@
-import { useRef, useEffect, useState, useMemo } from 'react';
+import { useRef, useEffect, useState, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
+import Counter from '../components/Counter';
 import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
-import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface Service {
   id: string;
@@ -16,15 +17,19 @@ interface Service {
 
 const HomePage = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
-  const gallerySliderRef = useRef<HTMLDivElement>(null);
   const servicesSliderRef = useRef<HTMLDivElement>(null);
+  const gallerySliderRef = useRef<HTMLDivElement>(null);
   const galleryInitialized = useRef(false);
-  const servicesInitialized = useRef(false);
   const [pageContent, setPageContent] = useState<Record<string, string>>({});
   const [services, setServices] = useState<Service[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const [galleries, setGalleries] = useState<Gallery[]>([]);
+  const [zoomedImage, setZoomedImage] = useState<number | null>(null);
+  const [zoomedLogo, setZoomedLogo] = useState<number | null>(null);
+
+  const handleCloseZoom = useCallback(() => setZoomedImage(null), []);
+  const handleCloseLogo = useCallback(() => setZoomedLogo(null), []);
 
   // Fetch CMS content for home page
   useEffect(() => {
@@ -37,18 +42,18 @@ const HomePage = () => {
         // silently fall back to hardcoded defaults
       });
 
-    api.get('/services')
+    api.get('/services/public')
       .then((res: any) => {
         setServices(res.data.filter((s: Service) => s.isActive));
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Fetch active partners (formerly clients)
     api.get('/partners', { params: { active: 'true' } })
       .then((res: any) => {
         setClients(res.data);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Fetch active gallery items
     galleryService.getAll(true)
@@ -58,7 +63,7 @@ const HomePage = () => {
           return res.data;
         });
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Helper: get CMS value or fallback
@@ -69,7 +74,7 @@ const HomePage = () => {
     const rawTitle = pageContent['hero_title'] || 'Data Terpadu,\nSolusi Cerdas\nHasil Maksimal';
     // Strip HTML if any (simple regex)
     const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
-    
+
     return {
       headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
       description: (pageContent['hero_subtitle'] || 'Kami mengubah kompleksitas data menjadi wawasan strategis yang mendorong pertumbuhan bisnis Anda melalui teknologi analisis mutakhir.').replace(/<[^>]*>?/gm, ''),
@@ -91,6 +96,19 @@ const HomePage = () => {
     }
   }, []);
 
+  // ESC key to close zoom
+  useEffect(() => {
+    if (zoomedImage === null && zoomedLogo === null) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setZoomedImage(null);
+        setZoomedLogo(null);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [zoomedImage, zoomedLogo]);
+
   useEffect(() => {
     if (gallerySliderRef.current && galleries.length > 0 && !galleryInitialized.current) {
       gallerySliderRef.current.scrollLeft = gallerySliderRef.current.scrollWidth / 3;
@@ -99,20 +117,13 @@ const HomePage = () => {
     }
   }, [galleries]);
 
-  useEffect(() => {
-    if (servicesSliderRef.current && services.length > 0 && !servicesInitialized.current) {
-      servicesSliderRef.current.scrollLeft = servicesSliderRef.current.scrollWidth / 3;
-      servicesInitialized.current = true;
-    }
-  }, [services]);
-
   const scrollGallery = (direction: 'left' | 'right') => {
     if (gallerySliderRef.current) {
       const slider = gallerySliderRef.current;
       const containerWidth = slider.clientWidth;
       const originalWidth = slider.scrollWidth / 3;
       const scrollAmount = window.innerWidth < 768 ? containerWidth : containerWidth / 3 + 8; // items per view
-      
+
       const itemsPerView = window.innerWidth < 768 ? 1 : 3;
       const totalOriginalItems = galleries.length;
       const maxIndex = Math.ceil(totalOriginalItems / itemsPerView) - 1;
@@ -120,7 +131,7 @@ const HomePage = () => {
       if (direction === 'right') {
         slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
         setCurrentGalleryIndex(prev => (prev >= maxIndex ? 0 : prev + 1));
-        
+
         setTimeout(() => {
           if (slider.scrollLeft >= originalWidth * 2 - scrollAmount) {
             slider.scrollTo({ left: slider.scrollLeft - originalWidth, behavior: 'auto' });
@@ -129,7 +140,7 @@ const HomePage = () => {
       } else {
         slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
         setCurrentGalleryIndex(prev => (prev <= 0 ? maxIndex : prev - 1));
-        
+
         setTimeout(() => {
           if (slider.scrollLeft <= originalWidth / 3) {
             slider.scrollTo({ left: slider.scrollLeft + originalWidth, behavior: 'auto' });
@@ -139,7 +150,18 @@ const HomePage = () => {
     }
   };
 
-  useScrollReveal([services, galleries]);
+  useEffect(() => {
+    const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("active");
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(reveal => observer.observe(reveal));
+    return () => observer.disconnect();
+  }, [services, galleries, clients, pageContent]);
 
   const handleNext = () => {
     const slider = sliderRef.current;
@@ -178,47 +200,30 @@ const HomePage = () => {
     }
   };
 
-  const FALLBACK_SERVICES = [
-      { icon: 'lightbulb', title: 'IT Consultation', description: 'Strategi teknologi yang selaras dengan visi bisnis Anda untuk efisiensi maksimal.' },
-      { icon: 'analytics', title: 'Data Analysis', description: 'Mengolah data mentah menjadi wawasan berharga untuk pengambilan keputusan yang presisi.' },
-      { icon: 'developer_mode', title: 'Application Development', description: 'Pengembangan solusi perangkat lunak kustom yang dirancang khusus untuk bisnis Anda.' },
-      { icon: 'calendar_today', title: 'Event Organizer', description: 'Kami dengan senang hati siap membantu mewujudkan acara impian Anda. Percayakan setiap detail kepada kami.' },
-      { icon: 'fact_check', title: 'Survei', description: 'Dapatkan wawasan berharga melalui survei yang dirancang khusus untuk memberi bisnis Anda keunggulan.' },
-      { icon: 'insights', title: 'Riset Pasar', description: 'Jelajahi peluang baru dan pahami tren pasar dengan riset pasar yang membantu bisnis Anda tetap di depan.' }
-    ];
-
-  const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
-
   const scrollServices = (direction: 'left' | 'right') => {
-    if (servicesSliderRef.current) {
-      const slider = servicesSliderRef.current;
-      const card = slider.querySelector('div');
-      const cardWidth = card?.clientWidth || 420;
+    const slider = servicesSliderRef.current;
+    if (slider) {
+      const itemWidth = slider.querySelector('div')?.clientWidth || 320;
       const gap = 32;
-      const scrollAmount = cardWidth + gap;
-      const originalWidth = slider.scrollWidth / 3;
-
-      if (direction === 'left') {
-        slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-        setTimeout(() => {
-          if (slider.scrollLeft <= 0) {
-            slider.scrollLeft += originalWidth;
-          }
-        }, 350);
-      } else {
-        slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-        setTimeout(() => {
-          if (slider.scrollLeft >= originalWidth * 2 - scrollAmount) {
-            slider.scrollLeft -= originalWidth;
-          }
-        }, 350);
-      }
+      const totalScroll = itemWidth + gap;
+      slider.scrollBy({ left: direction === 'left' ? -totalScroll : totalScroll, behavior: 'smooth' });
     }
   };
 
+  const FALLBACK_SERVICES = [
+    { icon: 'lightbulb', title: 'IT Consultation', description: 'Strategi teknologi yang selaras dengan visi bisnis Anda untuk efisiensi maksimal.' },
+    { icon: 'analytics', title: 'Data Analysis', description: 'Mengolah data mentah menjadi wawasan berharga untuk pengambilan keputusan yang presisi.' },
+    { icon: 'developer_mode', title: 'Application Development', description: 'Pengembangan solusi perangkat lunak kustom yang dirancang khusus untuk bisnis Anda.' },
+    { icon: 'calendar_today', title: 'Event Organizer', description: 'Kami dengan senang hati siap membantu mewujudkan acara impian Anda. Percayakan setiap detail kepada kami.' },
+    { icon: 'fact_check', title: 'Survei', description: 'Dapatkan wawasan berharga melalui survei yang dirancang khusus untuk memberi bisnis Anda keunggulan.' },
+    { icon: 'insights', title: 'Riset Pasar', description: 'Jelajahi peluang baru dan pahami tren pasar dengan riset pasar yang membantu bisnis Anda tetap di depan.' }
+  ];
+
+  const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
+
 
   return (
-    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased">
+    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased relative">
       {/* 1. Hero Section */}
       <Hero data={heroProps} isHome={true} />
 
@@ -241,7 +246,7 @@ const HomePage = () => {
             >
               <span className="material-symbols-outlined pointer-events-none">chevron_left</span>
             </button>
-            
+
             <div
               ref={servicesSliderRef}
               className="flex gap-8 overflow-x-auto hide-scrollbar pb-12 px-2"
@@ -254,25 +259,25 @@ const HomePage = () => {
                   style={{ transitionDelay: `${(i % 3) * 100}ms` }}
                 >
                   <div className="absolute -bottom-10 -right-10 opacity-5 group-hover/card:opacity-10 transition-opacity pointer-events-none">
-                     {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                        <img src={service.icon} alt="" className="w-48 h-48 object-contain grayscale" />
-                     ) : (
-                        <span className="material-symbols-outlined text-[180px] text-emerald-500">
-                          {service.icon || 'analytics'}
-                        </span>
-                     )}
+                    {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
+                      <img src={service.icon} alt="" className="w-48 h-48 object-contain grayscale" />
+                    ) : (
+                      <span className="material-symbols-outlined text-[180px] text-emerald-500">
+                        {service.icon || 'analytics'}
+                      </span>
+                    )}
                   </div>
 
                   <div className="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/30 rounded-[1.5rem] flex items-center justify-center mb-8 text-emerald-600 transition-transform group-hover/card:scale-110 group-hover/card:rotate-3 shadow-inner">
                     {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                       <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain" />
+                      <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain" />
                     ) : (
-                       <span className="material-symbols-outlined text-[42px] font-light">
-                         {service.icon || 'analytics'}
-                       </span>
+                      <span className="material-symbols-outlined text-[42px] font-light">
+                        {service.icon || 'analytics'}
+                      </span>
                     )}
                   </div>
-                  
+
                   <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">
                     {service.title}
                   </h3>
@@ -281,34 +286,26 @@ const HomePage = () => {
                     {('description' in service) ? service.description : (service as any).desc}
                   </p>
                 </div>
-              ))}
+            ))}
             </div>
-
-            <button
-              className="absolute top-1/2 -right-6 md:-right-10 -translate-y-1/2 w-12 h-12 rounded-full bg-white border border-emerald-500/20 text-emerald-600 flex items-center justify-center transition-all shadow-md hover:bg-emerald-600 hover:text-white z-20 hover:scale-110 active:scale-95"
-              onClick={() => scrollServices('right')}
-              title="Next"
-            >
-              <span className="material-symbols-outlined pointer-events-none">chevron_right</span>
-            </button>
           </div>
         </div>
       </section>
       {/* 3. About Us/Leadership Section */}
       <section className="max-w-7xl mx-auto px-8 py-32 relative overflow-hidden" id="about">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-          <div className="rounded-xl">
+          <div className="rounded-xl reveal-left">
             <img alt="Direktur Utama" className="w-full rounded-xl" src="https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_pak-yudi-only-768x631.png" />
           </div>
-          <div className="flex flex-col space-y-6">
+          <div className="flex flex-col space-y-6 reveal-right">
             <h2 className="text-4xl md:text-5xl font-headline font-extrabold text-on-surface leading-tight tracking-tight [&>p]:m-0">
               {pageContent['about_title'] ? (
                 <span dangerouslySetInnerHTML={{ __html: pageContent['about_title'] }} />
               ) : (
                 'Memiliki pengalaman yang luas serta didukung oleh tim profesional yang kompeten.'
               )}
-            </h2> 
-            <div 
+            </h2>
+            <div
               className="text-on-surface-variant leading-relaxed text-lg space-y-4"
               dangerouslySetInnerHTML={{ __html: cms('about_body', 'Wahana Data Utama didirikan pada 2006 merupakan perusahaan riset dan survei yang berfokus pada bidang sosial-politik, ekonomi, pemasaran, pertanian, dan lainnya. Dengan visi menjadi penyedia data riset global, WDU didukung oleh tim profesional berpengalaman lebih dari 10 tahun. Berkantor di Bogor, kami telah memperoleh kepercayaan dari berbagai instansi pemerintah dan swasta untuk menangani berbagai proyek konsultasi, mulai dari riset hingga event organizing.') }}
             />
@@ -332,22 +329,26 @@ const HomePage = () => {
             </h2>
             <p className="text-lg text-emerald-50/80">{cms('clients_subtitle', 'Kami bangga menjadi bagian dari kesuksesan berbagai institusi pemerintah dan swasta.')}</p>
           </div>
-              <div className="relative group reveal-up delay-200">
+          <div className="relative group reveal-up delay-200">
+            <div
+              ref={sliderRef}
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20"
+              id="client-slider"
+            >
+              {[...clients, ...clients, ...clients].map((client, index) => (
                 <div
-                  ref={sliderRef}
-                  className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20"
-                  id="client-slider"
+                  key={index}
+                  onClick={() => setZoomedLogo(index % clients.length)}
+                  className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4 cursor-pointer"
                 >
-                {[...clients, ...clients, ...clients].map((client, index) => (
-                  <div key={index} className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4">
-                    <img
-                      alt={client.name}
-                      className="max-h-20 w-full object-contain"
-                      src={client.logo}
-                    />
-                  </div>
-                ))}
-              </div>
+                  <img
+                    alt={client.name}
+                    className="max-h-20 w-full object-contain transition-transform duration-300 hover:scale-110"
+                    src={client.logo}
+                  />
+                </div>
+              ))}
+            </div>
             <button className="absolute top-1/2 left-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handlePrev}>
               <span className="material-symbols-outlined">arrow_back</span>
             </button>
@@ -356,6 +357,71 @@ const HomePage = () => {
             </button>
           </div>
         </div>
+
+        {/* Logo Full Screen Zoom */}
+        <AnimatePresence>
+          {zoomedLogo !== null && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+              onClick={handleCloseLogo}
+            >
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                className="relative max-w-3xl w-full max-h-[90vh] flex flex-col items-center"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  onClick={handleCloseLogo}
+                  className="absolute -top-14 right-0 p-2 text-white/70 hover:text-white transition-colors z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">close</span>
+                </button>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomedLogo((zoomedLogo! - 1 + clients.length) % clients.length);
+                  }}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">chevron_left</span>
+                </button>
+
+                <motion.img
+                  key={zoomedLogo}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.3 }}
+                  src={clients[zoomedLogo]?.logo || ''}
+                  alt={clients[zoomedLogo]?.name || ''}
+                  className="max-h-[70vh] w-auto max-w-full object-contain bg-white rounded-2xl p-8"
+                />
+
+                <p className="mt-4 text-white/80 text-lg font-medium text-center">
+                  {clients[zoomedLogo]?.name || ''}
+                </p>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomedLogo((zoomedLogo! + 1) % clients.length);
+                  }}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">chevron_right</span>
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
       {/* 5. Gallery Section */}
       <section className="py-32 bg-white" id="gallery">
@@ -365,7 +431,7 @@ const HomePage = () => {
               {cms('gallery_title', 'Potret Kegiatan dan Kolaborasi Kami')}
             </h2>
           </div>
-          
+
           <div className="relative group">
             <button
               onClick={() => scrollGallery('left')}
@@ -377,21 +443,31 @@ const HomePage = () => {
             <div
               ref={gallerySliderRef}
               id="gallery-slider"
-              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory"
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory relative"
             >
               {galleries.length > 0 ? (
                 [...galleries, ...galleries, ...galleries].map((item, index) => (
-                  <div 
-                    key={index} 
+                  <div
+                    key={index}
                     className="flex-none w-full md:w-[calc(33.333%-16px)] snap-start"
                   >
-                    <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-lg border border-slate-100 group/item">
+                    <div
+                      onClick={() => setZoomedImage(index % galleries.length)}
+                      className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-lg border border-slate-100 group/item cursor-pointer"
+                    >
                       <img
                         src={item.imageUrl}
                         alt={item.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-110"
                         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                       />
+                      <div className="absolute top-3 right-3 opacity-0 group-hover/item:opacity-100 transition-all duration-300 translate-x-2 group-hover/item:translate-x-0">
+                        <div className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-white hover:scale-110 transition-all">
+                          <span className="material-symbols-outlined text-2xl text-slate-800">
+                            zoom_in
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))
@@ -412,13 +488,12 @@ const HomePage = () => {
           </div>
 
           {/* Pagination Dots */}
-          <div className="flex justify-center gap-3 mt-4">
+          <div className="flex justify-center gap-3 mt-4 reveal-up delay-200">
             {galleries.length > 0 && Array.from({ length: Math.ceil(galleries.length / (window.innerWidth < 768 ? 1 : 3)) }).map((_, i) => (
               <button
                 key={i}
-                className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                  i === currentGalleryIndex ? 'bg-emerald-600 w-8' : 'bg-slate-200 hover:bg-slate-300'
-                }`}
+                className={`w-3 h-3 rounded-full transition-all duration-300 ${i === currentGalleryIndex ? 'bg-emerald-600 w-8' : 'bg-slate-200 hover:bg-slate-300'
+                  }`}
                 aria-label={`Go to slide ${i + 1}`}
                 onClick={() => {
                   if (gallerySliderRef.current) {
@@ -427,7 +502,7 @@ const HomePage = () => {
                     const itemsPerView = window.innerWidth < 768 ? 1 : 3;
                     const originalWidth = slider.scrollWidth / 3;
                     const targetScroll = (slider.scrollWidth / 3) + (i * containerWidth);
-                    
+
                     slider.scrollTo({ left: targetScroll, behavior: 'smooth' });
                     setCurrentGalleryIndex(i);
                   }
@@ -436,6 +511,67 @@ const HomePage = () => {
             ))}
           </div>
         </div>
+
+        {/* Zoom Lightbox */}
+        <AnimatePresence>
+          {zoomedImage !== null && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+              onClick={handleCloseZoom}
+            >
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                className="relative max-w-5xl w-full max-h-[90vh]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  onClick={handleCloseZoom}
+                  className="absolute -top-14 right-0 p-2 text-white/70 hover:text-white transition-colors z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">close</span>
+                </button>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomedImage((zoomedImage! - 1 + galleries.length) % galleries.length);
+                  }}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">chevron_left</span>
+                </button>
+
+                <motion.img
+                  key={zoomedImage}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
+                  transition={{ duration: 0.3 }}
+                  src={galleries[zoomedImage]?.imageUrl || ''}
+                  alt={galleries[zoomedImage]?.title || ''}
+                  className="w-full h-[80vh] object-contain rounded-2xl"
+                />
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomedImage((zoomedImage! + 1) % galleries.length);
+                  }}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">chevron_right</span>
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
       <Footer />
     </div>
