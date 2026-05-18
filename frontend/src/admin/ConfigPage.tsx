@@ -90,7 +90,7 @@ export default function ConfigPage() {
           className="bg-white dark:bg-emerald-950/20 p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
         >
           <h2 className="text-lg font-extrabold text-on-surface dark:text-white flex items-center gap-2 border-b border-outline-variant/10 pb-4">
-            <span className="material-symbols-outlined text-primary">language</span>
+            <span className="material-symbols-outlined text-primary dark:text-emerald-300/50">language</span>
             General Branding
           </h2>
           <div className="space-y-4">
@@ -136,7 +136,7 @@ export default function ConfigPage() {
           className="bg-white dark:bg-emerald-950/20 p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
         >
           <h2 className="text-lg font-extrabold text-on-surface dark:text-white flex items-center gap-2 border-b border-outline-variant/10 pb-4">
-            <span className="material-symbols-outlined text-tertiary">contact_mail</span>
+            <span className="material-symbols-outlined text-tertiary dark:text-slate-300/60">contact_mail</span>
             Kontak & Sosial Media
           </h2>
           <div className="space-y-4">

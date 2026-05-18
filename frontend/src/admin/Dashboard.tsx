@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo, Fragment } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
@@ -153,6 +153,12 @@ export default function Dashboard() {
     orange: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-600', iconBg: 'bg-orange-500/10' },
   };
 
+  const messagesSorted = useMemo(() => {
+    return [...recentMessages].sort((a, b) => (a.isRead === b.isRead ? 0 : a.isRead ? 1 : -1));
+  }, [recentMessages]);
+
+  const firstReadIdx = useMemo(() => messagesSorted.findIndex(m => m.isRead), [messagesSorted]);
+
   return (
     <div className="pb-12 space-y-8 font-body">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -222,30 +228,37 @@ export default function Dashboard() {
         <div className="lg:col-span-2 bg-white dark:bg-emerald-950/20 rounded-2xl overflow-hidden border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
           <div className="p-6 flex justify-between items-center bg-slate-50/20 dark:bg-emerald-900/5">
              <h2 className="text-md font-black text-slate-900 dark:text-white tracking-tight">Pesan</h2>
-             <Link to="/admin/messages" className="text-emerald-600 text-[8px] font-black uppercase tracking-widest hover:underline">Semua</Link>
+             <Link to="/admin/messages" className="px-4 py-2 bg-emerald-600 text-white dark:bg-emerald-700 text-xs font-extrabold uppercase tracking-wider rounded-lg hover:bg-emerald-700 dark:hover:bg-emerald-600 transition-all shadow-sm">Semua</Link>
           </div>
           <table className="w-full">
             <tbody className="divide-y divide-slate-50 dark:divide-emerald-900/10">
-              {recentMessages.map((msg) => (
-                <tr key={msg.id} className="hover:bg-slate-50/20 dark:hover:bg-emerald-900/5 transition-colors cursor-pointer" onClick={() => setSelectedMessage(msg)}>
+              {messagesSorted.map((msg, i) => (
+                <Fragment key={msg.id}>
+                  {i === firstReadIdx && firstReadIdx > 0 && (
+                    <tr className="border-t-2 border-emerald-100 dark:border-zinc-700">
+                      <td colSpan={3} className="text-[8px] font-black uppercase tracking-widest text-emerald-400 dark:text-zinc-500 px-6 py-2">— Sudah Dibaca —</td>
+                    </tr>
+                  )}
+                <tr className="transition-all duration-200 cursor-pointer border-l-4 border-transparent hover:border-emerald-500 dark:hover:border-emerald-400 hover:bg-slate-100 dark:hover:bg-zinc-800/60 hover:shadow-sm" onClick={() => setSelectedMessage(msg)}>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[9px] font-black ${!msg.isRead ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-300'}`}>
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[9px] font-black shadow-sm ${!msg.isRead ? 'bg-emerald-600 text-white dark:bg-emerald-600' : 'bg-slate-50 text-slate-300 dark:bg-zinc-600 dark:text-white'}`}>
                         {msg.name?.charAt(0) || '?'}
                       </div>
                       <div>
                         <p className="text-xs font-black text-slate-900 dark:text-white">{msg.name}</p>
-                        <p className="text-[9px] text-slate-300 dark:text-emerald-100/10 font-bold">{msg.email}</p>
+                        <p className="text-[9px] text-slate-300 dark:text-zinc-400 font-bold">{msg.email}</p>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 hidden sm:table-cell">
-                     <p className="text-xs font-bold text-slate-600 dark:text-emerald-100/30 truncate max-w-[200px]">{msg.subject || '-'}</p>
+                     <p className="text-xs font-bold text-slate-600 dark:text-zinc-400 truncate max-w-[200px]">{msg.subject || '-'}</p>
                   </td>
                   <td className="px-6 py-4 text-right">
                      <span className="material-symbols-outlined text-sm text-slate-200">chevron_right</span>
                   </td>
                 </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

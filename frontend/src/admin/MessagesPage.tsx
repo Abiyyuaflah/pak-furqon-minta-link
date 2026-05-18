@@ -184,7 +184,7 @@ export default function MessagesPage() {
                     >
                       <td className="px-8 py-5">
                         <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm ring-2 ring-white shadow-sm ${!msg.isRead ? 'bg-primary text-white' : 'bg-surface-container-high text-outline'
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm ring-2 ring-white dark:ring-zinc-700 shadow-sm ${!msg.isRead ? 'bg-primary text-white dark:text-zinc-300' : 'bg-surface-container-high text-outline'
                             }`}>
                             {msg.name?.charAt(0) || '?'}
                           </div>

@@ -10,6 +10,7 @@ interface Project {
     client: string;
     year: string;
     imageUrl: string;
+    isActive: boolean;
 }
 
 const ExperiencePage: React.FC = () => {
@@ -76,8 +77,10 @@ const ExperiencePage: React.FC = () => {
         };
     }, [cms]);
 
-    const groupedData = projects.length > 0 
-        ? projects.reduce((acc, p) => {
+    const activeProjects = projects.filter(p => p.isActive);
+
+    const groupedData = activeProjects.length > 0 
+        ? activeProjects.reduce((acc, p) => {
             if (!acc[p.year]) acc[p.year] = [];
             acc[p.year].push({ src: p.imageUrl, alt: p.client || p.title });
             return acc;
