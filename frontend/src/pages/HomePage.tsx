@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState, useMemo } from 'react';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
-import api from '../utils/api';
+import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
 import { useScrollReveal } from '../hooks/useScrollReveal';
@@ -307,7 +307,7 @@ const HomePage = () => {
               ) : (
                 'Memiliki pengalaman yang luas serta didukung oleh tim profesional yang kompeten.'
               )}
-            </h2>
+            </h2> 
             <div 
               className="text-on-surface-variant leading-relaxed text-lg space-y-4"
               dangerouslySetInnerHTML={{ __html: cms('about_body', 'Wahana Data Utama didirikan pada 2006 merupakan perusahaan riset dan survei yang berfokus pada bidang sosial-politik, ekonomi, pemasaran, pertanian, dan lainnya. Dengan visi menjadi penyedia data riset global, WDU didukung oleh tim profesional berpengalaman lebih dari 10 tahun. Berkantor di Bogor, kami telah memperoleh kepercayaan dari berbagai instansi pemerintah dan swasta untuk menangani berbagai proyek konsultasi, mulai dari riset hingga event organizing.') }}
