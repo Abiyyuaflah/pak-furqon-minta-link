@@ -164,10 +164,10 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.05 }}
-              className="bg-white dark:bg-emerald-950/40 p-6 rounded-none border border-slate-100 dark:border-emerald-900/20 shadow-sm"
+              className="bg-white dark:bg-emerald-950/40 p-6 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm"
             >
               <div className="flex justify-between items-start mb-4">
-                <div className={`w-10 h-10 rounded-none ${c.iconBg} flex items-center justify-center ${c.text}`}>
+                <div                 className={`w-10 h-10 rounded-xl ${c.iconBg} flex items-center justify-center ${c.text}`}>
                   <span className="material-symbols-outlined text-lg font-bold">{card.icon}</span>
                 </div>
               </div>
@@ -181,7 +181,7 @@ export default function Dashboard() {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/40 p-8 rounded-none border border-slate-100 dark:border-emerald-900/20 shadow-sm">
+        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/40 p-8 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm">
           <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-8">Aktivitas Sistem</h2>
           <div className="h-64 w-full relative">
             <div className="absolute inset-0 flex flex-col justify-between py-2 text-[8px] font-black text-slate-200 dark:text-emerald-100/5 tracking-widest z-0">
@@ -200,12 +200,12 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-emerald-950/20 p-6 rounded-none border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
+        <div className="bg-white dark:bg-emerald-950/20 p-6 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
           <h2 className="text-sm font-black text-slate-900 dark:text-white tracking-tight mb-6">Log Terbaru</h2>
           <div className="space-y-3 flex-1 overflow-y-auto">
             {activityLogs.slice(0, 5).map((log) => (
-              <div key={log.id} className="flex gap-3 p-2 rounded-none hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-all border border-transparent">
-                <div className={`w-7 h-7 rounded-none flex items-center justify-center flex-shrink-0 ${getActivityColor(log.type)}`}>
+              <div key={log.id} className="flex gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-all border border-transparent">
+                <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${getActivityColor(log.type)}`}>
                   <span className="material-symbols-outlined text-sm font-bold">{getActivityIcon(log.type)}</span>
                 </div>
                 <div className="min-w-0">
@@ -219,7 +219,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/20 rounded-none overflow-hidden border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
+        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/20 rounded-2xl overflow-hidden border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
           <div className="p-6 flex justify-between items-center bg-slate-50/20 dark:bg-emerald-900/5">
              <h2 className="text-md font-black text-slate-900 dark:text-white tracking-tight">Pesan</h2>
              <Link to="/admin/messages" className="text-emerald-600 text-[8px] font-black uppercase tracking-widest hover:underline">Semua</Link>
@@ -230,7 +230,7 @@ export default function Dashboard() {
                 <tr key={msg.id} className="hover:bg-slate-50/20 dark:hover:bg-emerald-900/5 transition-colors cursor-pointer" onClick={() => setSelectedMessage(msg)}>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-none flex items-center justify-center text-[9px] font-black ${!msg.isRead ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-300'}`}>
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[9px] font-black ${!msg.isRead ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-300'}`}>
                         {msg.name?.charAt(0) || '?'}
                       </div>
                       <div>
@@ -251,7 +251,7 @@ export default function Dashboard() {
           </table>
         </div>
 
-        <div className="bg-emerald-600 p-6 rounded-none text-white flex flex-col shadow-xl relative overflow-hidden">
+        <div className="bg-emerald-600 p-6 rounded-2xl text-white flex flex-col shadow-xl relative overflow-hidden">
           <div className="relative z-10 flex flex-col h-full">
             <h2 className="text-lg font-black tracking-tight mb-6">Aksi</h2>
             <div className="space-y-2">
@@ -260,7 +260,7 @@ export default function Dashboard() {
                 { title: 'Layanan', path: '/admin/services', icon: 'handshake' },
                 { title: 'Portofolio', path: '/admin/experience', icon: 'work' },
               ].map(action => (
-                <button key={action.title} onClick={() => navigate(action.path)} className="w-full flex items-center justify-between border border-white/10 p-3 rounded-none transition-all hover:bg-white/5">
+                <button key={action.title} onClick={() => navigate(action.path)} className="w-full flex items-center justify-between border border-white/10 p-3 rounded-xl transition-all hover:bg-white/5">
                   <span className="font-extrabold text-xs tracking-tight uppercase">{action.title}</span>
                   <span className="material-symbols-outlined text-md">{action.icon}</span>
                 </button>
@@ -274,22 +274,22 @@ export default function Dashboard() {
         {selectedMessage && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMessage(null)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="bg-white dark:bg-emerald-950 w-full max-w-2xl relative z-10 rounded-none shadow-2xl overflow-hidden border border-slate-100 dark:border-emerald-900/30 flex flex-col max-h-[90vh]">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="bg-white dark:bg-emerald-950 w-full max-w-2xl relative z-10 rounded-2xl shadow-2xl overflow-hidden border border-slate-100 dark:border-emerald-900/30 flex flex-col max-h-[90vh]">
               <div className="p-8 border-b border-slate-50 dark:border-emerald-900/10 flex justify-between items-start">
                 <div>
                   <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight mb-2">{selectedMessage.subject || 'No Subject'}</h3>
                   <div className="flex items-center gap-3">
-                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-none uppercase tracking-widest">{selectedMessage.name}</span>
+                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg uppercase tracking-widest">{selectedMessage.name}</span>
                   </div>
                 </div>
                 <button onClick={() => setSelectedMessage(null)} className="p-2 hover:bg-slate-50 text-slate-300"><span className="material-symbols-outlined">close</span></button>
               </div>
               <div className="p-8 overflow-y-auto flex-1 custom-scrollbar">
-                <div className="bg-slate-50 dark:bg-emerald-900/20 p-6 rounded-none border border-slate-100 dark:border-emerald-900/10 text-slate-700 dark:text-emerald-100/70 leading-relaxed font-medium text-sm whitespace-pre-wrap">{selectedMessage.message}</div>
+                <div className="bg-slate-50 dark:bg-emerald-900/20 p-6 rounded-2xl border border-slate-100 dark:border-emerald-900/10 text-slate-700 dark:text-emerald-100/70 leading-relaxed font-medium text-sm whitespace-pre-wrap">{selectedMessage.message}</div>
               </div>
               <div className="p-8 pt-0 flex gap-3">
-                <button onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)} className="flex-1 bg-[#25D366] text-white py-4 rounded-none font-black text-[10px] uppercase tracking-widest">WhatsApp</button>
-                <button onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)} className="flex-1 bg-emerald-600 text-white py-4 rounded-none font-black text-[10px] uppercase tracking-widest">Email</button>
+                <button onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)} className="flex-1 bg-[#25D366] text-white py-4 rounded-xl font-black text-[10px] uppercase tracking-widest">WhatsApp</button>
+                <button onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)} className="flex-1 bg-emerald-600 text-white py-4 rounded-xl font-black text-[10px] uppercase tracking-widest">Email</button>
               </div>
             </motion.div>
           </div>
@@ -300,7 +300,7 @@ export default function Dashboard() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[110] bg-slate-900 text-white px-6 py-4 rounded-none shadow-2xl flex items-center gap-3 border border-white/10 font-extrabold text-xs">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[110] bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10 font-extrabold text-xs">
             <span className="material-symbols-outlined text-emerald-400 font-bold text-sm">check_circle</span>
             {toast}
           </motion.div>
