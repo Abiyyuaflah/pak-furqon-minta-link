@@ -167,14 +167,14 @@ export default function GalleryPage() {
             <div className="absolute top-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 z-20">
               <button 
                 onClick={() => handleOpenModal(item)} 
-                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-blue-50 dark:bg-zinc-800 text-blue-600 dark:text-primary hover:bg-blue-600 dark:hover:bg-primary hover:text-white dark:hover:text-zinc-950 shadow-sm"
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-blue-50 dark:bg-blue-900/80 text-blue-600 dark:!text-blue-300 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white dark:hover:text-white shadow-sm backdrop-blur-sm"
                 title="Edit"
               >
                 <span className="material-symbols-outlined text-base">edit</span>
               </button>
               <button 
                 onClick={() => handleDelete(item.id)} 
-                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-red-50 dark:bg-zinc-800 text-red-600 dark:text-zinc-500 hover:bg-red-600 dark:hover:bg-red-500 hover:text-white shadow-sm"
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-red-50 dark:bg-red-900/80 text-red-600 dark:!text-red-300 hover:bg-red-600 dark:hover:bg-red-600 hover:text-white dark:hover:text-white shadow-sm backdrop-blur-sm"
                 title="Hapus"
               >
                 <span className="material-symbols-outlined text-base">delete</span>
@@ -207,7 +207,7 @@ export default function GalleryPage() {
             >
               <div className="px-10 py-8 border-b border-gray-50 dark:border-zinc-800 flex justify-between items-center bg-gray-50/50 dark:bg-zinc-800/50">
                 <h3 className="text-xl font-black uppercase tracking-tighter text-gray-900 dark:text-white">{editingGallery ? 'Edit Galeri' : 'Galeri Baru'}</h3>
-                <button onClick={handleCloseModal} className="text-zinc-500 hover:text-zinc-300 transition-colors"><span className="material-symbols-outlined">close</span></button>
+                <button onClick={handleCloseModal} className="text-zinc-500 hover:text-red-500 transition-colors"><span className="material-symbols-outlined">close</span></button>
               </div>
               <form onSubmit={handleSubmit} className="p-8 space-y-6">
                 <div className="space-y-1">
