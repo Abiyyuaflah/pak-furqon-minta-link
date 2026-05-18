@@ -715,7 +715,7 @@ const colorMap: Record<string, { bg: string; text: string }> = {
                 title: "Edit Home",
                 desc: "Manage homepage",
                 icon: "view_quilt",
-                path: "/admin/hero",
+                path: "/admin/pages",
                 bgColor: "bg-blue-500",
                 textColor: "text-blue-500",
                 hoverBorder: "hover:border-blue-500/30",
@@ -772,7 +772,7 @@ const colorMap: Record<string, { bg: string; text: string }> = {
           transition={{ delay: 0.8, type: 'spring', stiffness: 100 }}
         >
           <QuickAction
-            onNewProject={() => navigate('/admin/projects')}
+            onNewProject={() => navigate('/admin/experience')}
             onNewService={() => navigate('/admin/services')}
             onUploadMedia={() => navigate('/admin/media')}
           />

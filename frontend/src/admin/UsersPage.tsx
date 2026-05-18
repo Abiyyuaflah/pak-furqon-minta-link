@@ -95,7 +95,7 @@ export default function UsersPage() {
         </div>
         <button 
           onClick={() => handleOpenModal('add')}
-          className="gradient-btn text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all"
+          className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all"
         >
           <span className="material-symbols-outlined">person_add</span>
           TAMBAH ADMIN

@@ -3,9 +3,9 @@ import Navbar from './Navbar';
 
 export default function PublicLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 relative">
       <Navbar />
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-20 relative">
         <Outlet />
       </main>
     </div>
