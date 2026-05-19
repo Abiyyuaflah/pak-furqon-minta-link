@@ -95,25 +95,25 @@ export default function ConfigPage() {
           </h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-[10px] font-extrabold text-outline uppercase tracking-widest mb-1.5 ml-1">Nama Website</label>
+              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Nama Website</label>
               <input 
-                className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20" 
+                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
                 value={configs.site_name} 
                 onChange={e => handleUpdate('site_name', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-outline uppercase tracking-widest mb-1.5 ml-1">Slogan / Tagline</label>
+              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Slogan / Tagline</label>
               <input 
-                className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20" 
+                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
                 value={configs.site_tagline} 
                 onChange={e => handleUpdate('site_tagline', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-outline uppercase tracking-widest mb-1.5 ml-1">Teks Copyright Footer</label>
+              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Teks Copyright Footer</label>
               <input 
-                className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20" 
+                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
                 value={configs.site_footer_copyright} 
                 onChange={e => handleUpdate('site_footer_copyright', e.target.value)}
               />
@@ -141,41 +141,41 @@ export default function ConfigPage() {
           </h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-[10px] font-extrabold text-outline uppercase tracking-widest mb-1.5 ml-1">Email Perusahaan</label>
+              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Email Perusahaan</label>
               <input 
-                className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20" 
+                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
                 value={configs.company_email} 
                 onChange={e => handleUpdate('company_email', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-outline uppercase tracking-widest mb-1.5 ml-1">Nomor Telepon</label>
+              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Nomor Telepon</label>
               <input 
-                className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20" 
+                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
                 value={configs.company_phone} 
                 onChange={e => handleUpdate('company_phone', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-outline uppercase tracking-widest mb-1.5 ml-1">YouTube URL</label>
+              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">YouTube URL</label>
               <input 
-                className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20" 
+                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
                 value={configs.youtube_url} 
                 onChange={e => handleUpdate('youtube_url', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-outline uppercase tracking-widest mb-1.5 ml-1">Instagram URL</label>
+              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Instagram URL</label>
               <input 
-                className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none" 
+                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
                 value={configs.instagram_url} 
                 onChange={e => handleUpdate('instagram_url', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-outline uppercase tracking-widest mb-1.5 ml-1">Alamat Perusahaan</label>
+              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Alamat Perusahaan</label>
               <textarea 
-                className="w-full bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none resize-none" 
+                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900 resize-none" 
                 rows={3}
                 value={configs.company_address} 
                 onChange={e => handleUpdate('company_address', e.target.value)}
@@ -183,10 +183,10 @@ export default function ConfigPage() {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-outline uppercase tracking-widest mb-1.5 ml-1">Company Profile (PDF)</label>
+              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Company Profile (PDF)</label>
               <div className="flex gap-2">
                 <input 
-                  className="flex-1 bg-surface-container-low border-none rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none" 
+                  className="flex-1 bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
                   value={configs.company_profile_pdf} 
                   placeholder="Pilih file PDF dari Media Library"
                   readOnly
