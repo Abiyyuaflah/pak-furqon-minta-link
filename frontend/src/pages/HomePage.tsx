@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState, useMemo, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
@@ -6,6 +7,7 @@ import Counter from '../components/Counter';
 import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
+import { DUMMY_ARTICLES } from './NewsPage';
 
 interface Service {
   id: string;
@@ -18,11 +20,14 @@ interface Service {
 const HomePage = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const gallerySliderRef = useRef<HTMLDivElement>(null);
+  const newsSliderRef = useRef<HTMLDivElement>(null);
   const galleryInitialized = useRef(false);
+  const newsInitialized = useRef(false);
   const [pageContent, setPageContent] = useState<Record<string, string>>({});
   const [services, setServices] = useState<Service[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
+  const [currentNewsIndex, setCurrentNewsIndex] = useState(0);
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [zoomedImage, setZoomedImage] = useState<number | null>(null);
   const [zoomedLogo, setZoomedLogo] = useState<number | null>(null);
@@ -209,6 +214,59 @@ const HomePage = () => {
   ];
 
   const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+
+  const newsArticles = DUMMY_ARTICLES;
+
+  // Initialize news slider position
+  useEffect(() => {
+    if (newsSliderRef.current && newsArticles.length > 0 && !newsInitialized.current) {
+      newsSliderRef.current.scrollLeft = newsSliderRef.current.scrollWidth / 3;
+      newsInitialized.current = true;
+      setCurrentNewsIndex(0);
+    }
+  }, [newsArticles]);
+
+  const scrollNews = (direction: 'left' | 'right') => {
+    if (newsSliderRef.current) {
+      const slider = newsSliderRef.current;
+      const containerWidth = slider.clientWidth;
+      const originalWidth = slider.scrollWidth / 3;
+      const scrollAmount = window.innerWidth < 768 ? containerWidth : containerWidth / 3 + 8;
+
+      const itemsPerView = window.innerWidth < 768 ? 1 : 3;
+      const totalOriginalItems = newsArticles.length;
+      const maxIndex = Math.ceil(totalOriginalItems / itemsPerView) - 1;
+
+      if (direction === 'right') {
+        slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        setCurrentNewsIndex(prev => (prev >= maxIndex ? 0 : prev + 1));
+
+        setTimeout(() => {
+          if (slider.scrollLeft >= originalWidth * 2 - scrollAmount) {
+            slider.scrollTo({ left: slider.scrollLeft - originalWidth, behavior: 'auto' });
+          }
+        }, 350);
+      } else {
+        slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+        setCurrentNewsIndex(prev => (prev <= 0 ? maxIndex : prev - 1));
+
+        setTimeout(() => {
+          if (slider.scrollLeft <= originalWidth / 3) {
+            slider.scrollTo({ left: slider.scrollLeft + originalWidth, behavior: 'auto' });
+          }
+        }, 350);
+      }
+    }
+  };
 
 
   return (
@@ -398,6 +456,116 @@ const HomePage = () => {
           )}
         </AnimatePresence>
       </section>
+
+      {/* 4b. Latest News Section */}
+      <section className="py-20 bg-slate-50" id="latest-news">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-12">
+            <div className="reveal-up">
+              <h2 className="text-4xl md:text-5xl font-black text-slate-900 mb-2">
+                Berita Terbaru
+              </h2>
+              <p className="text-slate-600 text-lg">
+                Informasi terkini dari Wahana Data Utama
+              </p>
+            </div>
+            <Link 
+              to="/berita#berita-section" 
+              className="hidden md:flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white rounded-full font-semibold hover:bg-[#244b2b] transition-all reveal-up"
+            >
+              Lihat Semua
+              <span className="material-symbols-outlined">arrow_forward</span>
+            </Link>
+          </div>
+
+          <div className="relative group reveal-up">
+            <button
+              onClick={() => scrollNews('left')}
+              className="absolute top-1/2 -left-6 md:-left-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
+            >
+              <span className="material-symbols-outlined text-2xl">chevron_left</span>
+            </button>
+
+            <div
+              ref={newsSliderRef}
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-6 snap-x snap-mandatory"
+            >
+              {[...newsArticles, ...newsArticles, ...newsArticles].map((article, index) => (
+                <Link
+                  to={`/berita/${article.slug}`}
+                  key={index}
+                  className="flex-none w-full md:w-[calc(33.333%-16px)] snap-start group/card"
+                >
+                  <article className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 h-full border border-slate-100">
+                    <div className="relative aspect-[16/10] overflow-hidden">
+                      <img
+                        src={article.featuredImage}
+                        alt={article.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110"
+                      />
+                      <div className="absolute top-4 left-4">
+                        <span className="px-3 py-1.5 bg-[#1a3d1c] text-white text-xs font-bold rounded-full uppercase tracking-wider">
+                          {article.category}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-6">
+                      <h3 className="text-lg font-bold text-slate-900 line-clamp-2 group-hover/card:text-[#1a3d1c] transition-colors mb-3">
+                        {article.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 line-clamp-2 mb-4">
+                        {article.summary}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                        <span className="material-symbols-outlined text-base">calendar_today</span>
+                        {formatDate(article.publishedAt)}
+                      </div>
+                    </div>
+                  </article>
+                </Link>
+              ))}
+            </div>
+
+            <button
+              onClick={() => scrollNews('right')}
+              className="absolute top-1/2 -right-6 md:-right-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
+            >
+              <span className="material-symbols-outlined text-2xl">chevron_right</span>
+            </button>
+          </div>
+
+          {/* Pagination Dots */}
+          <div className="flex justify-center gap-3 mt-6 reveal-up delay-200">
+            {newsArticles.length > 0 && Array.from({ length: Math.ceil(newsArticles.length / (window.innerWidth < 768 ? 1 : 3)) }).map((_, i) => (
+              <button
+                key={i}
+                className={`w-3 h-3 rounded-full transition-all duration-300 ${i === currentNewsIndex ? 'bg-emerald-600 w-8' : 'bg-slate-200 hover:bg-slate-300'}`}
+                aria-label={`Go to news slide ${i + 1}`}
+                onClick={() => {
+                  if (newsSliderRef.current) {
+                    const slider = newsSliderRef.current;
+                    const containerWidth = slider.clientWidth;
+                    const targetScroll = (slider.scrollWidth / 3) + (i * containerWidth);
+                    slider.scrollTo({ left: targetScroll, behavior: 'smooth' });
+                    setCurrentNewsIndex(i);
+                  }
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="md:hidden text-center mt-8 reveal-up">
+            <Link 
+              to="/berita#berita-section" 
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white rounded-full font-semibold"
+            >
+              Lihat Semua Berita
+              <span className="material-symbols-outlined">arrow_forward</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* 5. Gallery Section */}
       <section className="py-32 bg-white" id="gallery">
         <div className="max-w-7xl mx-auto px-6 md:px-12">
