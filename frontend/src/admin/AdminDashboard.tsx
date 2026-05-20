@@ -112,34 +112,37 @@ const [hoveredPoint, setHoveredPoint] = useState<{ x: number; y: number; value: 
 const navigate = useNavigate();
 
    useEffect(() => {
-     const fetchData = async () => {
-       setLoading(true);
-       try {
-         const [projectsRes, servicesRes, messagesRes] = await Promise.allSettled([
-           api.get('/projects'),
-           api.get('/services'),
-           api.get('/contact/messages?limit=50'),
-         ]);
+      const fetchData = async () => {
+        setLoading(true);
+        try {
+          const [projectsRes, servicesRes, messagesRes, partnersRes, mediaRes] = await Promise.allSettled([
+            api.get('/projects'),
+            api.get('/services'),
+            api.get('/contact/messages?limit=50'),
+            api.get('/partners'),
+            api.get('/media?limit=100'),
+          ]);
 
-         const projects = projectsRes.status === 'fulfilled' ? projectsRes.value.data : [];
-         const services = servicesRes.status === 'fulfilled' ? servicesRes.value.data : [];
-         const contactData = messagesRes.status === 'fulfilled' ? messagesRes.value.data : { messages: [], total: 0 };
-         const messages = contactData.messages || [];
+          const projects = projectsRes.status === 'fulfilled' ? projectsRes.value.data : [];
+          const services = servicesRes.status === 'fulfilled' ? servicesRes.value.data : [];
+          const contactData = messagesRes.status === 'fulfilled' ? messagesRes.value.data : { messages: [], total: 0 };
+          const messages = contactData.messages || [];
+          const partners = partnersRes.status === 'fulfilled' ? partnersRes.value.data : [];
+          const allMedia = mediaRes.status === 'fulfilled' ? mediaRes.value.data : [];
 
-         const storedMedia = getStoredMedia();
-         const storedPartners = localStorage.getItem('wdu_admin_partners');
-         const totalPartnersCount = storedPartners ? JSON.parse(storedPartners).length : 17;
+          const totalPartnersCount = partners.length;
+          const mediaCount = allMedia.length;
 
          // Calculate growth (simulated - in real app would compare with previous period)
          const partnersGrowth = Math.floor(Math.random() * 20) - 5; // Random between -5 and 15
          const servicesGrowth = Math.floor(Math.random() * 10) - 2; // Random between -2 and 8
          const messagesGrowth = Math.floor(Math.random() * 30) - 10; // Random between -10 and 20
 
-         setStats({
+          setStats({
             totalPartners: totalPartnersCount,
             activeServices: Array.isArray(services) ? services.filter((s: any) => s.isActive).length : 0,
             unreadMessages: Array.isArray(messages) ? messages.filter((m: any) => !m.isRead).length : 0,
-            mediaAssets: Array.isArray(storedMedia) ? storedMedia.length : 0,
+            mediaAssets: mediaCount,
            growth: {
              partners: partnersGrowth,
              services: servicesGrowth,

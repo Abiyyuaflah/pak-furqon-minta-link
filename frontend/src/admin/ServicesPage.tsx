@@ -6,7 +6,7 @@ import MediaPicker from '../components/MediaPicker';
 interface Service {
   id: string;
   title: string;
-  description: string;
+  shortDescription: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -27,7 +27,7 @@ export default function ServicesPage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [formData, setFormData] = useState<Partial<Service>>({
-    title: '', description: '', icon: 'analytics', isActive: true
+    title: '', shortDescription: '', icon: 'analytics', isActive: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export default function ServicesPage() {
       setFormData(service);
     } else {
       setEditingService(null);
-      setFormData({ title: '', description: '', icon: 'analytics', isActive: true });
+      setFormData({ title: '', shortDescription: '', icon: 'analytics', isActive: true });
     }
     setIsDrawerOpen(true);
   };

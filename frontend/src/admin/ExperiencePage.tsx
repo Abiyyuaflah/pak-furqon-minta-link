@@ -12,7 +12,7 @@ interface Project {
   year: number;
   description: string | null;
   imageUrl: string | null;
-  isActive: boolean;
+  isHighlight: boolean;
   category: string;
 }
 
@@ -27,7 +27,7 @@ export default function ExperiencePage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [formData, setFormData] = useState<Partial<Project>>({
-    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isActive: true
+    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -67,7 +67,7 @@ export default function ExperiencePage() {
     } else {
       setEditingProject(null);
       setFormData({
-        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isActive: true
+        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
       });
     }
     setIsDrawerOpen(true);
@@ -76,6 +76,9 @@ export default function ExperiencePage() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
     setEditingProject(null);
+    setFormData({
+      title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -201,8 +204,8 @@ export default function ExperiencePage() {
 
               <div className="mt-8 pt-6 border-t border-slate-50 dark:border-emerald-900/5 flex justify-between items-center opacity-40 group-hover:opacity-100 transition-opacity">
                 <div className="flex items-center gap-2">
-                  <span className={`w-1.5 h-1.5 rounded-none ${project.isActive ? 'bg-emerald-600' : 'bg-slate-300'}`}></span>
-                  <span className="text-[7px] font-black uppercase tracking-widest">{project.isActive ? 'Aktif' : 'Hidden'}</span>
+                  <span className={`w-2 h-2 rounded-full ${project.isHighlight ? 'bg-green-600 dark:bg-primary' : 'bg-gray-300 dark:bg-zinc-700'}`}></span>
+                  <span className={`text-[10px] font-black uppercase tracking-widest ${project.isHighlight ? 'text-green-600 dark:text-primary' : 'text-gray-400 dark:text-zinc-600'}`}>{project.isHighlight ? 'Highlight' : 'Regular'}</span>
                 </div>
                 <button 
                   onClick={(e) => { e.stopPropagation(); handleDelete(project.id); }} 
@@ -283,18 +286,15 @@ export default function ExperiencePage() {
                   </div>
                 </div>
 
-                <div className="p-6 bg-slate-50 dark:bg-emerald-900/5 border border-slate-100 dark:border-emerald-900/10 flex items-center justify-between">
-                  <div>
-                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Visibilitas Publik</p>
-                    <p className="text-[7px] font-bold text-emerald-600 uppercase mt-1">Tampilkan di portfolio utama</p>
-                  </div>
-                  <button 
-                    type="button" 
-                    onClick={() => setFormData({...formData, isActive: !formData.isActive})} 
-                    className={`w-14 h-7 rounded-none relative transition-all ${formData.isActive ? 'bg-emerald-600' : 'bg-slate-300'}`}
-                  >
-                    <div className={`absolute top-1 w-5 h-5 bg-white transition-all ${formData.isActive ? 'left-8' : 'left-1'}`} />
-                  </button>
+                <div className="flex items-center gap-3 py-1">
+                  <input 
+                    type="checkbox"
+                    id="isProjectHighlight"
+                    checked={formData.isHighlight}
+                    onChange={e => setFormData({...formData, isHighlight: e.target.checked})}
+                    className="w-5 h-5 rounded-lg border-none transition-all bg-gray-100 dark:bg-zinc-800 accent-green-600 dark:accent-emerald-400"
+                  />
+                  <label htmlFor="isProjectHighlight" className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Tandai sebagai Highlight</label>
                 </div>
               </div>
 

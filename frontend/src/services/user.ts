@@ -14,5 +14,5 @@ export const userService = {
   create: (data: Partial<User> & { password?: string }) => api.post<User>('/users', data),
   update: (id: string, data: Partial<User>) => api.put<User>(`/users/${id}`, data),
   delete: (id: string) => api.delete(`/users/${id}`),
-  resetPassword: (id: string, password: string) => api.patch(`/users/${id}/reset-password`, { password }),
+  resetPassword: (id: string, password: string) => api.post(`/users/${id}/reset-password`, { newPassword: password }),
 };

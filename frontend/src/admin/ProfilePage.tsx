@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
+import api from '../services/api';
 
 const MaterialIcon = ({ name, className = "" }: { name: string, className?: string }) => (
   <span className={`material-symbols-outlined ${className}`} style={{ fontVariationSettings: `'FILL' 1` }}>{name}</span>
@@ -25,12 +26,29 @@ export default function ProfilePage() {
     }
   }, [toast]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setIsSaving(true);
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      const payload: Record<string, string> = { name: formData.name, email: formData.email };
+      if (formData.newPassword) {
+        if (formData.newPassword !== formData.confirmPassword) {
+          setToast('Konfirmasi password tidak cocok');
+          setIsSaving(false);
+          return;
+        }
+        if (formData.currentPassword) {
+          payload.currentPassword = formData.currentPassword;
+        }
+        payload.newPassword = formData.newPassword;
+      }
+      await api.put('/users/me/profile', payload);
       setToast('Profil berhasil diperbarui!');
-    }, 1000);
+    } catch (err: any) {
+      const msg = err.response?.data?.error || 'Gagal menyimpan profil';
+      setToast(msg);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
