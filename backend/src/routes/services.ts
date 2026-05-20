@@ -4,41 +4,35 @@ import { verifyAdmin } from '../middleware/auth';
 
 const router = Router();
 
-// Public: Get all active services
-router.get('/public', async (req, res) => {
-  const services = await prisma.service.findMany({
-    where: { isActive: true },
-    orderBy: { order: 'asc' },
-  });
-  res.json(services);
-});
+const mapService = (s: any) => ({ ...s, description: s.shortDescription });
 
-router.get('/', verifyAdmin, async (req, res) => {
+router.get('/', async (req, res) => {
   const services = await prisma.service.findMany({
     where: req.query.active === 'true' ? { isActive: true } : undefined,
     orderBy: { order: 'asc' },
   });
-  res.json(services);
+  res.json(services.map(mapService));
 });
 
 router.get('/:id', verifyAdmin, async (req, res) => {
   const service = await prisma.service.findUnique({ where: { id: req.params.id } });
   if (!service) return res.status(404).json({ error: 'Service not found' });
-  res.json(service);
+  res.json(mapService(service));
 });
 
 router.post('/', verifyAdmin, async (req, res) => {
-  const { title, slug, shortDescription, fullDescription, icon, features, benefits, process, technologies, pricing, gallery, faqs } = req.body;
+  const { title, slug, description, shortDescription, fullDescription, icon, features, benefits, process, technologies, pricing, gallery, faqs } = req.body;
   const maxOrder = await prisma.service.aggregate({ _max: { order: true } });
   
   const generateSlug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   const serviceSlug = slug || generateSlug(title);
+  const desc = description || shortDescription || title;
   
   const service = await prisma.service.create({
     data: {
       title,
       slug: serviceSlug,
-      shortDescription: shortDescription || title,
+      shortDescription: desc,
       fullDescription: fullDescription || '',
       icon: icon || 'analytics',
       features: features || [],
@@ -51,17 +45,18 @@ router.post('/', verifyAdmin, async (req, res) => {
       order: (maxOrder._max.order || 0) + 1,
     },
   });
-  res.json(service);
+  res.json(mapService(service));
 });
 
 router.put('/:id', verifyAdmin, async (req, res) => {
-  const { title, slug, shortDescription, fullDescription, icon, isActive, order, features, benefits, process, technologies, pricing, gallery, faqs } = req.body;
+  const { title, slug, description, shortDescription, fullDescription, icon, isActive, order, features, benefits, process, technologies, pricing, gallery, faqs } = req.body;
+  const desc = description || shortDescription;
   const service = await prisma.service.update({
     where: { id: req.params.id },
     data: {
       title,
       slug,
-      shortDescription,
+      ...(desc !== undefined && { shortDescription: desc }),
       fullDescription,
       icon,
       isActive,
@@ -75,7 +70,7 @@ router.put('/:id', verifyAdmin, async (req, res) => {
       faqs: faqs || undefined,
     },
   });
-  res.json(service);
+  res.json(mapService(service));
 });
 
 router.delete('/:id', verifyAdmin, async (req, res) => {
