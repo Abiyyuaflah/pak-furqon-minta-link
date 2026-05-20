@@ -174,10 +174,10 @@ export default function ClientsPage() {
             </div>
 
             <div className="text-center">
-              <h3 className="font-black text-[10px] tracking-widest text-slate-900 dark:text-white uppercase truncate group-hover:text-emerald-600 transition-colors">{client.name}</h3>
+              <h3 className="font-black text-[10px] tracking-widest text-slate-900 dark:text-white uppercase truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">{client.name}</h3>
               <div className="flex items-center justify-center gap-2 mt-3 opacity-40 group-hover:opacity-100 transition-opacity">
-                <span className={`w-1.5 h-1.5 rounded-none ${client.isActive ? 'bg-emerald-600' : 'bg-slate-300'}`}></span>
-                <span className="text-[7px] font-black uppercase tracking-widest">{client.isActive ? 'Aktif' : 'Hidden'}</span>
+                <span className={`w-1.5 h-1.5 rounded-none ${client.isActive ? 'bg-emerald-600 dark:bg-emerald-300' : 'bg-slate-300 dark:bg-slate-600'}`}></span>
+                <span className="text-[7px] font-black uppercase tracking-widest dark:text-slate-300">{client.isActive ? 'Aktif' : 'Hidden'}</span>
               </div>
             </div>
           </motion.div>
@@ -269,7 +269,7 @@ export default function ClientsPage() {
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
         onSelect={(url) => {
-          setFormData(prev => ({ ...prev, logo: url }));
+          setFormData(p => ({ ...p, logo: url }));
           setIsPickerOpen(false);
         }}
       />

@@ -6,12 +6,12 @@ import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const ContactPage: React.FC = () => {
   const [cms, setCms] = useState<Record<string, string>>({});
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   useEffect(() => {
-    api.get('/pages/public/kontak').then(res => setCms(res.data?.sections || {})).catch(() => {});
+    api.get('/pages/public/kontak').then(res => setCms(res.data?.sections || {})).catch(() => { });
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
@@ -20,7 +20,7 @@ const ContactPage: React.FC = () => {
   const heroProps = useMemo(() => {
     const rawTitle = get('hero_title', 'Ayo Mulai\nDiskusi Strategis');
     const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
-    
+
     return {
       headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
       description: (get('hero_subtitle', 'Hubungi tim ahli kami untuk konsultasi mengenai kebutuhan riset, pengolahan data, atau solusi IT yang tepat bagi tantangan bisnis Anda saat ini.')).replace(/<[^>]*>?/gm, ''),
@@ -43,7 +43,7 @@ const ContactPage: React.FC = () => {
 
       if (res.ok) {
         setSubmitStatus('success');
-        setFormData({ name: '', email: '', phone: '', message: '' });
+        setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
       } else {
         setSubmitStatus('error');
       }
@@ -132,52 +132,63 @@ const ContactPage: React.FC = () => {
             <form className="space-y-6" onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-bold mb-2 text-slate-900">Nama Lengkap</label>
-                  <input 
-                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300" 
-                    placeholder="John Doe" 
-                    type="text" 
-                    required 
+                  <label className="block text-sm font-semibold mb-2 text-on-surface">Nama Lengkap</label>
+                  <input
+                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                    placeholder="John Doe"
+                    type="text"
+                    required
                     value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold mb-2 text-slate-900">Alamat Email</label>
-                  <input 
-                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300" 
-                    placeholder="john@example.com" 
-                    type="email" 
-                    required 
+                  <label className="block text-sm font-semibold mb-2 text-on-surface">Alamat Email</label>
+                  <input
+                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                    placeholder="john@example.com"
+                    type="email"
+                    required
                     value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-bold mb-2 text-slate-900">Nomor Telepon</label>
-                <input 
-                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300" 
-                    placeholder="+62 812 3456 7890" 
-                    type="tel" 
-                    required 
-                    value={formData.phone}
-                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                  />
+                <label className="block text-sm font-semibold mb-2 text-on-surface">Nomor Telepon</label>
+                <input
+                  className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                  placeholder="+62 812 3456 7890"
+                  type="tel"
+                  required
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                />
               </div>
               <div>
-                <label className="block text-sm font-bold mb-2 text-slate-900">Pesan</label>
-                <textarea 
-                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300" 
-                    placeholder="Ceritakan kebutuhan Anda..." 
-                    rows={4} 
-                    required 
-                    value={formData.message}
-                    onChange={(e) => setFormData({...formData, message: e.target.value})}
-                  ></textarea>
+                <label className="block text-sm font-semibold mb-2 text-on-surface">Topik</label>
+                <input
+                  className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                  placeholder="Judul pesan Anda..."
+                  type="text"
+                  required
+                  value={formData.subject}
+                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                />
               </div>
-              <button 
-                className={`w-full py-4 bg-emerald-600 text-white rounded-xl font-bold text-sm uppercase tracking-widest hover:bg-emerald-700 transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 flex items-center justify-center gap-2 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`} 
+              <div>
+                <label className="block text-sm font-semibold mb-2 text-on-surface">Pesan</label>
+                <textarea
+                  className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                  placeholder="Ceritakan kebutuhan Anda..."
+                  rows={4}
+                  required
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                ></textarea>
+              </div>
+              <button
+                className={`w-full py-4 bg-emerald-600 text-white rounded-md font-bold text-lg hover:bg-emerald-700 transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 flex items-center justify-center gap-2 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
                 type="submit"
                 disabled={isSubmitting}
               >
@@ -188,7 +199,7 @@ const ContactPage: React.FC = () => {
                   </>
                 ) : 'Kirim Pesan'}
               </button>
-              
+
               {submitStatus === 'success' && (
                 <div className="p-4 bg-emerald-50 text-emerald-700 rounded-lg text-center font-semibold animate-in fade-in duration-500">
                   Pesan berhasil dikirim! Kami akan segera menghubungi Anda.

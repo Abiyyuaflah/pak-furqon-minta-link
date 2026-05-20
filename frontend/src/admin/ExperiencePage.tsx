@@ -12,7 +12,7 @@ interface Project {
   year: number;
   description: string | null;
   imageUrl: string | null;
-  isActive: boolean;
+  isHighlight: boolean;
   category: string;
 }
 
@@ -27,7 +27,7 @@ export default function ExperiencePage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [formData, setFormData] = useState<Partial<Project>>({
-    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isActive: true
+    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -56,8 +56,8 @@ export default function ExperiencePage() {
   };
 
   const years = Array.from(new Set(projects.map(p => p.year))).sort((a, b) => b - a);
-  const filteredProjects = selectedYear === 'All' 
-    ? projects 
+  const filteredProjects = selectedYear === 'All'
+    ? projects
     : projects.filter(p => p.year === selectedYear);
 
   const openDrawer = (project: Project | null = null) => {
@@ -67,7 +67,7 @@ export default function ExperiencePage() {
     } else {
       setEditingProject(null);
       setFormData({
-        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isActive: true
+        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
       });
     }
     setIsDrawerOpen(true);
@@ -76,6 +76,9 @@ export default function ExperiencePage() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
     setEditingProject(null);
+    setFormData({
+      title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -146,15 +149,15 @@ export default function ExperiencePage() {
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(e.target.value === 'All' ? 'All' : parseInt(e.target.value))}
-            className="bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 px-6 py-3 rounded-none font-black text-[10px] text-slate-700 dark:text-emerald-100 uppercase tracking-widest outline-none transition-all cursor-pointer"
+            className="bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 px-6 py-3 rounded-none font-black text-[10px] text-slate-700 dark:text-emerald-100 uppercase tracking-widest outline-none transition-all cursor-pointer dark:[&>option]:bg-emerald-900 dark:[&>option]:text-emerald-100"
           >
             <option value="All">Semua Tahun</option>
             {years.map(year => (
               <option key={year} value={year}>{year}</option>
             ))}
           </select>
-          
-          <button 
+
+          <button
             onClick={() => openDrawer()}
             className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-none font-black text-[10px] flex items-center gap-2 shadow-lg shadow-emerald-900/20 active:scale-95 transition-all uppercase tracking-widest group"
           >
@@ -180,7 +183,7 @@ export default function ExperiencePage() {
               onClick={() => openDrawer(project)}
             >
               <div className="absolute top-0 left-0 w-1 h-0 bg-emerald-600 group-hover:h-full transition-all duration-300" />
-              
+
               <div className="w-full h-40 bg-slate-50 dark:bg-emerald-900/5 rounded-none flex items-center justify-center p-6 mb-8 overflow-hidden">
                 {project.imageUrl ? (
                   <img src={project.imageUrl} alt={project.title} className="max-h-full max-w-full object-contain grayscale group-hover:grayscale-0 transition-all duration-500" />
@@ -191,21 +194,21 @@ export default function ExperiencePage() {
 
               <div className="space-y-2">
                 <div className="flex justify-between items-start gap-2">
-                  <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase group-hover:text-emerald-600 transition-colors">{project.title}</h3>
+                  <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">{project.title}</h3>
                   <span className="text-[8px] font-black text-slate-400 bg-slate-100 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded-none">{project.year}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">{project.client}</p>
+                  <p className="text-[9px] font-black text-emerald-600 dark:!text-emerald-100 uppercase tracking-widest opacity-80">{project.client}</p>
                 </div>
               </div>
 
               <div className="mt-8 pt-6 border-t border-slate-50 dark:border-emerald-900/5 flex justify-between items-center opacity-40 group-hover:opacity-100 transition-opacity">
                 <div className="flex items-center gap-2">
-                  <span className={`w-1.5 h-1.5 rounded-none ${project.isActive ? 'bg-emerald-600' : 'bg-slate-300'}`}></span>
-                  <span className="text-[7px] font-black uppercase tracking-widest">{project.isActive ? 'Aktif' : 'Hidden'}</span>
+                  <span className={`w-1.5 h-1.5 rounded-none ${project.isActive ? 'bg-emerald-600 dark:bg-emerald-300' : 'bg-slate-300 dark:bg-slate-600'}`}></span>
+                  <span className="text-[7px] font-black uppercase tracking-widest dark:text-slate-300">{project.isActive ? 'Aktif' : 'Hidden'}</span>
                 </div>
-                <button 
-                  onClick={(e) => { e.stopPropagation(); handleDelete(project.id); }} 
+                <button
+                  onClick={(e) => { e.stopPropagation(); handleDelete(project.id); }}
                   className="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-rose-600 transition-all"
                 >
                   <MaterialIcon name="delete" className="text-lg" />
@@ -312,10 +315,10 @@ export default function ExperiencePage() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div 
-            initial={{ opacity: 0, y: 50 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            exit={{ opacity: 0, y: 20 }} 
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
             className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-none shadow-2xl flex items-center gap-3 border border-emerald-400/20"
           >
             <MaterialIcon name="check_circle" className="text-emerald-400" />
@@ -324,7 +327,7 @@ export default function ExperiencePage() {
         )}
       </AnimatePresence>
 
-      <MediaPicker 
+      <MediaPicker
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
         onSelect={(url) => {

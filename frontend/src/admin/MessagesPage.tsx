@@ -130,10 +130,10 @@ export default function MessagesPage() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-surface-container-lowest rounded-[2rem] emerald-glow overflow-hidden border border-outline-variant/10 font-body"
+        className="bg-surface-container-lowest dark:bg-emerald-950/20 rounded-[2rem] emerald-glow overflow-hidden border border-outline-variant/10 font-body"
       >
         {/* Filter Bar */}
-        <div className="p-6 flex flex-wrap items-center justify-between gap-4 bg-surface-container-low/50">
+        <div className="p-6 flex flex-wrap items-center justify-between gap-4 bg-surface-container-low/50 dark:bg-emerald-900/10">
           <div className="flex items-center gap-4">
             <div className="flex bg-surface-container-lowest dark:bg-emerald-950/20 rounded-lg p-1 border border-secondary-container">
               <button
@@ -162,7 +162,7 @@ export default function MessagesPage() {
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-surface-container-low/30 border-b border-surface-container-high text-on-surface-variant font-extrabold">
+                <tr className="bg-surface-container-low/30 dark:bg-emerald-900/20 border-b border-surface-container-high dark:border-emerald-900/20 text-on-surface-variant dark:text-emerald-200 font-extrabold">
                   <th className="px-8 py-5 text-[10px] uppercase tracking-widest">Pengirim</th>
                   <th className="px-6 py-5 text-[10px] uppercase tracking-widest">Subjek</th>
                   <th className="px-6 py-5 text-[10px] uppercase tracking-widest text-center">Waktu</th>
@@ -170,7 +170,7 @@ export default function MessagesPage() {
                   <th className="px-8 py-5 text-[10px] uppercase tracking-widest text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-surface-container-high">
+              <tbody className="divide-y divide-surface-container-high dark:divide-emerald-900/10">
                 {messages
                   .filter(m => filter === 'ALL' ? true : !m.isRead)
                   .map((msg) => (
@@ -189,17 +189,17 @@ export default function MessagesPage() {
                             {msg.name?.charAt(0) || '?'}
                           </div>
                           <div>
-                            <p className={`text-sm font-extrabold ${!msg.isRead ? 'text-on-surface' : 'text-slate-500'}`}>{msg.name || 'Tanpa Nama'}</p>
+                            <p className={`text-sm font-extrabold ${!msg.isRead ? 'text-on-surface dark:text-white' : 'text-slate-500 dark:text-emerald-100/70'}`}>{msg.name || 'Tanpa Nama'}</p>
                             <p className="text-[10px] text-slate-400 font-bold tracking-tight">{msg.email}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-5">
-                        <p className={`text-sm font-extrabold truncate max-w-xs ${!msg.isRead ? 'text-on-surface' : 'text-slate-500'}`}>{msg.subject}</p>
+                        <p className={`text-sm font-extrabold truncate max-w-xs ${!msg.isRead ? 'text-on-surface dark:text-white' : 'text-slate-500 dark:text-emerald-100/70'}`}>{msg.subject}</p>
                         <p className="text-xs text-slate-400 truncate max-w-xs font-medium">{msg.message}</p>
                       </td>
                       <td className="px-6 py-5 text-center">
-                        <span className={`text-xs font-extrabold ${!msg.isRead ? 'text-on-surface' : 'text-slate-400'}`}>
+                        <span className={`text-xs font-extrabold ${!msg.isRead ? 'text-on-surface dark:text-white' : 'text-slate-400 dark:text-emerald-100/50'}`}>
                           {new Date(msg.createdAt).toLocaleDateString('id-ID')}
                         </span>
                       </td>
@@ -228,15 +228,15 @@ export default function MessagesPage() {
         </div>
 
         {/* Pagination Control */}
-        <div className="px-8 py-6 flex items-center justify-between bg-surface-container-low/30 border-t border-surface-container-high">
+        <div className="px-8 py-6 flex items-center justify-between bg-surface-container-low/30 dark:bg-emerald-900/10 border-t border-surface-container-high dark:border-emerald-900/20">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-on-surface-variant">Tampilkan</span>
-            <select className="bg-surface-container-lowest dark:bg-emerald-900 border border-secondary-container rounded-lg px-2 py-1 text-xs font-extrabold outline-none">
+            <span className="text-xs font-bold text-on-surface-variant dark:text-emerald-200">Tampilkan</span>
+            <select className="bg-surface-container-lowest dark:bg-emerald-900 border border-secondary-container rounded-lg px-2 py-1 text-xs font-extrabold outline-none dark:text-white">
               <option>10</option>
               <option>25</option>
               <option>50</option>
             </select>
-            <span className="text-xs font-bold text-on-surface-variant">baris</span>
+            <span className="text-xs font-bold text-on-surface-variant dark:text-emerald-200">baris</span>
           </div>
           <div className="flex items-center gap-2">
             <button className="w-10 h-10 flex items-center justify-center rounded-xl border border-secondary-container text-slate-400 hover:text-primary hover:border-primary transition-all disabled:opacity-30" disabled>
@@ -258,7 +258,7 @@ export default function MessagesPage() {
           </div>
           <div>
             <h4 className="text-lg font-extrabold text-emerald-900 dark:text-emerald-50 mb-1">Penyaringan Cerdas Aktif</h4>
-            <p className="text-sm text-on-secondary-container dark:text-emerald-400 font-bold">
+            <p className="text-sm text-on-secondary-container dark:!text-emerald-300 font-bold">
               Sistem secara otomatis mengkategorikan pesan berdasarkan urgensi dan departemen terkait untuk mempercepat alur kerja Anda.
             </p>
           </div>
@@ -292,9 +292,9 @@ export default function MessagesPage() {
               {/* Modal Header */}
               <div className="p-8 pb-4 border-b border-surface-container-high flex justify-between items-start">
                 <div>
-                  <h3 className="text-2xl font-extrabold text-on-surface mb-1">{selectedMessage.subject}</h3>
+                  <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">{selectedMessage.subject}</h3>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-primary bg-primary-container/20 px-2 py-0.5 rounded">
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-100 bg-emerald-50 dark:bg-emerald-400/35 px-2 py-0.5 rounded-full">
                       {selectedMessage.name || 'Anonim'}
                     </span>
                     <span className="text-[10px] font-bold text-slate-400">
@@ -304,7 +304,7 @@ export default function MessagesPage() {
                 </div>
                 <button
                   onClick={() => setSelectedMessage(null)}
-                  className="p-2 hover:bg-slate-100 dark:hover:bg-emerald-900 rounded-full transition-colors text-slate-400"
+                  className="p-2 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/30 dark:hover:text-rose-400 transition-colors"
                 >
                   <span className="material-symbols-outlined">close</span>
                 </button>
@@ -312,8 +312,8 @@ export default function MessagesPage() {
 
               {/* Modal Body */}
               <div className="p-8 overflow-y-auto flex-1">
-                <div className="bg-surface-container-low/50 p-6 rounded-2xl border border-surface-container-high mb-6">
-                  <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap font-medium">
+                <div className="bg-surface-container-low/50 dark:bg-emerald-900/10 p-6 rounded-2xl border border-surface-container-high dark:border-emerald-900/20 mb-6">
+                  <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap font-medium">
                     {selectedMessage.message}
                   </p>
                 </div>
@@ -321,17 +321,17 @@ export default function MessagesPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 bg-surface-container-lowest dark:bg-emerald-900 border border-secondary-container rounded-xl">
                     <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Email Pengirim</p>
-                    <p className="text-sm font-bold text-on-surface">{selectedMessage.email}</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.email}</p>
                   </div>
                   <div className="p-4 bg-white dark:bg-emerald-900 border border-secondary-container rounded-xl">
                     <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Nomor Telepon</p>
-                    <p className="text-sm font-bold text-on-surface">{selectedMessage.phone || 'Tidak tersedia'}</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.phone || 'Tidak tersedia'}</p>
                   </div>
                 </div>
               </div>
 
               {/* Modal Footer (Action Bar) */}
-              <div className="p-8 pt-4 bg-surface-container-low/30 border-t border-surface-container-high flex gap-4">
+              <div className="p-8 pt-4 bg-surface-container-low/30 dark:bg-emerald-900/10 border-t border-surface-container-high dark:border-emerald-900/20 flex gap-4">
                 <button
                   onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)}
                   className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-95"

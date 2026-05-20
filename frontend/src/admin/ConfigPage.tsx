@@ -202,7 +202,7 @@ export default function ConfigPage() {
               {configs.company_profile_pdf && (
                  <button 
                    onClick={() => window.open(configs.company_profile_pdf, '_blank')}
-                   className="mt-2 text-[10px] font-black text-emerald-600 dark:text-primary flex items-center gap-1 hover:underline uppercase tracking-widest"
+                   className="mt-2 text-[10px] font-black text-emerald-600 dark:!text-emerald-300 flex items-center gap-1 hover:underline uppercase tracking-widest"
                  >
                    <span className="material-symbols-outlined text-sm">visibility</span>
                    Lihat PDF Saat Ini

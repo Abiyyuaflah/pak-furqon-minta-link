@@ -185,16 +185,26 @@ export default function HalamanPage() {
               onClick={() => openEditor(page)}
             >
               <div className="flex justify-between items-start mb-10">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${page.isPublished ? 'border-emerald-100 text-emerald-600 bg-emerald-50' : 'border-slate-100 text-slate-400 bg-slate-50'}`}>
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${page.isPublished ? 'border-emerald-100 dark:border-emerald-900/40 text-emerald-600 dark:!text-emerald-300 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-100 dark:border-slate-700 text-slate-400 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50'}`}>
                   <MaterialIcon name={page.slug === 'home' ? 'home' : page.slug === 'tentang-kami' ? 'info' : page.slug === 'layanan' ? 'handshake' : 'description'} className="text-xl" />
                 </div>
-                <div className={`text-[7px] font-black uppercase tracking-widest border px-1.5 py-0.5 ${page.isPublished ? 'text-emerald-500 border-emerald-500/20' : 'text-slate-300 border-slate-200'}`}>{page.isPublished ? 'LIVE' : 'DRAFT'}</div>
+                <div className="flex items-center gap-3">
+                  <div className={`text-[7px] font-black uppercase tracking-widest border px-1.5 py-0.5 ${page.isPublished ? 'text-emerald-500 dark:!text-emerald-300 border-emerald-500/20 dark:border-emerald-300/20' : 'text-slate-300 dark:text-slate-400 border-slate-200 dark:border-slate-700'}`}>{page.isPublished ? 'LIVE' : 'DRAFT'}</div>
+                  {!INITIAL_PAGES.find(ip => ip.slug === page.slug) && (
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); handleDeletePage(page.slug); }} 
+                      className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-slate-300 hover:text-rose-600 transition-all"
+                    >
+                      <MaterialIcon name="delete" className="text-sm" />
+                    </button>
+                  )}
+                </div>
               </div>
-              <h3 className="text-xs font-black text-slate-900 dark:text-white tracking-widest uppercase group-hover:text-emerald-600 transition-colors">{page.title}</h3>
-              <p className="text-[9px] font-mono text-slate-300 mt-2">/{page.slug}</p>
-              <div className="mt-10 pt-4 flex justify-between items-center opacity-40 group-hover:opacity-100 transition-opacity">
-                <span className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">{timeAgo(page.updatedAt)}</span>
-                <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600" />
+              <h3 className="text-xs font-black text-slate-900 dark:text-white tracking-widest uppercase group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">{page.title}</h3>
+              <p className="text-[9px] font-mono text-slate-500 dark:text-emerald-100/30 mt-2">/{page.slug}</p>
+              <div className="mt-10 pt-4 flex justify-between items-center opacity-60 group-hover:opacity-100 transition-opacity">
+                <span className="text-[8px] font-bold text-slate-500 dark:text-emerald-100/40 uppercase tracking-widest">{timeAgo(page.updatedAt)}</span>
+                <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600 dark:!text-emerald-300" />
               </div>
             </motion.div>
           ))
@@ -211,7 +221,7 @@ export default function HalamanPage() {
                   <h2 className="text-md font-black text-slate-900 dark:text-white tracking-widest uppercase">{editingPage.title}</h2>
                   <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">Konfigurasi Konten</p>
                 </div>
-                <button onClick={() => setEditingPage(null)} className="w-8 h-8 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-all"><MaterialIcon name="close" /></button>
+                <button onClick={() => { setEditingPage(null); navigate('/admin/pages'); }} className="w-8 h-8 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:text-red-500 transition-all"><MaterialIcon name="close" /></button>
               </div>
               <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
                 <div className="bg-slate-50 dark:bg-emerald-900/5 p-8 rounded-2xl border border-slate-100 dark:border-emerald-900/10">

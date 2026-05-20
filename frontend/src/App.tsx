@@ -6,6 +6,7 @@ import AboutPage from './pages/AboutPage';
 import ServicesPage from './pages/ServicesPage';
 import ExperiencePage from './pages/ExperiencePage';
 import ContactPage from './pages/ContactPage';
+import DynamicPage from './pages/DynamicPage';
 import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './components/AdminLayout';
 import ScrollToTop from './components/ScrollToTop';
@@ -42,6 +43,7 @@ function App() {
           <Route path="/layanan" element={<ServicesPage />} />
           <Route path="/pengalaman" element={<ExperiencePage />} />
           <Route path="/kontak" element={<ContactPage />} />
+          <Route path="/:slug" element={<DynamicPage />} />
         </Route>
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminLayout />}>

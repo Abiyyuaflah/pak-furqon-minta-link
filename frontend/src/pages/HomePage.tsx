@@ -10,7 +10,7 @@ import { galleryService, Gallery } from '../services/gallery';
 interface Service {
   id: string;
   title: string;
-  description: string;
+  shortDescription: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -335,17 +335,19 @@ const HomePage = () => {
               className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20"
               id="client-slider"
             >
-              {[...clients, ...clients, ...clients].map((client, index) => (
-                <div
-                  key={index}
-                  onClick={() => setZoomedLogo(index % clients.length)}
-                  className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4 cursor-pointer"
-                >
-                  <img
-                    alt={client.name}
-                    className="max-h-20 w-full object-contain transition-transform duration-300 hover:scale-110"
-                    src={client.logo}
-                  />
+              {clients.length > 0 ? (
+                [...clients, ...clients, ...clients].map((client, index) => (
+                  <div key={index} className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4">
+                    <img
+                      alt={client.name}
+                      className="max-h-20 w-full object-contain"
+                      src={client.logo}
+                    />
+                  </div>
+                ))
+              ) : (
+                <div className="w-full text-center py-12 text-white/40 font-medium italic border-2 border-dashed border-white/10 rounded-3xl">
+                  Belum ada klien yang ditampilkan. Silakan atur di CMS.
                 </div>
               ))}
             </div>

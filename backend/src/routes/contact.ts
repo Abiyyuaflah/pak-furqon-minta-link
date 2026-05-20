@@ -39,11 +39,26 @@ router.get('/messages/unread-count', verifyAdmin, async (req, res) => {
   }
 });
 
+// Mark all messages as read
+router.patch('/messages/read-all', verifyAdmin, async (req, res) => {
+  try {
+    await prisma.contactMessage.updateMany({
+      where: { isRead: false },
+      data: { isRead: true },
+    });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error marking all messages as read:', error);
+    res.status(500).json({ error: 'Failed to mark all as read' });
+  }
+});
+
 router.patch('/messages/:id/read', verifyAdmin, async (req, res) => {
   try {
+    const { isRead } = req.body;
     const message = await prisma.contactMessage.update({
       where: { id: req.params.id },
-      data: { isRead: true },
+      data: { isRead: isRead ?? true },
     });
     res.json(message);
   } catch (error) {

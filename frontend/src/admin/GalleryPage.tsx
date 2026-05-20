@@ -207,7 +207,7 @@ export default function GalleryPage() {
             >
               <div className="px-10 py-8 border-b border-gray-50 dark:border-zinc-800 flex justify-between items-center bg-gray-50/50 dark:bg-zinc-800/50">
                 <h3 className="text-xl font-black uppercase tracking-tighter text-gray-900 dark:text-white">{editingGallery ? 'Edit Galeri' : 'Galeri Baru'}</h3>
-                <button onClick={handleCloseModal} className="text-zinc-500 hover:text-zinc-300 transition-colors"><span className="material-symbols-outlined">close</span></button>
+                <button onClick={handleCloseModal} className="text-zinc-500 hover:text-red-500 transition-colors"><span className="material-symbols-outlined">close</span></button>
               </div>
               <form onSubmit={handleSubmit} className="p-8 space-y-6">
                 <div className="space-y-1">

@@ -6,7 +6,7 @@ import MediaPicker from '../components/MediaPicker';
 interface Service {
   id: string;
   title: string;
-  description: string;
+  shortDescription: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -27,7 +27,7 @@ export default function ServicesPage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [formData, setFormData] = useState<Partial<Service>>({
-    title: '', description: '', icon: 'analytics', isActive: true
+    title: '', shortDescription: '', icon: 'analytics', isActive: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export default function ServicesPage() {
       setFormData(service);
     } else {
       setEditingService(null);
-      setFormData({ title: '', description: '', icon: 'analytics', isActive: true });
+      setFormData({ title: '', shortDescription: '', icon: 'analytics', isActive: true });
     }
     setIsDrawerOpen(true);
   };
@@ -136,7 +136,7 @@ export default function ServicesPage() {
                   {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
                     <img src={service.icon} alt="" className="w-6 h-6 object-contain" />
                   ) : (
-                    <MaterialIcon name={service.icon || 'analytics'} className="text-xl text-emerald-600" />
+                    <MaterialIcon name={service.icon || 'analytics'} className="text-xl text-emerald-600 dark:!text-emerald-300" />
                   )}
               </div>
               <button onClick={(e) => { e.stopPropagation(); handleDelete(service.id); }} className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-rose-300 hover:text-rose-600 transition-all"><MaterialIcon name="delete" className="text-sm" /></button>
@@ -147,10 +147,10 @@ export default function ServicesPage() {
               
             <div className="mt-auto pt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity">
               <div className="flex items-center gap-2">
-                <div className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
-                <span className="text-[7px] font-black uppercase tracking-widest">{service.isActive ? 'AKTIF' : 'HIDDEN'}</span>
+                <div className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500 dark:bg-emerald-300' : 'bg-slate-300 dark:bg-slate-600'}`}></div>
+                <span className="text-[7px] font-black uppercase tracking-widest dark:text-slate-300">{service.isActive ? 'AKTIF' : 'HIDDEN'}</span>
               </div>
-              <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600" />
+              <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600 dark:!text-emerald-300" />
             </div>
           </motion.div>
         ))}

@@ -23,20 +23,18 @@ interface RecentMessage {
   id: string;
   name: string;
   email: string;
-  phone?: string;
+  phone: string | null;
   subject: string | null;
   message?: string;
   createdAt: string;
   isRead: boolean;
 }
 
-const STORAGE_KEY = 'wdu_admin_media';
-
 const AnimatedCounter = ({ value, suffix = '' }: { value: number; suffix?: string }) => {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true });
-  
+
   useEffect(() => {
     if (!isInView) return;
     let start = 0;
@@ -84,25 +82,26 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [projectsRes, servicesRes, messagesRes, partnersRes] = await Promise.allSettled([
+      const [projectsRes, servicesRes, messagesRes, partnersRes, mediaRes] = await Promise.allSettled([
         api.get('/projects'),
         api.get('/services'),
         api.get('/contact/messages'),
         api.get('/partners'),
+        api.get('/media?limit=100'),
       ]);
 
       const services = servicesRes.status === 'fulfilled' ? servicesRes.value.data : [];
       const messages = messagesRes.status === 'fulfilled' ? messagesRes.value.data : [];
       const partners = partnersRes.status === 'fulfilled' ? partnersRes.value.data : [];
-      const storedMedia = localStorage.getItem(STORAGE_KEY);
-      const mediaCount = storedMedia ? JSON.parse(storedMedia).length : 6;
+      const allMedia = mediaRes.status === 'fulfilled' ? mediaRes.value.data : [];
+      const mediaCount = allMedia.length;
 
       setStats({
         totalPartners: partners.length || 17,
         activeServices: Array.isArray(services) ? services.filter((s: any) => s.isActive).length : 0,
         unreadMessages: Array.isArray(messages) ? messages.filter((m: any) => !m.isRead).length : 0,
         mediaAssets: mediaCount,
-        growth: { partners: 12, services: 5, messages: 18 },
+        growth: { partners: partners.length || 0, services: services.length || 0, messages: messages.length || 0 },
       });
 
       setRecentMessages(messages.slice(0, 5));
@@ -191,12 +190,12 @@ export default function Dashboard() {
           <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-8">Aktivitas Sistem</h2>
           <div className="h-64 w-full relative">
             <div className="absolute inset-0 flex flex-col justify-between py-2 text-[8px] font-black text-slate-200 dark:text-emerald-100/5 tracking-widest z-0">
-               {[20, 10, 0].map(val => (
-                 <div key={val} className="flex items-center gap-6">
-                   <span className="w-4 text-right">{val}</span>
-                   <div className="h-px w-full border-t border-slate-50 dark:border-emerald-900/5"></div>
-                 </div>
-               ))}
+              {[20, 10, 0].map(val => (
+                <div key={val} className="flex items-center gap-6">
+                  <span className="w-4 text-right">{val}</span>
+                  <div className="h-px w-full border-t border-slate-50 dark:border-emerald-900/5"></div>
+                </div>
+              ))}
             </div>
             <div className="absolute inset-0 ml-10 mb-8 flex items-end z-10">
               <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 250" preserveAspectRatio="none">
@@ -255,7 +254,7 @@ export default function Dashboard() {
                      <p className="text-xs font-bold text-slate-600 dark:text-zinc-400 truncate max-w-[200px]">{msg.subject || '-'}</p>
                   </td>
                   <td className="px-6 py-4 text-right">
-                     <span className="material-symbols-outlined text-sm text-slate-200">chevron_right</span>
+                    <span className="material-symbols-outlined text-sm text-slate-400 dark:text-emerald-100/30">chevron_right</span>
                   </td>
                 </tr>
                 </Fragment>
@@ -286,23 +285,49 @@ export default function Dashboard() {
       <AnimatePresence>
         {selectedMessage && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMessage(null)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="bg-white dark:bg-emerald-950 w-full max-w-2xl relative z-10 rounded-2xl shadow-2xl overflow-hidden border border-slate-100 dark:border-emerald-900/30 flex flex-col max-h-[90vh]">
-              <div className="p-8 border-b border-slate-50 dark:border-emerald-900/10 flex justify-between items-start">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMessage(null)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
+            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="bg-surface-container-lowest dark:bg-emerald-950 w-full max-w-2xl relative z-10 rounded-[2rem] shadow-2xl overflow-hidden border border-emerald-500/10 flex flex-col max-h-[90vh]">
+              <div className="p-8 pb-4 border-b border-surface-container-high flex justify-between items-start">
                 <div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight mb-2">{selectedMessage.subject || 'No Subject'}</h3>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg uppercase tracking-widest">{selectedMessage.name}</span>
+                  <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">{selectedMessage.subject || 'No Subject'}</h3>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-100 bg-emerald-50 dark:bg-emerald-400/35 px-2 py-0.5 rounded-full">
+                      {selectedMessage.name || 'Anonim'}
+                    </span>
+                    <span className="text-[10px] font-bold text-slate-400">
+                      {new Date(selectedMessage.createdAt).toLocaleString('id-ID')}
+                    </span>
                   </div>
                 </div>
-                <button onClick={() => setSelectedMessage(null)} className="p-2 hover:bg-slate-50 text-slate-300"><span className="material-symbols-outlined">close</span></button>
+                <button onClick={() => setSelectedMessage(null)} className="p-2 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/30 dark:hover:text-rose-400 transition-colors"><span className="material-symbols-outlined">close</span></button>
               </div>
-              <div className="p-8 overflow-y-auto flex-1 custom-scrollbar">
-                <div className="bg-slate-50 dark:bg-emerald-900/20 p-6 rounded-2xl border border-slate-100 dark:border-emerald-900/10 text-slate-700 dark:text-emerald-100/70 leading-relaxed font-medium text-sm whitespace-pre-wrap">{selectedMessage.message}</div>
+              <div className="p-8 overflow-y-auto flex-1">
+                <div className="bg-surface-container-low/50 dark:bg-emerald-900/10 p-6 rounded-2xl border border-surface-container-high dark:border-emerald-900/20 mb-6">
+                  <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap font-medium">
+                    {selectedMessage.message}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 bg-surface-container-lowest dark:bg-emerald-900 border border-secondary-container rounded-xl">
+                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Email Pengirim</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.email}</p>
+                  </div>
+                  <div className="p-4 bg-white dark:bg-emerald-900 border border-secondary-container rounded-xl">
+                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Nomor Telepon</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.phone || 'Tidak tersedia'}</p>
+                  </div>
+                </div>
               </div>
-              <div className="p-8 pt-0 flex gap-3">
-                <button onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)} className="flex-1 bg-[#25D366] text-white py-4 rounded-xl font-black text-[10px] uppercase tracking-widest">WhatsApp</button>
-                <button onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)} className="flex-1 bg-emerald-600 text-white py-4 rounded-xl font-black text-[10px] uppercase tracking-widest">Email</button>
+              <div className="p-8 pt-4 bg-surface-container-low/30 dark:bg-emerald-900/10 border-t border-surface-container-high dark:border-emerald-900/20 flex gap-4">
+                <button onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-95">
+                  <span className="material-symbols-outlined">chat</span>
+                  Balas via WhatsApp
+                </button>
+                <button onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-95">
+                  <span className="material-symbols-outlined">mail</span>
+                  Balas via Email
+                </button>
               </div>
             </motion.div>
           </div>
