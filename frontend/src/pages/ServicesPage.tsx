@@ -4,11 +4,12 @@ import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import api from '../services/api';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface Service {
   id: string;
   title: string;
-  description: string;
+  shortDescription: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -28,7 +29,7 @@ const ServicesPage = () => {
 
   useEffect(() => {
     api.get('/pages/public/layanan').then(res => setCms(res.data?.sections || {})).catch(() => {});
-    api.get('/services').then(res => setServices(res.data.filter((s: Service) => s.isActive))).catch(() => {});
+    api.get('/services/public').then(res => setServices(res.data.filter((s: Service) => s.isActive))).catch(() => {});
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
@@ -47,19 +48,12 @@ const ServicesPage = () => {
     };
   }, [cms]);
 
-  useEffect(() => {
-    const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("active"); });
-    }, { threshold: 0.1 });
-    reveals.forEach(reveal => observer.observe(reveal));
-    return () => observer.disconnect();
-  }, [services, cms]);
+  useScrollReveal([services]);
 
   const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
 
   return (
-    <div className="bg-surface text-on-surface font-body selection:bg-emerald-100 selection:text-emerald-900 antialiased overflow-x-hidden">
+    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased overflow-x-hidden">
       <Hero data={heroProps} />
 
       {/* Section 2: Intro */}
@@ -115,8 +109,8 @@ const ServicesPage = () => {
                   )}
                 </div>
                 
-                <h3 className="text-2xl font-black text-slate-900 mb-6 tracking-tight">{service.title}</h3>
-                <p className="text-slate-600 leading-relaxed font-medium text-lg">
+                <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">{service.title}</h3>
+                <p className="text-slate-600 leading-relaxed font-medium text-base">
                   {('description' in service) ? service.description : (service as any).desc}
                 </p>
               </div>

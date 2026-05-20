@@ -44,10 +44,10 @@ export default function AdminLogin() {
         style={{ backgroundImage: 'url("/img/wdu-building.jpg")' }}
       />
       {/* Dark Minimalist Overlay */}
-      <div className="absolute inset-0 z-0 bg-[#1a3d1c]/80 backdrop-blur-sm" />
+      <div className="absolute inset-0 z-0 bg-[#022c22]/80 backdrop-blur-sm" />
 
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-[400px] relative z-10">
-        <div className="bg-white/95 dark:bg-slate-900 border border-white/10 shadow-2xl">
+        <div className="bg-white/95 dark:bg-emerald-950/90 border border-white/10 shadow-2xl rounded-2xl">
           <div className="p-10">
             <div className="flex flex-col items-center mb-10">
               <img src="/img/wdu-ijo.png" alt="Logo" className="max-h-12 w-auto object-contain mb-6" />
@@ -67,7 +67,7 @@ export default function AdminLogin() {
                 <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Email Address</label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
-                  <input {...register('email')} type="email" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-transparent focus:border-emerald-600/30 outline-none text-xs font-bold rounded-none" />
+                  <input {...register('email')} type="email" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-900/20 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-xl" />
                 </div>
               </div>
 
@@ -75,16 +75,16 @@ export default function AdminLogin() {
                 <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
-                  <input {...register('password')} type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-transparent focus:border-emerald-600/30 outline-none text-xs font-bold rounded-none" />
+                  <input {...register('password')} type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-900/20 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-xl" />
                 </div>
               </div>
 
-              <button type="submit" disabled={isSubmitting} className="w-full bg-emerald-600 text-white font-black py-4 uppercase tracking-[0.2em] text-[10px] active:scale-95 transition-all rounded-none">
+              <button type="submit" disabled={isSubmitting} className="w-full bg-emerald-600 text-white font-bold py-4 uppercase tracking-[0.2em] text-[10px] active:scale-95 transition-all rounded-xl hover:scale-105">
                 {isSubmitting ? '...' : 'Sign In'}
               </button>
             </form>
           </div>
-          <div className="p-6 border-t border-slate-50 dark:border-white/5 text-center">
+          <div className="p-6 border-t border-slate-50 dark:border-emerald-900/10 text-center">
             <p className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">© 2026 Wahana Data Utama</p>
           </div>
         </div>
