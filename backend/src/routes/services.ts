@@ -14,6 +14,14 @@ router.get('/', async (req, res) => {
   res.json(services.map(mapService));
 });
 
+router.get('/public', async (req, res) => {
+  const services = await prisma.service.findMany({
+    where: { isActive: true },
+    orderBy: { order: 'asc' },
+  });
+  res.json(services.map(mapService));
+});
+
 router.get('/:id', verifyAdmin, async (req, res) => {
   const service = await prisma.service.findUnique({ where: { id: req.params.id } });
   if (!service) return res.status(404).json({ error: 'Service not found' });
