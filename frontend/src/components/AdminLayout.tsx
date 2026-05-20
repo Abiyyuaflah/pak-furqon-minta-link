@@ -21,6 +21,8 @@ export default function AdminLayout() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [showNotification, setShowNotification] = useState<string | null>(null);
   const [showFaq, setShowFaq] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(localStorage.getItem('admin-theme') as 'light' | 'dark' || 'light');
   const [unreadCount, setUnreadCount] = useState(0);
@@ -62,6 +64,51 @@ export default function AdminLayout() {
   if (!isAuthenticated) return <Navigate to="/admin/login" replace />;
 
   const handleLogout = () => { logout(); navigate('/admin/login'); };
+
+  const faqItems = [
+    {
+      question: 'Bagaimana cara login ke sistem?',
+      answer: 'Kunjungi halaman /admin/login, masukkan email dan password yang sudah didaftarkan oleh administrator.'
+    },
+    {
+      question: 'Cara logout dengan aman?',
+      answer: 'Klik tombol "Keluar" di sidebar bawah kiri. Pastikan selalu logout setelah menggunakan perangkat bersama.'
+    },
+    {
+      question: 'Bagaimana cara mengedit halaman website?',
+      answer: 'Pilih menu "Halaman" → pilih halaman (Home, About, Layanan, dll) → edit konten menggunakan editor teks → klik "Simpan".'
+    },
+    {
+      question: 'Cara menambah layanan baru?',
+      answer: 'Pilih menu "Layanan" → klik "Tambah Layanan" → isi nama, deskripsi, dan ikon layanan → klik "Simpan".'
+    },
+    {
+      question: 'Bagaimana cara mengelola portofolio?',
+      answer: 'Pilih menu "Portofolio" → klik "Tambah Portofolio" → isi judul, deskripsi, upload gambar, dan link → klik "Simpan".'
+    },
+    {
+      question: 'Cara upload gambar ke galeri?',
+      answer: 'Pilih menu "Media" → klik "Upload" → pilih file dari komputer → tunggu proses upload selesai.'
+    },
+    {
+      question: 'Bagaimana cara membaca pesan masuk?',
+      answer: 'Pilih menu "Pesan" → klik pesan yang ingin dibaca → balas via WhatsApp atau Email dengan tombol yang tersedia.'
+    },
+    {
+      question: 'Cara mengelola data klien & partner?',
+      answer: 'Pilih menu "Klien" → klik "Tambah Klien" → isi nama perusahaan dan upload logo → klik "Simpan".'
+    },
+    {
+      question: 'Bagaimana cara menambah user baru? (Super Admin)',
+      answer: 'Pilih menu "Pengguna" → klik "Tambah" → isi nama, email, password, dan pilih role (Admin/Super Admin) → klik "Simpan".'
+    },
+    {
+      question: 'Tips keamanan apa yang perlu diperhatikan?',
+      answer: 'Gunakan password yang kuat, jangan bagikan akun login ke orang lain, selalu logout setelah selesai, dan ubah password secara berkala.'
+    },
+  ];
+
+  
 
   const navItems = [
     { name: 'Ringkasan', path: '/admin', icon: 'dashboard' },
@@ -105,9 +152,9 @@ export default function AdminLayout() {
         <div className="px-4 py-10 border-b border-slate-50 dark:border-emerald-900/10 flex flex-col items-center justify-center gap-4">
           <Link to="/" className={`${isSidebarOpen ? 'flex' : 'hidden'} flex-col items-center gap-4 w-full`}>
             <img src="/img/wdu-ijo.png" alt="Logo" className="max-h-10 w-auto object-contain" />
-            <span className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.3em] text-center opacity-40">Content Management System</span>
+            <span className="text-[8px] font-black text-emerald-600 dark:!text-emerald-300 uppercase tracking-[0.3em] text-center opacity-40">Content Management System</span>
           </Link>
-          <button onClick={() => setSidebarOpen(!isSidebarOpen)} className="p-2 border border-slate-100 dark:border-emerald-900/30 text-emerald-600 hover:bg-slate-50 transition-all">
+          <button onClick={() => setSidebarOpen(!isSidebarOpen)} className="p-2 border border-slate-100 dark:border-emerald-900/30 text-emerald-600 dark:!text-emerald-300 hover:bg-slate-50 dark:hover:bg-emerald-800/30 transition-all">
             <MaterialIcon name={isSidebarOpen ? 'close_fullscreen' : 'menu'} className="text-sm" />
           </button>
         </div>
@@ -126,11 +173,14 @@ export default function AdminLayout() {
         </nav>
 
         <div className="p-4 mt-auto border-t border-slate-50 dark:border-emerald-900/10 flex flex-col gap-1">
-          <button onClick={() => setShowFaq(true)} className="w-full flex items-center gap-4 text-slate-300 py-3 px-6 hover:text-emerald-600 transition-all text-[9px] font-black uppercase tracking-widest group">
+          <button onClick={() => setShowFaq(true)} className="w-full flex items-center gap-4 text-slate-600 dark:text-emerald-100/70 py-3 px-6 hover:text-emerald-600 dark:hover:!text-emerald-300 transition-all text-[9px] font-black uppercase tracking-widest group">
             <MaterialIcon name="help" className="text-sm" />
             {isSidebarOpen && <span>Bantuan</span>}
           </button>
-          <button onClick={handleLogout} className="w-full flex items-center gap-4 text-rose-300 py-3 px-6 hover:bg-rose-50 transition-all text-[9px] font-black uppercase tracking-widest group">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-4 text-rose-500 dark:text-rose-400 py-3 px-6 rounded-xl hover:bg-rose-500/15 dark:hover:bg-red-500/25 transition-all text-[9px] font-black uppercase tracking-widest group"
+          >
             <MaterialIcon name="power_settings_new" className="text-sm" />
             {isSidebarOpen && <span>Keluar</span>}
           </button>
@@ -167,14 +217,14 @@ export default function AdminLayout() {
       <main className="flex-1 flex flex-col min-w-0">
         <header className="bg-white/80 dark:bg-[#064e3b]/80 backdrop-blur-xl sticky top-0 z-40 px-8 py-4 flex justify-between items-center w-full border-b border-slate-200 dark:border-emerald-900/20">
           <div className="flex items-center gap-4">
-            <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 text-emerald-600"><MaterialIcon name="menu" /></button>
+            <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 text-emerald-600 dark:!text-emerald-300"><MaterialIcon name="menu" /></button>
             <h2 className="text-md font-black tracking-widest text-slate-900 dark:text-white uppercase">
               {getActiveNavName()}
             </h2>
           </div>
 
           <div className="flex items-center gap-2">
-            <button onClick={toggleTheme} className="p-3 text-slate-300 hover:text-emerald-600 transition-all"><MaterialIcon name={theme === 'light' ? 'dark_mode' : 'light_mode'} className="text-lg" /></button>
+            <button onClick={toggleTheme} className="p-3 text-slate-300 hover:text-emerald-600 dark:hover:!text-emerald-300 transition-all"><MaterialIcon name={theme === 'light' ? 'dark_mode' : 'light_mode'} className="text-lg" /></button>
             <div className="h-6 w-px bg-slate-100 dark:bg-emerald-900/30 mx-2" />
             <button onClick={() => setIsProfileOpen(!isProfileOpen)} className="flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-zinc-800/50 p-1 transition-all">
               <div className="text-right hidden sm:block">
@@ -192,6 +242,61 @@ export default function AdminLayout() {
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[100] bg-slate-900 text-white px-6 py-4 border-l-4 border-emerald-500 font-black text-[10px] uppercase tracking-widest shadow-2xl">
               {showNotification}
             </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showFaq && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowFaq(false)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
+              <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="bg-surface-container-lowest dark:bg-emerald-950 w-full max-w-2xl relative z-10 rounded-[2rem] shadow-2xl overflow-hidden border border-emerald-500/10 flex flex-col max-h-[85vh]">
+                <div className="p-8 pb-4 border-b border-surface-container-high dark:border-emerald-900/20 flex justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+                      <MaterialIcon name="help" className="text-emerald-600 dark:!text-emerald-400 text-xl" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-extrabold text-on-surface dark:text-white">Bantuan</h3>
+                      <p className="text-xs text-slate-400 dark:text-emerald-200/50 font-medium">Panduan Penggunaan</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setShowFaq(false)} className="p-2 rounded-xl text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:text-rose-600 dark:hover:text-rose-400 transition-all">
+                    <MaterialIcon name="close" className="text-xl" />
+                  </button>
+                </div>
+
+                <div className="px-8 pt-4">
+                  <button className="px-4 py-2 rounded-xl text-xs font-extrabold transition-all bg-emerald-600 text-white shadow-lg">
+                    <MaterialIcon name="quiz" className="text-sm mr-1 align-text-bottom" /> FAQ
+                  </button>
+                </div>
+
+                <div className="p-6 overflow-y-auto flex-1">
+                  <div className="space-y-3">
+                    {faqItems.map((item, index) => (
+                      <div key={index} className="bg-surface-container-low/30 dark:bg-emerald-900/10 rounded-xl border border-surface-container-high dark:border-emerald-900/20 overflow-hidden">
+                        <button
+                          onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
+                          className="w-full flex items-center justify-between p-4 text-left hover:bg-surface-container-low/50 dark:hover:bg-emerald-900/20 transition-all"
+                        >
+                          <span className="text-sm font-extrabold text-on-surface dark:text-white pr-4">{item.question}</span>
+                          <MaterialIcon name={openFaqIndex === index ? 'expand_less' : 'expand_more'} className={`text-slate-400 transition-transform ${openFaqIndex === index ? 'rotate-180' : ''}`} />
+                        </button>
+                        <AnimatePresence>
+                          {openFaqIndex === index && (
+                            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                              <div className="p-4 pt-2 border-t border-surface-container-high dark:border-emerald-900/20">
+                                <p className="text-sm text-slate-600 dark:text-emerald-200/70 leading-relaxed">{item.answer}</p>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            </div>
           )}
         </AnimatePresence>
       </main>
