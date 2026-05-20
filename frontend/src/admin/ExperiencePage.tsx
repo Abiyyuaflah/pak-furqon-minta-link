@@ -12,7 +12,7 @@ interface Project {
   year: number;
   description: string | null;
   imageUrl: string | null;
-  isActive: boolean;
+  isHighlight: boolean;
   category: string;
 }
 
@@ -27,7 +27,7 @@ export default function ExperiencePage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [formData, setFormData] = useState<Partial<Project>>({
-    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isActive: true
+    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -67,7 +67,7 @@ export default function ExperiencePage() {
     } else {
       setEditingProject(null);
       setFormData({
-        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isActive: true
+        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
       });
     }
     setIsDrawerOpen(true);
@@ -76,6 +76,9 @@ export default function ExperiencePage() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
     setEditingProject(null);
+    setFormData({
+      title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

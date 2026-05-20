@@ -68,6 +68,25 @@ router.post('/batch', verifyAdmin, async (req, res) => {
   }
 });
 
+// Bulk upsert configs
+router.post('/bulk', verifyAdmin, async (req, res) => {
+  try {
+    const entries = Object.entries(req.body);
+    await Promise.all(
+      entries.map(([key, value]) =>
+        prisma.siteConfig.upsert({
+          where: { key },
+          update: { value: String(value) },
+          create: { key, value: String(value) },
+        })
+      )
+    );
+    res.json({ success: true, count: entries.length });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Delete config by key (and delete file if it's a file path)
 router.delete('/:key', verifyAdmin, async (req, res) => {
   try {
