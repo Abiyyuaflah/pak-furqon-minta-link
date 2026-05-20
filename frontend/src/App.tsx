@@ -6,7 +6,8 @@ import AboutPage from './pages/AboutPage';
 import ServicesPage from './pages/ServicesPage';
 import ExperiencePage from './pages/ExperiencePage';
 import ContactPage from './pages/ContactPage';
-import DynamicPage from './pages/DynamicPage';
+import NewsPage from './pages/NewsPage';
+import ArticlePage from './pages/ArticlePage';
 import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './components/AdminLayout';
 import ScrollToTop from './components/ScrollToTop';
@@ -42,6 +43,8 @@ function App() {
           <Route path="/tentang-kami" element={<AboutPage />} />
           <Route path="/layanan" element={<ServicesPage />} />
           <Route path="/pengalaman" element={<ExperiencePage />} />
+          <Route path="/berita" element={<NewsPage />} />
+          <Route path="/berita/:slug" element={<ArticlePage />} />
           <Route path="/kontak" element={<ContactPage />} />
           <Route path="/:slug" element={<DynamicPage />} />
         </Route>
