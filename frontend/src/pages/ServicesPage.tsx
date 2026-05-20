@@ -29,7 +29,7 @@ const ServicesPage = () => {
 
   useEffect(() => {
     api.get('/pages/public/layanan').then(res => setCms(res.data?.sections || {})).catch(() => {});
-    api.get('/services/public').then(res => setServices(res.data.filter((s: Service) => s.isActive))).catch(() => {});
+    api.get('/services/public').then(res => setServices(res.data)).catch(() => {});
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;

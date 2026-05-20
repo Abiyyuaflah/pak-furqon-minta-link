@@ -7,7 +7,6 @@ import Counter from '../components/Counter';
 import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
-import { DUMMY_ARTICLES } from './NewsPage';
 
 interface Service {
   id: string;
@@ -29,6 +28,7 @@ const HomePage = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const [currentNewsIndex, setCurrentNewsIndex] = useState(0);
+  const [newsArticles, setNewsArticles] = useState<any[]>([]);
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [zoomedImage, setZoomedImage] = useState<number | null>(null);
   const [zoomedLogo, setZoomedLogo] = useState<number | null>(null);
@@ -67,6 +67,13 @@ const HomePage = () => {
           if (JSON.stringify(prev) === JSON.stringify(res.data)) return prev;
           return res.data;
         });
+      })
+      .catch(() => { });
+    
+    // Fetch latest articles
+    api.get('/public/articles?limit=6')
+      .then((res: any) => {
+        setNewsArticles(res.data.articles || []);
       })
       .catch(() => { });
   }, []);
@@ -234,8 +241,6 @@ const HomePage = () => {
       year: 'numeric'
     });
   };
-
-  const newsArticles = DUMMY_ARTICLES;
 
   // Initialize news slider position
   useEffect(() => {
