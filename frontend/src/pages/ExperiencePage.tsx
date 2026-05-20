@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import api from '../services/api';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface Project {
     id: string;
@@ -60,7 +61,7 @@ const ExperiencePage: React.FC = () => {
 
     useEffect(() => {
         api.get('/pages/public/pengalaman').then(res => setCms(res.data?.sections || {})).catch(() => {});
-        api.get('/projects').then(res => setProjects(res.data)).catch(() => {});
+        api.get('/projects/public').then(res => setProjects(res.data)).catch(() => {});
     }, []);
 
     // Prepare Hero Data
@@ -91,35 +92,24 @@ const ExperiencePage: React.FC = () => {
         }
     }, [years, activeYear]);
 
-    useEffect(() => {
-        const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add("active");
-                }
-            });
-        }, { threshold: 0.1 });
-        reveals.forEach(reveal => observer.observe(reveal));
-        return () => observer.disconnect();
-    }, [projects, groupedData, activeYear, cms]);
+    useScrollReveal([groupedData, activeYear]);
 
     return (
 
-        <div className="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+        <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased">
             <main>
                 {/* Hero Section */}
                 <Hero data={heroProps} />
 
-                <section className="py-16 bg-gray-50" id="experience">
-                    <div className="max-w-7xl mx-auto px-8">
+                <section className="py-32 bg-slate-50" id="experience">
+                    <div className="max-w-7xl mx-auto px-6 md:px-8">
 
                         {/* Title */}
-                        <div className="text-center max-w-3xl mx-auto mb-8">
-                            <h2 className="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">
+                        <div className="text-center max-w-3xl mx-auto mb-16">
+                            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight leading-tight">
                                 {get('experience_title', 'Collaboration Experience')}
                             </h2>
-                            <p className="text-lg text-gray-600">
+                            <p className="text-lg text-slate-600">
                                 {get('experience_subtitle', 'Perjalanan kolaborasi kami bersama berbagai institusi terpercaya.')}
                             </p>
                         </div>
@@ -130,9 +120,9 @@ const ExperiencePage: React.FC = () => {
                                 <button
                                     key={year}
                                     onClick={() => setActiveYear(year)}
-                                    className={`px-8 py-3 rounded-2xl font-bold transition-all duration-300 ${activeYear === year
-                                        ? "bg-[#1a3d1c] text-white shadow-xl scale-105"
-                                        : "bg-white text-slate-500 hover:bg-emerald-50 hover:text-[#1a3d1c] border border-slate-100 shadow-sm"
+                                    className={`px-8 py-3 rounded-xl font-bold transition-all duration-300 ${activeYear === year
+                                        ? "bg-emerald-600 text-white shadow-xl scale-105"
+                                        : "bg-white text-slate-500 hover:bg-emerald-50 hover:text-emerald-600 border border-slate-100 shadow-sm"
                                         }`}
                                 >
                                     {year}
@@ -161,14 +151,14 @@ const ExperiencePage: React.FC = () => {
                     </div>
                 </section>
                 {/* Commitment Section (Refined) */}
-                <section className="w-full bg-white overflow-hidden">
+                <section className="w-full overflow-hidden">
 
                     <div className="relative w-full grid md:grid-cols-2 items-center">
 
                         {/* TEXT */}
-                        <div className="max-w-7xl mx-auto px-4 md:px-8 z-10 pr-0 md:pr-16">
+                        <div className="max-w-7xl mx-auto px-6 md:px-8 z-10 pr-0 md:pr-16">
                             <div 
-                                className="text-xl md:text-2xl text-gray-700 leading-relaxed font-medium space-y-4"
+                                className="text-lg text-slate-600 leading-relaxed font-medium space-y-4"
                                 dangerouslySetInnerHTML={{ __html: get('commitment_body', 'Dengan komitmen yang kuat terhadap inovasi dan keakuratan data, Wahana Data Utama siap menjadi mitra terpercaya bagi bisnis dan organisasi dalam mengambil keputusan berbasis informasi. Di era digital yang semakin kompleks, kami terus berinovasi dengan teknologi terkini untuk menghadirkan solusi yang relevan, akurat, dan berdampak nyata.') }}
                             />
                         </div>

@@ -195,15 +195,24 @@ export default function ClientsPage() {
                     <MaterialIcon name="close" />
                   </button>
                 </div>
-                <form onSubmit={handleSubmit} className="space-y-8">
-                  <div className="space-y-2">
-                    <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Nama Partner / Klien</label>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Kategori</label>
+                  <input
+                    required
+                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
+                    value={formData.category || ''}
+                    onChange={e => setFormData({...formData, category: e.target.value})}
+                    placeholder="cth: utama, teknologi, pendidikan"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-400 dark:text-zinc-500">Logo URL</label>
+                  <div className="relative flex gap-2">
                     <input 
                       required
-                      placeholder="Contoh: PT. Teknologi Indonesia"
-                      className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all dark:text-white"
-                      value={formData.name}
-                      onChange={e => setFormData({...formData, name: e.target.value})}
+                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
+                      value={formData.logo || ''}
+                      onChange={e => setFormData({...formData, logo: e.target.value})}
                     />
                   </div>
                   <div className="space-y-2">
@@ -279,7 +288,7 @@ export default function ClientsPage() {
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
         onSelect={(url) => {
-          setFormData(prev => ({ ...prev, logo: url }));
+          setFormData(p => ({ ...p, logo: url }));
           setIsPickerOpen(false);
         }}
       />
