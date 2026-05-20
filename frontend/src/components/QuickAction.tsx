@@ -9,7 +9,7 @@ interface QuickActionProps {
 
 const menuItems = [
   { label: 'New Project', icon: 'add_circle', action: 'onNewProject' },
-  { label: 'New Service', icon: 'miscellaneous_services', action: 'onNewService' },
+  { label: 'New Service', icon: 'handshake', action: 'onNewService' },
   { label: 'Upload Media', icon: 'cloud_upload', action: 'onUploadMedia' },
 ];
 
