@@ -163,7 +163,7 @@ export default function ProfilePage() {
             <button 
               onClick={handleSave}
               disabled={isSaving}
-              className="gradient-btn text-white px-8 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-70 disabled:hover:scale-100"
+              className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-70 disabled:hover:scale-100"
             >
               {isSaving ? (
                 <>

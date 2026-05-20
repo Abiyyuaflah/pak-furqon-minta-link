@@ -24,7 +24,7 @@ router.get('/public/:slug', async (req, res) => {
   }
   
   if (!page || !page.isPublished) {
-    return res.status(404).json({ error: 'Page not found' });
+    return res.json({ slug, sections: {}, isPublished: false });
   }
   
   res.json(page);

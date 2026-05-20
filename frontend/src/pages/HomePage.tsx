@@ -1,8 +1,9 @@
-import { useRef, useEffect, useState, useMemo } from 'react';
+import { useRef, useEffect, useState, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import Counter from '../components/Counter';
-import api from '../utils/api';
+import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
 
@@ -23,6 +24,11 @@ const HomePage = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const [galleries, setGalleries] = useState<Gallery[]>([]);
+  const [zoomedImage, setZoomedImage] = useState<number | null>(null);
+  const [zoomedLogo, setZoomedLogo] = useState<number | null>(null);
+
+  const handleCloseZoom = useCallback(() => setZoomedImage(null), []);
+  const handleCloseLogo = useCallback(() => setZoomedLogo(null), []);
 
   // Fetch CMS content for home page
   useEffect(() => {
@@ -88,6 +94,19 @@ const HomePage = () => {
       return () => clearInterval(interval);
     }
   }, []);
+
+  // ESC key to close zoom
+  useEffect(() => {
+    if (zoomedImage === null && zoomedLogo === null) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setZoomedImage(null);
+        setZoomedLogo(null);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [zoomedImage, zoomedLogo]);
 
   useEffect(() => {
     if (gallerySliderRef.current && galleries.length > 0 && !galleryInitialized.current) {
@@ -193,7 +212,7 @@ const HomePage = () => {
 
 
   return (
-    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased">
+    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased relative">
       {/* 1. Hero Section */}
       <Hero data={heroProps} isHome={true} />
 
@@ -208,7 +227,7 @@ const HomePage = () => {
               <p className="text-lg text-slate-600 font-medium">{cms('services_subtitle', 'Kami merancang layanan yang adaptif untuk tantangan industri digital saat ini.')}</p>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4" id="services-grid">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
             {displayServices.map((service, i) => (
               <div
                 key={i}
@@ -238,7 +257,7 @@ const HomePage = () => {
                 <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">
                   {service.title}
                 </h3>
-                <div className="w-12 h-[3px] bg-emerald-600 rounded-full mb-8 opacity-40"></div>
+                <div className="w-12 h-[3px] bg-emerald-500 rounded-full mb-8 opacity-40"></div>
                 <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
                   {('shortDescription' in service) ? service.shortDescription : (service as any).desc}
                 </p>
@@ -305,20 +324,81 @@ const HomePage = () => {
                 <div className="w-full text-center py-12 text-white/40 font-medium italic border-2 border-dashed border-white/10 rounded-3xl">
                   Belum ada klien yang ditampilkan. Silakan atur di CMS.
                 </div>
-              )}
+              ))}
             </div>
-            {clients.length > 0 && (
-              <>
-                <button className="absolute top-1/2 left-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handlePrev}>
-                  <span className="material-symbols-outlined">arrow_back</span>
-                </button>
-                <button className="absolute top-1/2 right-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handleNext}>
-                  <span className="material-symbols-outlined">arrow_forward</span>
-                </button>
-              </>
-            )}
+            <button className="absolute top-1/2 left-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handlePrev}>
+              <span className="material-symbols-outlined">arrow_back</span>
+            </button>
+            <button className="absolute top-1/2 right-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handleNext}>
+              <span className="material-symbols-outlined">arrow_forward</span>
+            </button>
           </div>
         </div>
+
+        {/* Logo Full Screen Zoom */}
+        <AnimatePresence>
+          {zoomedLogo !== null && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+              onClick={handleCloseLogo}
+            >
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                className="relative max-w-3xl w-full max-h-[90vh] flex flex-col items-center"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  onClick={handleCloseLogo}
+                  className="absolute -top-14 right-0 p-2 text-white/70 hover:text-white transition-colors z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">close</span>
+                </button>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomedLogo((zoomedLogo! - 1 + clients.length) % clients.length);
+                  }}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">chevron_left</span>
+                </button>
+
+                <motion.img
+                  key={zoomedLogo}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.3 }}
+                  src={clients[zoomedLogo]?.logo || ''}
+                  alt={clients[zoomedLogo]?.name || ''}
+                  className="max-h-[70vh] w-auto max-w-full object-contain bg-white rounded-2xl p-8"
+                />
+
+                <p className="mt-4 text-white/80 text-lg font-medium text-center">
+                  {clients[zoomedLogo]?.name || ''}
+                </p>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomedLogo((zoomedLogo! + 1) % clients.length);
+                  }}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">chevron_right</span>
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
       {/* 5. Gallery Section */}
       <section className="py-32 bg-white" id="gallery">
@@ -329,7 +409,7 @@ const HomePage = () => {
             </h2>
           </div>
 
-          <div className="relative group reveal-up delay-100">
+          <div className="relative group">
             <button
               onClick={() => scrollGallery('left')}
               className="absolute top-1/2 -left-6 md:-left-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
@@ -340,7 +420,7 @@ const HomePage = () => {
             <div
               ref={gallerySliderRef}
               id="gallery-slider"
-              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory"
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-12 snap-x snap-mandatory relative"
             >
               {galleries.length > 0 ? (
                 [...galleries, ...galleries, ...galleries].map((item, index) => (
@@ -348,13 +428,23 @@ const HomePage = () => {
                     key={index}
                     className="flex-none w-full md:w-[calc(33.333%-16px)] snap-start"
                   >
-                    <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-lg border border-slate-100 group/item">
+                    <div
+                      onClick={() => setZoomedImage(index % galleries.length)}
+                      className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-lg border border-slate-100 group/item cursor-pointer"
+                    >
                       <img
                         src={item.imageUrl}
                         alt={item.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-110"
                         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                       />
+                      <div className="absolute top-3 right-3 opacity-0 group-hover/item:opacity-100 transition-all duration-300 translate-x-2 group-hover/item:translate-x-0">
+                        <div className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-white hover:scale-110 transition-all">
+                          <span className="material-symbols-outlined text-2xl text-slate-800">
+                            zoom_in
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))
@@ -398,6 +488,67 @@ const HomePage = () => {
             ))}
           </div>
         </div>
+
+        {/* Zoom Lightbox */}
+        <AnimatePresence>
+          {zoomedImage !== null && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+              onClick={handleCloseZoom}
+            >
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                className="relative max-w-5xl w-full max-h-[90vh]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  onClick={handleCloseZoom}
+                  className="absolute -top-14 right-0 p-2 text-white/70 hover:text-white transition-colors z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">close</span>
+                </button>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomedImage((zoomedImage! - 1 + galleries.length) % galleries.length);
+                  }}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">chevron_left</span>
+                </button>
+
+                <motion.img
+                  key={zoomedImage}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
+                  transition={{ duration: 0.3 }}
+                  src={galleries[zoomedImage]?.imageUrl || ''}
+                  alt={galleries[zoomedImage]?.title || ''}
+                  className="w-full h-[80vh] object-contain rounded-2xl"
+                />
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomedImage((zoomedImage! + 1) % galleries.length);
+                  }}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                >
+                  <span className="material-symbols-outlined text-3xl">chevron_right</span>
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
       <Footer />
     </div>
