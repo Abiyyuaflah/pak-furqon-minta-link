@@ -99,7 +99,6 @@ export default function HalamanPage() {
   const [activeField, setActiveField] = useState<string | null>(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [newPageData, setNewPageData] = useState({ title: '', slug: '' });
-  const [isDeleting, setIsDeleting] = useState<string | null>(null);
 
   useEffect(() => { fetchPages(); }, []);
 
@@ -137,6 +136,7 @@ export default function HalamanPage() {
     if (meta) {
       meta.fields.forEach(f => { initial[f.key] = page.sections?.[f.key] || ''; });
     } else {
+      // Default fields for generic pages
       initial['content'] = page.sections?.['content'] || '';
     }
     
@@ -245,7 +245,7 @@ export default function HalamanPage() {
     ...pages.filter(p => !INITIAL_PAGES.find(ip => ip.slug === p.slug))
   ];
 
-  const getGroupedFields = (slug: string): Record<string, PageField[]> => {
+  const getGroupedFields = (slug: string): Record<string, { key: string; label: string; type: string; placeholder?: string; group: string }[]> => {
     const meta = PAGE_META[slug];
     if (!meta) {
       return {
@@ -265,7 +265,7 @@ export default function HalamanPage() {
     <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
       <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-6 rounded-xl border border-slate-100 dark:border-emerald-900/10 shadow-sm">
         <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-widest uppercase">Halaman</h1>
-        <button onClick={() => setToast('Segera hadir')} className="bg-emerald-600 text-white px-5 py-2 rounded-lg font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Baru</button>
+        <button onClick={() => setIsNewModalOpen(true)} className="bg-emerald-600 text-white px-5 py-2 rounded-none font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all">Baru</button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10">

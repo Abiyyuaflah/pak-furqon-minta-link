@@ -4,7 +4,16 @@ import { verifyAdmin } from '../middleware/auth';
 
 const router = Router();
 
-router.get('/', async (req, res) => {
+// Public: Get all active services
+router.get('/public', async (req, res) => {
+  const services = await prisma.service.findMany({
+    where: { isActive: true },
+    orderBy: { order: 'asc' },
+  });
+  res.json(services);
+});
+
+router.get('/', verifyAdmin, async (req, res) => {
   const services = await prisma.service.findMany({
     where: req.query.active === 'true' ? { isActive: true } : undefined,
     orderBy: { order: 'asc' },

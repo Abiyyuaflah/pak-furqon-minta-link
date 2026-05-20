@@ -8,7 +8,7 @@ import { logActivity } from '../utils/activityLogger';
 interface Service {
   id: string;
   title: string;
-  description: string;
+  shortDescription: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -29,7 +29,7 @@ export default function ServicesPage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [formData, setFormData] = useState<Partial<Service>>({
-    title: '', description: '', icon: 'analytics', isActive: true
+    title: '', shortDescription: '', icon: 'analytics', isActive: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -62,7 +62,7 @@ export default function ServicesPage() {
       setFormData(service);
     } else {
       setEditingService(null);
-      setFormData({ title: '', description: '', icon: 'analytics', isActive: true });
+      setFormData({ title: '', shortDescription: '', icon: 'analytics', isActive: true });
     }
     setIsDrawerOpen(true);
   };
@@ -70,6 +70,7 @@ export default function ServicesPage() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
     setEditingService(null);
+    setFormData({ title: '', shortDescription: '', icon: 'analytics', isActive: true });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -171,10 +172,7 @@ export default function ServicesPage() {
             </div>
              
             <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase mb-2 group-hover:text-emerald-600 transition-colors">{service.title}</h3>
-            <div 
-              className="text-[10px] font-medium leading-relaxed text-slate-400 dark:text-emerald-100/30 line-clamp-2 mb-6"
-              dangerouslySetInnerHTML={{ __html: service.description }}
-            />
+            <p className="text-[10px] font-medium leading-relaxed text-slate-400 dark:text-emerald-100/30 line-clamp-2 mb-6">{service.shortDescription}</p>
              
             <div className="mt-auto pt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity">
               <div className="flex items-center gap-2">
@@ -220,13 +218,8 @@ export default function ServicesPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Detail Deskripsi</label>
-                  <div className="border border-slate-100 dark:border-emerald-900/20 focus-within:border-emerald-600 transition-all">
-                    <TiptapEditor 
-                      content={formData.description || ''} 
-                      onChange={val => setFormData({...formData, description: val})} 
-                    />
-                  </div>
+                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Deskripsi</label>
+                  <textarea required rows={5} placeholder="..." className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-4 py-3 text-xs font-medium outline-none resize-none" value={formData.shortDescription} onChange={e => setFormData({...formData, shortDescription: e.target.value})} />
                 </div>
 
                 <div className="p-6 bg-slate-50 dark:bg-emerald-900/5 border border-slate-100 dark:border-emerald-900/10 flex items-center justify-between">

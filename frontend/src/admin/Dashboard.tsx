@@ -30,8 +30,6 @@ interface RecentMessage {
   isRead: boolean;
 }
 
-const STORAGE_KEY = 'wdu_admin_media';
-
 const AnimatedCounter = ({ value, suffix = '' }: { value: number; suffix?: string }) => {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
@@ -84,25 +82,26 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [projectsRes, servicesRes, messagesRes, partnersRes] = await Promise.allSettled([
+      const [projectsRes, servicesRes, messagesRes, partnersRes, mediaRes] = await Promise.allSettled([
         api.get('/projects'),
         api.get('/services'),
         api.get('/contact/messages'),
         api.get('/partners'),
+        api.get('/media?limit=100'),
       ]);
 
       const services = servicesRes.status === 'fulfilled' ? servicesRes.value.data : [];
       const messages = messagesRes.status === 'fulfilled' ? messagesRes.value.data : [];
       const partners = partnersRes.status === 'fulfilled' ? partnersRes.value.data : [];
-      const storedMedia = localStorage.getItem(STORAGE_KEY);
-      const mediaCount = storedMedia ? JSON.parse(storedMedia).length : 6;
+      const allMedia = mediaRes.status === 'fulfilled' ? mediaRes.value.data : [];
+      const mediaCount = allMedia.length;
 
       setStats({
         totalPartners: partners.length || 17,
         activeServices: Array.isArray(services) ? services.filter((s: any) => s.isActive).length : 0,
         unreadMessages: Array.isArray(messages) ? messages.filter((m: any) => !m.isRead).length : 0,
         mediaAssets: mediaCount,
-        growth: { partners: 12, services: 5, messages: 18 },
+        growth: { partners: partners.length || 0, services: services.length || 0, messages: messages.length || 0 },
       });
 
       setRecentMessages(messages.slice(0, 5));
