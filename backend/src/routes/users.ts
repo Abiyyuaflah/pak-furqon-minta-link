@@ -118,6 +118,41 @@ const updatedUser = await prisma.user.update({
   }
 });
 
+// PUT update own profile (for ProfilePage - allows password change)
+router.put('/me/profile', verifyAuth, async (req: any, res: any) => {
+  const { userId } = req.user;
+  const { name, email, currentPassword, newPassword } = req.body;
+
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const data: any = {};
+    if (name) data.name = name;
+    if (email && email !== user.email) {
+      const exists = await prisma.user.findUnique({ where: { email } });
+      if (exists) return res.status(400).json({ error: 'Email already exists' });
+      data.email = email;
+    }
+    if (newPassword) {
+      if (!currentPassword) return res.status(400).json({ error: 'Current password is required' });
+      const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+      if (!valid) return res.status(400).json({ error: 'Current password is incorrect' });
+      data.passwordHash = await bcrypt.hash(newPassword, 10);
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data,
+      select: { id: true, email: true, name: true, role: true, avatarUrl: true },
+    });
+    res.json(updated);
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // DELETE user
 router.delete('/:id', verifySuperAdmin, async (req: any, res: any) => {
   const { id } = req.params;

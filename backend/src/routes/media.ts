@@ -45,7 +45,8 @@ router.post('/upload', verifyAdmin, uploadGallery.single('file'), async (req: Re
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const fileUrl = `/uploads/gallery/${req.file.filename}`;
+    const baseUrl = process.env.BASE_URL || 'http://localhost:3001';
+    const fileUrl = `${baseUrl}/uploads/gallery/${req.file.filename}`;
 
     const media = await prisma.media.create({
       data: {

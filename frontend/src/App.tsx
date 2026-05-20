@@ -46,6 +46,7 @@ function App() {
           <Route path="/berita" element={<NewsPage />} />
           <Route path="/berita/:slug" element={<ArticlePage />} />
           <Route path="/kontak" element={<ContactPage />} />
+          <Route path="/:slug" element={<DynamicPage />} />
         </Route>
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminLayout />}>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo, Fragment } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
@@ -29,8 +29,6 @@ interface RecentMessage {
   createdAt: string;
   isRead: boolean;
 }
-
-const STORAGE_KEY = 'wdu_admin_media';
 
 const AnimatedCounter = ({ value, suffix = '' }: { value: number; suffix?: string }) => {
   const [count, setCount] = useState(0);
@@ -84,25 +82,26 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [projectsRes, servicesRes, messagesRes, partnersRes] = await Promise.allSettled([
+      const [projectsRes, servicesRes, messagesRes, partnersRes, mediaRes] = await Promise.allSettled([
         api.get('/projects'),
         api.get('/services'),
         api.get('/contact/messages'),
         api.get('/partners'),
+        api.get('/media?limit=100'),
       ]);
 
       const services = servicesRes.status === 'fulfilled' ? servicesRes.value.data : [];
       const messages = messagesRes.status === 'fulfilled' ? messagesRes.value.data : [];
       const partners = partnersRes.status === 'fulfilled' ? partnersRes.value.data : [];
-      const storedMedia = localStorage.getItem(STORAGE_KEY);
-      const mediaCount = storedMedia ? JSON.parse(storedMedia).length : 6;
+      const allMedia = mediaRes.status === 'fulfilled' ? mediaRes.value.data : [];
+      const mediaCount = allMedia.length;
 
       setStats({
         totalPartners: partners.length || 17,
         activeServices: Array.isArray(services) ? services.filter((s: any) => s.isActive).length : 0,
         unreadMessages: Array.isArray(messages) ? messages.filter((m: any) => !m.isRead).length : 0,
         mediaAssets: mediaCount,
-        growth: { partners: 12, services: 5, messages: 18 },
+        growth: { partners: partners.length || 0, services: services.length || 0, messages: messages.length || 0 },
       });
 
       setRecentMessages(messages.slice(0, 5));
@@ -153,6 +152,12 @@ export default function Dashboard() {
     orange: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-600', iconBg: 'bg-orange-500/10' },
   };
 
+  const messagesSorted = useMemo(() => {
+    return [...recentMessages].sort((a, b) => (a.isRead === b.isRead ? 0 : a.isRead ? 1 : -1));
+  }, [recentMessages]);
+
+  const firstReadIdx = useMemo(() => messagesSorted.findIndex(m => m.isRead), [messagesSorted]);
+
   return (
     <div className="pb-12 space-y-8 font-body">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -164,10 +169,10 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.05 }}
-              className="bg-white dark:bg-emerald-950/40 p-6 rounded-xl border border-slate-100 dark:border-emerald-900/20 shadow-sm"
+              className="bg-white dark:bg-emerald-950/40 p-6 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm"
             >
               <div className="flex justify-between items-start mb-4">
-                <div className={`w-10 h-10 rounded-lg ${c.iconBg} flex items-center justify-center ${c.text}`}>
+                <div                 className={`w-10 h-10 rounded-xl ${c.iconBg} flex items-center justify-center ${c.text}`}>
                   <span className="material-symbols-outlined text-lg font-bold">{card.icon}</span>
                 </div>
               </div>
@@ -181,7 +186,7 @@ export default function Dashboard() {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/40 p-8 rounded-xl border border-slate-100 dark:border-emerald-900/20 shadow-sm">
+        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/40 p-8 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm">
           <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-8">Aktivitas Sistem</h2>
           <div className="h-64 w-full relative">
             <div className="absolute inset-0 flex flex-col justify-between py-2 text-[8px] font-black text-slate-200 dark:text-emerald-100/5 tracking-widest z-0">
@@ -200,22 +205,17 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-emerald-950/20 p-6 rounded-xl border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
+        <div className="bg-white dark:bg-emerald-950/20 p-6 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
           <h2 className="text-sm font-black text-slate-900 dark:text-white tracking-tight mb-6">Log Terbaru</h2>
           <div className="space-y-3 flex-1 overflow-y-auto">
-            {activityLogs.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 opacity-20">
-                <span className="material-symbols-outlined text-3xl mb-2">history</span>
-                <p className="text-[10px] font-black uppercase tracking-widest">Belum ada aktivitas</p>
-              </div>
-            ) : activityLogs.slice(0, 5).map((log) => (
-              <div key={log.id} className="flex gap-3 p-2 rounded-none hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-all border border-transparent">
-                <div className={`w-7 h-7 rounded-none flex items-center justify-center flex-shrink-0 ${getActivityColor(log.type)}`}>
+            {activityLogs.slice(0, 5).map((log) => (
+              <div key={log.id} className="flex gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-all border border-transparent">
+                <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${getActivityColor(log.type)}`}>
                   <span className="material-symbols-outlined text-sm font-bold">{getActivityIcon(log.type)}</span>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-extrabold text-slate-900 dark:text-white truncate">{log.actor}</p>
-                  <p className="text-[9px] text-slate-500 dark:text-emerald-100/30 font-medium mt-0.5">{log.action} {log.target}</p>
+                  <p className="text-[9px] text-slate-500 dark:text-emerald-100/30 font-medium mt-0.5">{log.action}</p>
                 </div>
               </div>
             ))}
@@ -224,39 +224,46 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/20 rounded-xl overflow-hidden border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
+        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/20 rounded-2xl overflow-hidden border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
           <div className="p-6 flex justify-between items-center bg-slate-50/20 dark:bg-emerald-900/5">
-            <h2 className="text-md font-black text-slate-900 dark:text-white tracking-tight">Pesan</h2>
-            <Link to="/admin/messages" className="text-emerald-600 text-[8px] font-black uppercase tracking-widest hover:underline">Semua</Link>
+             <h2 className="text-md font-black text-slate-900 dark:text-white tracking-tight">Pesan</h2>
+             <Link to="/admin/messages" className="px-4 py-2 bg-emerald-600 text-white dark:bg-emerald-700 text-xs font-extrabold uppercase tracking-wider rounded-lg hover:bg-emerald-700 dark:hover:bg-emerald-600 transition-all shadow-sm">Semua</Link>
           </div>
           <table className="w-full">
             <tbody className="divide-y divide-slate-50 dark:divide-emerald-900/10">
-              {recentMessages.map((msg) => (
-                <tr key={msg.id} className="hover:bg-slate-50/20 dark:hover:bg-emerald-900/5 transition-colors cursor-pointer" onClick={() => setSelectedMessage(msg)}>
+              {messagesSorted.map((msg, i) => (
+                <Fragment key={msg.id}>
+                  {i === firstReadIdx && firstReadIdx > 0 && (
+                    <tr className="border-t-2 border-emerald-100 dark:border-zinc-700">
+                      <td colSpan={3} className="text-[8px] font-black uppercase tracking-widest text-emerald-400 dark:text-zinc-500 px-6 py-2">— Sudah Dibaca —</td>
+                    </tr>
+                  )}
+                <tr className="transition-all duration-200 cursor-pointer border-l-4 border-transparent hover:border-emerald-500 dark:hover:border-emerald-400 hover:bg-slate-100 dark:hover:bg-zinc-800/60 hover:shadow-sm" onClick={() => setSelectedMessage(msg)}>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[9px] font-black ${!msg.isRead ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-300'}`}>
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[9px] font-black shadow-sm ${!msg.isRead ? 'bg-emerald-600 text-white dark:bg-emerald-600' : 'bg-slate-50 text-slate-300 dark:bg-zinc-600 dark:text-white'}`}>
                         {msg.name?.charAt(0) || '?'}
                       </div>
                       <div>
-                        <p className={`text-xs font-black ${!msg.isRead ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-emerald-100/70'}`}>{msg.name}</p>
-                        <p className={`text-[9px] font-bold ${!msg.isRead ? 'text-slate-400 dark:text-emerald-100/50' : 'text-slate-300 dark:text-emerald-100/20'}`}>{msg.email}</p>
+                        <p className="text-xs font-black text-slate-900 dark:text-white">{msg.name}</p>
+                        <p className="text-[9px] text-slate-300 dark:text-zinc-400 font-bold">{msg.email}</p>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 hidden sm:table-cell">
-                    <p className={`text-xs font-bold truncate max-w-[200px] ${!msg.isRead ? 'text-slate-800 dark:text-white' : 'text-slate-600 dark:text-emerald-100/40'}`}>{msg.subject || '-'}</p>
+                     <p className="text-xs font-bold text-slate-600 dark:text-zinc-400 truncate max-w-[200px]">{msg.subject || '-'}</p>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <span className="material-symbols-outlined text-sm text-slate-400 dark:text-emerald-100/30">chevron_right</span>
                   </td>
                 </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="bg-emerald-600 p-6 rounded-xl text-white flex flex-col shadow-xl relative overflow-hidden">
+        <div className="bg-emerald-600 p-6 rounded-2xl text-white flex flex-col shadow-xl relative overflow-hidden">
           <div className="relative z-10 flex flex-col h-full">
             <h2 className="text-lg font-black tracking-tight mb-6">Aksi</h2>
             <div className="space-y-2">
@@ -265,7 +272,7 @@ export default function Dashboard() {
                 { title: 'Layanan', path: '/admin/services', icon: 'handshake' },
                 { title: 'Portofolio', path: '/admin/experience', icon: 'work' },
               ].map(action => (
-                <button key={action.title} onClick={() => navigate(action.path)} className="w-full flex items-center justify-between border border-white/10 p-3 rounded-lg transition-all hover:bg-white/5">
+                <button key={action.title} onClick={() => navigate(action.path)} className="w-full flex items-center justify-between border border-white/10 p-3 rounded-xl transition-all hover:bg-white/5">
                   <span className="font-extrabold text-xs tracking-tight uppercase">{action.title}</span>
                   <span className="material-symbols-outlined text-md">{action.icon}</span>
                 </button>
@@ -331,7 +338,7 @@ export default function Dashboard() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[110] bg-slate-900 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3 border border-white/10 font-extrabold text-xs">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[110] bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10 font-extrabold text-xs">
             <span className="material-symbols-outlined text-emerald-400 font-bold text-sm">check_circle</span>
             {toast}
           </motion.div>

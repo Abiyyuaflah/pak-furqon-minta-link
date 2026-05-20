@@ -167,14 +167,14 @@ export default function GalleryPage() {
             <div className="absolute top-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 z-20">
               <button 
                 onClick={() => handleOpenModal(item)} 
-                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-blue-50 dark:bg-blue-900/80 text-blue-600 dark:!text-blue-300 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white dark:hover:text-white shadow-sm backdrop-blur-sm"
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white shadow-sm"
                 title="Edit"
               >
                 <span className="material-symbols-outlined text-base">edit</span>
               </button>
               <button 
                 onClick={() => handleDelete(item.id)} 
-                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-red-50 dark:bg-red-900/80 text-red-600 dark:!text-red-300 hover:bg-red-600 dark:hover:bg-red-600 hover:text-white dark:hover:text-white shadow-sm backdrop-blur-sm"
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400 hover:bg-red-600 dark:hover:bg-red-600 hover:text-white shadow-sm"
                 title="Hapus"
               >
                 <span className="material-symbols-outlined text-base">delete</span>
@@ -223,7 +223,7 @@ export default function GalleryPage() {
                     <button 
                       type="button"
                       onClick={() => setIsPickerOpen(true)}
-                      className="p-3 bg-green-50 dark:bg-zinc-800 text-green-700 dark:text-primary rounded-xl hover:bg-green-700 dark:hover:bg-primary hover:text-white dark:hover:text-zinc-950 transition-all shadow-sm"
+                      className="p-3 bg-green-50 dark:bg-zinc-700 text-green-700 dark:text-white rounded-xl hover:bg-green-700 dark:hover:bg-primary hover:text-white transition-all shadow-sm"
                     >
                       <span className="material-symbols-outlined">image</span>
                     </button>
