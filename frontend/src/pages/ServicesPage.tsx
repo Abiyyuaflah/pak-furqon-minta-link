@@ -57,33 +57,23 @@ const ServicesPage = () => {
       <Hero data={heroProps} />
 
       {/* Section 2: Intro */}
-      <section className="py-32 bg-slate-50 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
-          style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #059669 1px, transparent 0)', backgroundSize: '32px 32px' }}
-        />
-        <div className="max-w-7xl mx-auto px-6 md:px-8 relative">
-          <div className="flex flex-col md:flex-row gap-12 md:gap-16 items-start">
-            <div className="md:w-2/5 reveal-left space-y-6">
-              <span className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200/50 px-5 py-2 rounded-full text-emerald-700 font-bold text-xs uppercase tracking-[0.2em]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                Layanan Kami
-              </span>
-              <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight line-clamp-2 [&>p]:m-0">
-                <span dangerouslySetInnerHTML={{ __html: get('intro_title', 'Jelajahi beragam solusi terbaik!') }} />
-              </h2>
+      <section className="py-32 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-8">
+          <div className="flex flex-col md:flex-row gap-16 items-center">
+            <div className="md:w-5/12 reveal-left space-y-8">
+              <div>
+                <span className="font-bold text-[#1a3d1c] tracking-[0.3em] uppercase text-xs block mb-6">Layanan Kami</span>
+                <h2 className="text-5xl font-black text-slate-900 tracking-tight leading-tight [&>p]:m-0">
+                  <span dangerouslySetInnerHTML={{ __html: get('intro_title', 'Jelajahi beragam solusi terbaik!') }} />
+                </h2>
+              </div>
               <div 
-                className="text-lg text-slate-600 leading-relaxed font-medium space-y-4"
+                className="text-xl text-slate-600 leading-relaxed font-medium space-y-4"
                 dangerouslySetInnerHTML={{ __html: get('intro_body', 'Kami menyediakan ekosistem layanan komprehensif yang dirancang untuk menjawab tantangan data modern.') }}
               />
             </div>
-            <div className="md:w-3/5 reveal-right">
-              <div className="relative group rounded-2xl overflow-hidden shadow-xl">
-                <div className="absolute inset-0 bg-gradient-to-tr from-emerald-900/20 to-transparent z-10 pointer-events-none" />
-                <img className="w-full aspect-video object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                  alt="Collaboration"
-                  src={get('intro_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/433319d2-e1de-4c4f-9a80-b83df6470507-scaled.jpg')}
-                />
-              </div>
+            <div className="md:w-7/12 reveal-right">
+              <img className="w-full h-[480px] md:h-[520px] object-cover object-center rounded-[2rem] shadow-xl transition-transform duration-700 hover:scale-[1.01]" alt="Collaboration" src={get('intro_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/433319d2-e1de-4c4f-9a80-b83df6470507-scaled.jpg')} />
             </div>
           </div>
         </div>
@@ -109,9 +99,9 @@ const ServicesPage = () => {
                    )}
                 </div>
 
-                <div className="w-20 h-20 bg-emerald-50 rounded-[1.5rem] flex items-center justify-center mb-10 text-emerald-600 transition-all group-hover:bg-emerald-600 group-hover:text-white shadow-inner">
+                <div className="w-20 h-20 bg-emerald-50 rounded-[1.5rem] flex items-center justify-center mb-10 text-emerald-600 transition-all group-hover:bg-emerald-600 group-hover:!text-white shadow-inner">
                   {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                     <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain group-hover:brightness-0 group-hover:invert" />
+                      <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain transition-all duration-300 group-hover:[filter:brightness(0)_invert(1)]" />
                   ) : (
                      <span className="material-symbols-outlined text-[42px] font-light">
                        {service.icon || 'analytics'}

@@ -125,21 +125,24 @@ export default function ServicesPage() {
                   {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
                     <img src={service.icon} alt="" className="w-6 h-6 object-contain" />
                   ) : (
-                    <MaterialIcon name={service.icon || 'analytics'} className="text-xl text-emerald-600" />
+                    <MaterialIcon name={service.icon || 'analytics'} className="text-xl text-emerald-600 dark:!text-emerald-300" />
                   )}
               </div>
               <button onClick={(e) => { e.stopPropagation(); handleDelete(service.id); }} className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-rose-300 hover:text-rose-600 transition-all"><MaterialIcon name="delete" className="text-sm" /></button>
             </div>
              
-            <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase mb-2 group-hover:text-emerald-600 transition-colors">{service.title}</h3>
-            <p className="text-[10px] font-medium leading-relaxed text-slate-400 dark:text-emerald-100/30 line-clamp-2 mb-6">{service.description}</p>
+            <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">{service.title}</h3>
+            <div 
+              className="text-[10px] font-medium leading-relaxed text-slate-400 dark:text-emerald-100/30 line-clamp-2 mb-6"
+              dangerouslySetInnerHTML={{ __html: service.description }}
+            />
              
             <div className="mt-auto pt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity">
               <div className="flex items-center gap-2">
-                <div className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
-                <span className="text-[7px] font-black uppercase tracking-widest">{service.isActive ? 'AKTIF' : 'HIDDEN'}</span>
+                <div className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500 dark:bg-emerald-300' : 'bg-slate-300 dark:bg-slate-600'}`}></div>
+                <span className="text-[7px] font-black uppercase tracking-widest dark:text-slate-300">{service.isActive ? 'AKTIF' : 'HIDDEN'}</span>
               </div>
-              <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600" />
+              <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600 dark:!text-emerald-300" />
             </div>
           </motion.div>
         ))}
@@ -155,7 +158,9 @@ export default function ServicesPage() {
                   <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-widest uppercase">{editingService ? 'Edit Layanan' : 'Layanan Baru'}</h2>
                   <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">Konfigurasi Kapabilitas</p>
                 </div>
-                <button onClick={closeDrawer} className="w-8 h-8 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-all"><MaterialIcon name="close" /></button>
+                <button onClick={closeDrawer} className="w-10 h-10 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:text-red-500 transition-all">
+                  <MaterialIcon name="close" />
+                </button>
               </div>
               <form id="service-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
                 <div className="space-y-2">
