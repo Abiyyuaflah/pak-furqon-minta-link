@@ -24,7 +24,7 @@ router.get('/public', async (req, res) => {
       where: { isActive: true },
       orderBy: { order: 'asc' },
     });
-    res.json(services);
+    res.json(services.map(mapService));
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch public services' });
   }

@@ -10,6 +10,7 @@ interface Service {
   id: string;
   title: string;
   shortDescription: string;
+  description: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -19,12 +20,12 @@ const ServicesPage = () => {
   const [services, setServices] = useState<Service[]>([]);
 
   const FALLBACK_SERVICES = [
-    { icon: 'assignment', title: 'Survei', desc: 'Layanan pengumpulan data primer yang akurat dengan metodologi ilmiah untuk kebutuhan riset institusi maupun korporasi.' },
-    { icon: 'groups', title: 'Event Organizer', desc: 'Manajemen acara profesional mulai dari seminar, workshop, hingga peluncuran produk dengan standar eksekusi tinggi.' },
-    { icon: 'database', title: 'Riset Data', desc: 'Eksplorasi data mendalam untuk menemukan pola tersembunyi yang mendukung pengambilan keputusan berbasis bukti.' },
-    { icon: 'query_stats', title: 'Riset Pasar', desc: 'Analisis dinamika pasar dan perilaku konsumen untuk memenangkan persaingan di industri Anda.' },
-    { icon: 'analytics', title: 'Analisis Data', desc: 'Pengolahan data statistik kompleks menjadi informasi yang mudah dipahami dan siap ditindaklanjuti.' },
-    { icon: 'terminal', title: 'Konsultasi IT', desc: 'Solusi teknologi informasi yang disesuaikan untuk mengoptimalkan efisiensi operasional bisnis Anda.' }
+    { icon: 'assignment', title: 'Survei', description: 'Layanan pengumpulan data primer yang akurat dengan metodologi ilmiah untuk kebutuhan riset institusi maupun korporasi.' },
+    { icon: 'groups', title: 'Event Organizer', description: 'Manajemen acara profesional mulai dari seminar, workshop, hingga peluncuran produk dengan standar eksekusi tinggi.' },
+    { icon: 'database', title: 'Riset Data', description: 'Eksplorasi data mendalam untuk menemukan pola tersembunyi yang mendukung pengambilan keputusan berbasis bukti.' },
+    { icon: 'query_stats', title: 'Riset Pasar', description: 'Analisis dinamika pasar dan perilaku konsumen untuk memenangkan persaingan di industri Anda.' },
+    { icon: 'analytics', title: 'Analisis Data', description: 'Pengolahan data statistik kompleks menjadi informasi yang mudah dipahami dan siap ditindaklanjuti.' },
+    { icon: 'terminal', title: 'Konsultasi IT', description: 'Solusi teknologi informasi yang disesuaikan untuk mengoptimalkan efisiensi operasional bisnis Anda.' }
   ];
 
   useEffect(() => {
@@ -111,7 +112,7 @@ const ServicesPage = () => {
                 
                 <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">{service.title}</h3>
                 <p className="text-slate-600 leading-relaxed font-medium text-base">
-                  {('description' in service) ? service.description : (service as any).desc}
+                  {service.description}
                 </p>
               </div>
             ))}

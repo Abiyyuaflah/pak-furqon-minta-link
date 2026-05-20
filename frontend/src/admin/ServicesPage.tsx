@@ -2,11 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 import MediaPicker from '../components/MediaPicker';
+import TiptapEditor from '../components/TiptapEditor';
 
 interface Service {
   id: string;
   title: string;
   shortDescription: string;
+  description: string;
+  fullDescription?: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -68,7 +71,7 @@ export default function ServicesPage() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
     setEditingService(null);
-    setFormData({ title: '', description: '', icon: 'analytics', isActive: true });
+    setFormData({ title: '', shortDescription: '', icon: 'analytics', isActive: true });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -187,8 +190,8 @@ export default function ServicesPage() {
                   <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Detail Deskripsi</label>
                   <div className="border border-slate-100 dark:border-emerald-900/20 focus-within:border-emerald-600 transition-all">
                     <TiptapEditor 
-                      content={formData.description || ''} 
-                      onChange={val => setFormData({...formData, description: val})} 
+                      content={formData.fullDescription || ''} 
+                      onChange={val => setFormData({...formData, fullDescription: val})} 
                     />
                   </div>
                 </div>

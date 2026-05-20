@@ -136,7 +136,7 @@ export default function ProfilePage() {
             <label className="text-[9px] font-black text-slate-400 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-2 mb-4">
               <MaterialIcon name="lock" className="text-emerald-600 text-sm" />
               Ubah Password
-            </h3>
+            </label>
 
             <div className="space-y-4">
               <div>
@@ -194,7 +194,6 @@ export default function ProfilePage() {
               )}
             </button>
           </div>
-        </motion.div>
 
       </div>
 
