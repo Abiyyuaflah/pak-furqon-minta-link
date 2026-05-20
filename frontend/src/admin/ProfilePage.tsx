@@ -133,7 +133,7 @@ export default function ProfilePage() {
         {/* Card 6: Ubah Password — row 3, col-span-3 */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="md:col-span-3 md:row-start-3">
           <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 border border-slate-100 dark:border-zinc-800 shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300">
-            <label className="text-[9px] font-black text-slate-400 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-2 mb-4">
+            <h3 className="text-[9px] font-black text-slate-400 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-2 mb-4">
               <MaterialIcon name="lock" className="text-emerald-600 text-sm" />
               Ubah Password
             </h3>
@@ -175,27 +175,25 @@ export default function ProfilePage() {
           </div>
         </motion.div>
 
-          <div className="flex justify-end">
-            <button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg hover:bg-emerald-700 hover:scale-105 active:scale-95 transition-all disabled:opacity-70 disabled:hover:scale-100"
-            >
-              {isSaving ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                  Menyimpan...
-                </>
-              ) : (
-                <>
-                  <MaterialIcon name="save" className="text-sm" />
-                  Simpan Perubahan
-                </>
-              )}
-            </button>
-          </div>
-        </motion.div>
-
+        <div className="flex justify-end md:col-span-3">
+          <button
+            onClick={handleSave}
+            disabled={isSaving}
+            className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg hover:bg-emerald-700 hover:scale-105 active:scale-95 transition-all disabled:opacity-70 disabled:hover:scale-100"
+          >
+            {isSaving ? (
+              <>
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                Menyimpan...
+              </>
+            ) : (
+              <>
+                <MaterialIcon name="save" className="text-sm" />
+                Simpan Perubahan
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>

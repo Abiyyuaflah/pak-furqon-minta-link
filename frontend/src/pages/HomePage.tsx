@@ -47,9 +47,9 @@ const HomePage = () => {
         // silently fall back to hardcoded defaults
       });
 
-    api.get('/services/public')
+    api.get('/services', { params: { active: 'true' } })
       .then((res: any) => {
-        setServices(res.data.filter((s: Service) => s.isActive));
+        setServices(res.data);
       })
       .catch(() => { });
 
@@ -407,7 +407,7 @@ const HomePage = () => {
                 <div className="w-full text-center py-12 text-white/40 font-medium italic border-2 border-dashed border-white/10 rounded-3xl">
                   Belum ada klien yang ditampilkan. Silakan atur di CMS.
                 </div>
-              ))}
+              )}
             </div>
             <button className="absolute top-1/2 left-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handlePrev}>
               <span className="material-symbols-outlined">arrow_back</span>
