@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, Fragment } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
+import { useAuthStore } from '../store/authStore';
 import {
   getActivityLogs,
   getActivityIcon,
@@ -56,6 +57,7 @@ const AnimatedCounter = ({ value, suffix = '' }: { value: number; suffix?: strin
 };
 
 export default function Dashboard() {
+  const { isAuthenticated } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats>({
     totalPartners: 0,
     activeServices: 0,
@@ -70,7 +72,11 @@ export default function Dashboard() {
   const [toast, setToast] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  useEffect(() => { fetchDashboardData(); }, []);
+  useEffect(() => { 
+    if (isAuthenticated) {
+      fetchDashboardData(); 
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (toast) {

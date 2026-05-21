@@ -286,23 +286,20 @@ export default function ExperiencePage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 py-2">
-                  <input 
-                    type="checkbox"
-                    id="isProjectActive"
-                    checked={formData.isActive}
-                    onChange={e => setFormData({...formData, isActive: e.target.checked})}
-                    className="w-5 h-5 rounded-lg border-none transition-all bg-gray-100 dark:bg-zinc-800 accent-green-600 dark:accent-primary"
-                  />
-                  <label htmlFor="isProjectActive" className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Tampilkan di portfolio utama</label>
-                </div>
+                <label className="flex items-center gap-3 py-2 cursor-pointer select-none">
+                  <div className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all ${formData.isActive ? 'bg-green-600 dark:bg-primary' : 'bg-gray-100 dark:bg-zinc-950'}`}>
+                    {formData.isActive && <MaterialIcon name="check" className="text-white text-[12px]" />}
+                  </div>
+                  <input type="checkbox" className="hidden" checked={formData.isActive} onChange={e => setFormData({...formData, isActive: e.target.checked})} />
+                  <span className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Tampilkan di portfolio utama</span>
+                </label>
               </div>
 
               <div className="p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900">
                  <button 
                   onClick={handleSubmit}
                   disabled={isSaving} 
-                  className="w-full py-4 bg-primary text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-700 dark:hover:bg-emerald-400 transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-xl"
+                  className="w-full py-4 bg-primary text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-emerald-400 transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-xl"
                 >
                   {isSaving ? <MaterialIcon name="refresh" className="animate-spin text-sm" /> : <MaterialIcon name="save" className="text-sm" />}
                   {isSaving ? 'Memproses...' : 'Simpan Project'}

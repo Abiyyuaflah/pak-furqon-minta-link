@@ -214,44 +214,50 @@ export default function HalamanPage() {
       <AnimatePresence>
         {editingPage && (
           <div className="fixed inset-0 z-50 flex justify-end">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditingPage(null)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
-            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="bg-white dark:bg-emerald-950 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
-              <div className="px-8 py-6 border-b border-slate-50 dark:border-emerald-900/10 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-emerald-950">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditingPage(null)} className="absolute inset-0 bg-black/60 backdrop-blur-md" />
+            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="bg-white dark:bg-zinc-900 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
+              <div className="px-8 py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
                 <div>
                   <h2 className="text-md font-black text-slate-900 dark:text-white tracking-widest uppercase">{editingPage.title}</h2>
                   <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">Konfigurasi Konten</p>
                 </div>
-                <button onClick={() => { setEditingPage(null); navigate('/admin/pages'); }} className="w-8 h-8 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:text-red-500 transition-all"><MaterialIcon name="close" /></button>
+                <button onClick={() => { setEditingPage(null); navigate('/admin/pages'); }} className="w-10 h-10 border border-slate-100 dark:border-zinc-800 flex items-center justify-center text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-all"><MaterialIcon name="close" /></button>
               </div>
               <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
-                <div className="bg-slate-50 dark:bg-emerald-900/5 p-8 rounded-2xl border border-slate-100 dark:border-emerald-900/10">
-                   <h3 className="text-[9px] font-black text-slate-400 dark:text-white uppercase tracking-widest mb-6">Optimasi Meta</h3>
+                <div className="bg-gray-50 dark:bg-zinc-950 p-8 rounded-2xl border border-gray-100 dark:border-zinc-800">
+                   <h3 className="text-[10px] font-black text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-6">Optimasi Meta</h3>
                    <div className="space-y-4">
-                     <input value={formData._metaTitle || ''} onChange={e => setFormData(p => ({ ...p, _metaTitle: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-xl px-4 py-3 text-xs font-bold outline-none" placeholder="Meta Title" />
-                     <textarea value={formData._metaDesc || ''} onChange={e => setFormData(p => ({ ...p, _metaDesc: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-xl px-4 py-3 text-xs font-bold outline-none resize-none" rows={3} placeholder="Meta Description" />
+                     <input value={formData._metaTitle || ''} onChange={e => setFormData(p => ({ ...p, _metaTitle: e.target.value }))} className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white" placeholder="Meta Title" />
+                     <textarea value={formData._metaDesc || ''} onChange={e => setFormData(p => ({ ...p, _metaDesc: e.target.value }))} className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white resize-none" rows={3} placeholder="Meta Description" />
                    </div>
                 </div>
                 {Object.entries(getGroupedFields(editingPage.slug)).map(([groupName, fields]) => (
                   <div key={groupName} className="space-y-6">
-                    <h3 className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] border-b border-emerald-100 pb-2">{groupName}</h3>
+                    <h3 className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] border-b border-emerald-100 dark:border-zinc-700 pb-2">{groupName}</h3>
                     {fields.map(field => (
-                      <div key={field.key} className="space-y-2">
-                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{field.label}</label>
+                      <div key={field.key} className="space-y-1">
+                        <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">{field.label}</label>
                         {field.type === 'textarea' ? (
-                          <TiptapEditor content={formData[field.key] || ''} onChange={val => setFormData(p => ({ ...p, [field.key]: val }))} />
-                        ) : (
-                          <div className="relative group">
-                            <input value={formData[field.key] || ''} onChange={e => setFormData(p => ({ ...p, [field.key]: e.target.value }))} className="w-full bg-white dark:bg-emerald-900/20 border border-slate-100 dark:border-emerald-900/20 rounded-xl px-4 py-3 text-xs font-bold outline-none" placeholder={field.placeholder} />
-                            {field.type === 'image' && <button type="button" onClick={() => { setActiveField(field.key); setIsPickerOpen(true); }} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all"><MaterialIcon name="image" className="text-sm" /></button>}
+                          <div className="border border-gray-100 dark:border-zinc-800 focus-within:border-green-500 dark:focus-within:border-primary rounded-xl overflow-hidden transition-all">
+                            <TiptapEditor content={formData[field.key] || ''} onChange={val => setFormData(p => ({ ...p, [field.key]: val }))} />
                           </div>
+                        ) : (
+                          field.type === 'image' ? (
+                            <div className="relative flex gap-2">
+                              <input value={formData[field.key] || ''} onChange={e => setFormData(p => ({ ...p, [field.key]: e.target.value }))} className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white" placeholder={field.placeholder} />
+                              <button type="button" onClick={() => { setActiveField(field.key); setIsPickerOpen(true); }} className="p-3 bg-green-50 dark:bg-zinc-700 text-green-700 dark:text-white rounded-xl hover:bg-green-700 dark:hover:bg-primary hover:text-white transition-all shadow-sm"><MaterialIcon name="image" className="text-lg" /></button>
+                            </div>
+                          ) : (
+                            <input value={formData[field.key] || ''} onChange={e => setFormData(p => ({ ...p, [field.key]: e.target.value }))} className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white" placeholder={field.placeholder} />
+                          )
                         )}
                       </div>
                     ))}
                   </div>
                 ))}
               </div>
-              <div className="p-8 border-t border-slate-50 dark:border-emerald-900/10 bg-white dark:bg-emerald-950 flex gap-3">
-                <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Simpan Perubahan</button>
+              <div className="p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex gap-3">
+                <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:bg-emerald-400 hover:scale-105">Simpan Perubahan</button>
               </div>
             </motion.div>
           </div>

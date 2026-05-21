@@ -264,7 +264,7 @@ export default function UsersPage() {
                   </button>
                   <button 
                     type="submit"
-                    className="flex-[2] py-3 text-sm font-bold text-white bg-emerald-600 rounded-xl shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all"
+                    className="flex-[2] py-3 text-sm font-bold text-white bg-emerald-600 rounded-xl shadow-lg hover:bg-emerald-400 hover:scale-[1.02] active:scale-[0.98] transition-all"
                   >
                     {showModal === 'add' ? 'Simpan Admin' : 'Simpan Perubahan'}
                   </button>

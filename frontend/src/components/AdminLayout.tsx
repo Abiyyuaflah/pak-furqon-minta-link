@@ -44,15 +44,18 @@ export default function AdminLayout() {
 
   useEffect(() => {
     const fetchUnread = async () => {
+      if (!isAuthenticated) return;
       try {
-        const res = await api.get('/contact/messages');
-        setUnreadCount(res.data.filter((m: any) => !m.isRead).length);
-      } catch (e) { console.error('Failed to fetch unread count'); }
+        const res = await api.get('/contact/messages/unread-count');
+        setUnreadCount(res.data.count);
+      } catch (e) { 
+        console.error('Failed to fetch unread count'); 
+      }
     };
     fetchUnread();
     const interval = setInterval(fetchUnread, 60000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (showNotification) {
