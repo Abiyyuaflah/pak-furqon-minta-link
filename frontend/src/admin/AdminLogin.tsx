@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -22,6 +22,12 @@ export default function AdminLogin() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
   });
+
+  useEffect(() => {
+    const saved = localStorage.getItem('admin-theme');
+    if (saved === 'dark') document.documentElement.classList.add('dark');
+    else document.documentElement.classList.remove('dark');
+  }, []);
 
   const onSubmit = async (data: LoginForm) => {
     setError('');
@@ -66,16 +72,16 @@ export default function AdminLogin() {
               <div className="space-y-1">
                 <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Email Address</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
-                  <input {...register('email')} type="email" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-900/20 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-xl" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 dark:text-emerald-200/50" />
+                  <input {...register('email')} type="email" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-950 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-xl dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500" />
                 </div>
               </div>
 
               <div className="space-y-1">
                 <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
-                  <input {...register('password')} type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-900/20 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-xl" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 dark:text-emerald-200/50" />
+                  <input {...register('password')} type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-950 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-xl dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500" />
                 </div>
               </div>
 

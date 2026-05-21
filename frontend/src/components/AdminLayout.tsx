@@ -19,6 +19,7 @@ export default function AdminLayout() {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showNotification, setShowNotification] = useState<string | null>(null);
   const [showFaq, setShowFaq] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
@@ -66,7 +67,8 @@ export default function AdminLayout() {
 
   if (!isAuthenticated) return <Navigate to="/admin/login" replace />;
 
-  const handleLogout = () => { logout(); navigate('/admin/login'); };
+  const handleLogout = () => { setShowLogoutModal(true); setIsProfileOpen(false); };
+  const performLogout = () => { logout(); navigate('/admin/login'); };
 
   const faqItems = [
     {
@@ -123,18 +125,11 @@ export default function AdminLayout() {
     { name: 'Media', path: '/admin/media', icon: 'perm_media' },
     { name: 'Berita', path: '/admin/news', icon: 'newspaper' },
     { name: 'Pesan', path: '/admin/messages', icon: 'mail', badge: unreadCount },
-    { name: 'Pengguna', path: '/admin/users', icon: 'group', role: 'SUPER_ADMIN', matchPaths: ['/admin/users', '/admin/profile'] },
+    { name: 'Pengguna', path: '/admin/users', icon: 'group', role: 'SUPER_ADMIN' },
     { name: 'Setelan', path: '/admin/config', icon: 'settings', role: 'SUPER_ADMIN' },
   ];
 
   const filteredNavItems = navItems.filter(item => !item.role || item.role === user?.role);
-
-  const penggunaSubItems = [
-    { name: 'Semua Pengguna', path: '/admin/users', icon: 'group' },
-    { name: 'Profil Admin', path: '/admin/profile', icon: 'admin_panel_settings' },
-  ];
-
-  const showPenggunaSub = location.pathname === '/admin/users' || location.pathname === '/admin/profile';
 
   const isNavActive = (item: typeof navItems[0]) => {
     if (item.matchPaths?.includes(location.pathname)) return true;
@@ -191,33 +186,6 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      {showPenggunaSub && (
-        <aside className="w-56 flex flex-col bg-white dark:bg-[#064e3b] border-r border-slate-200 dark:border-emerald-900/50 sticky top-0 h-screen z-40">
-          <div className="px-6 py-[34px] border-b border-slate-50 dark:border-emerald-900/10">
-            <div className="flex items-center gap-3">
-              <MaterialIcon name="group" className="text-emerald-600 text-lg" />
-              <span className="font-black text-[11px] uppercase tracking-widest text-slate-900 dark:text-white">Pengguna</span>
-            </div>
-          </div>
-          <nav className="flex-1 overflow-y-auto py-4 custom-scrollbar">
-            <ul className="space-y-1 px-3">
-              {penggunaSubItems.map((item) => (
-                <li key={item.path}>
-                  <Link to={item.path} className={`flex items-center gap-3 py-3 px-4 border-l-4 transition-all group ${
-                    location.pathname === item.path
-                      ? 'bg-emerald-600 text-white border-emerald-400'
-                      : 'text-slate-400 dark:text-emerald-100/30 border-transparent hover:bg-slate-50 dark:hover:bg-emerald-900/10 hover:text-emerald-600'
-                  }`}>
-                    <MaterialIcon name={item.icon} active={location.pathname === item.path} className="text-base" />
-                    <span className="font-black text-[10px] uppercase tracking-widest">{item.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </aside>
-      )}
-
       <main className="flex-1 flex flex-col min-w-0">
         <header className="bg-white/80 dark:bg-[#064e3b]/80 backdrop-blur-xl sticky top-0 z-40 px-8 py-4 flex justify-between items-center w-full border-b border-slate-200 dark:border-emerald-900/20">
           <div className="flex items-center gap-4">
@@ -230,12 +198,50 @@ export default function AdminLayout() {
           <div className="flex items-center gap-2">
             <button onClick={toggleTheme} className="p-3 text-slate-300 hover:text-emerald-600 dark:hover:!text-emerald-300 transition-all"><MaterialIcon name={theme === 'light' ? 'dark_mode' : 'light_mode'} className="text-lg" /></button>
             <div className="h-6 w-px bg-slate-100 dark:bg-emerald-900/30 mx-2" />
-            <button onClick={() => setIsProfileOpen(!isProfileOpen)} className="flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-zinc-800/50 p-1 transition-all">
-              <div className="text-right hidden sm:block">
-                <p className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest">{user?.name || 'Admin'}</p>
-              </div>
-              <img className="w-8 h-8 object-cover border border-slate-100 dark:border-emerald-900" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100" alt="Avatar" />
-            </button>
+            <div className="relative">
+              <button onClick={() => setIsProfileOpen(!isProfileOpen)} className="flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-zinc-800/50 p-1 transition-all">
+                <div className="text-right hidden sm:block">
+                  <p className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest">{user?.name || 'Admin'}</p>
+                </div>
+                <img className="w-8 h-8 object-cover border border-slate-100 dark:border-emerald-900" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100" alt="Avatar" />
+              </button>
+
+              <AnimatePresence>
+              {isProfileOpen && (
+                <>
+                  <div className="fixed inset-0 z-0" onClick={() => setIsProfileOpen(false)} />
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    className="absolute right-0 mt-2 w-56 bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-2xl shadow-xl overflow-hidden z-10"
+                  >
+                    <div className="p-4 border-b border-slate-50 dark:border-zinc-800">
+                      <p className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-1">Signed in as</p>
+                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{user?.email}</p>
+                      <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mt-1">{user?.role}</p>
+                    </div>
+                    <div className="p-2">
+                      <button
+                        onClick={() => { navigate('/admin/profile'); setIsProfileOpen(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-slate-600 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-600 rounded-xl transition-all"
+                      >
+                        <MaterialIcon name="person" className="text-sm" />
+                        Profil Saya
+                      </button>
+                      <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/10 rounded-xl transition-all"
+                      >
+                        <MaterialIcon name="logout" className="text-sm" />
+                        Keluar
+                      </button>
+                    </div>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
+            </div>
           </div>
         </header>
 
@@ -298,6 +304,47 @@ export default function AdminLayout() {
                       </div>
                     ))}
                   </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showLogoutModal && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setShowLogoutModal(false)}
+                className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
+              />
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0, y: 20 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.9, opacity: 0, y: 20 }}
+                className="bg-white dark:bg-zinc-900 rounded-[2rem] w-full max-w-sm relative z-10 border border-slate-100 dark:border-zinc-800 shadow-2xl overflow-hidden p-8 text-center"
+              >
+                <div className="w-20 h-20 bg-rose-50 dark:bg-rose-900/20 rounded-3xl flex items-center justify-center mx-auto mb-6 text-rose-500">
+                  <MaterialIcon name="logout" className="text-4xl" />
+                </div>
+                <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-2">Konfirmasi Keluar</h3>
+                <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mb-8 leading-relaxed">Apakah Anda yakin ingin keluar dari sistem? Anda harus login kembali untuk mengakses panel admin.</p>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setShowLogoutModal(false)}
+                    className="flex-1 py-4 text-sm font-bold text-slate-500 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-2xl transition-all"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    onClick={performLogout}
+                    className="flex-1 py-4 text-sm font-black text-white bg-rose-500 rounded-2xl shadow-lg shadow-rose-500/20 hover:bg-rose-600 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                  >
+                    Ya, Keluar
+                  </button>
                 </div>
               </motion.div>
             </div>
