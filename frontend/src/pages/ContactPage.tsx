@@ -2,15 +2,16 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import api from '../services/api';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const ContactPage: React.FC = () => {
   const [cms, setCms] = useState<Record<string, string>>({});
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   useEffect(() => {
-    api.get('/pages/public/kontak').then(res => setCms(res.data?.sections || {})).catch(() => {});
+    api.get('/pages/public/kontak').then(res => setCms(res.data?.sections || {})).catch(() => { });
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
@@ -19,7 +20,7 @@ const ContactPage: React.FC = () => {
   const heroProps = useMemo(() => {
     const rawTitle = get('hero_title', 'Ayo Mulai\nDiskusi Strategis');
     const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
-    
+
     return {
       headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
       description: (get('hero_subtitle', 'Hubungi tim ahli kami untuk konsultasi mengenai kebutuhan riset, pengolahan data, atau solusi IT yang tepat bagi tantangan bisnis Anda saat ini.')).replace(/<[^>]*>?/gm, ''),
@@ -27,18 +28,7 @@ const ContactPage: React.FC = () => {
     };
   }, [cms]);
 
-  useEffect(() => {
-    const reveals = document.querySelectorAll(".reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down");
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("active");
-        }
-      });
-    }, { threshold: 0.1 });
-    reveals.forEach(reveal => observer.observe(reveal));
-    return () => observer.disconnect();
-  }, []);
+  useScrollReveal([cms]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,7 +43,7 @@ const ContactPage: React.FC = () => {
 
       if (res.ok) {
         setSubmitStatus('success');
-        setFormData({ name: '', email: '', phone: '', message: '' });
+        setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
       } else {
         setSubmitStatus('error');
       }
@@ -65,13 +55,13 @@ const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-surface text-on-surface antialiased">
+    <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased">
       {/* Hero Section */}
       <Hero data={heroProps} />
 
       {/* Content Row: Office Info */}
-      <section className="py-24 bg-surface-container-low overflow-hidden">
-        <div className="max-w-7xl mx-auto px-8">
+      <section className="py-32 bg-slate-50 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             {/* Alamat Kantor */}
             <div className="flex gap-4 reveal-left">
@@ -79,8 +69,8 @@ const ContactPage: React.FC = () => {
                 <span className="material-symbols-outlined text-emerald-600 text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>location_on</span>
               </div>
               <div>
-                <h3 className="text-xl font-extrabold mb-2 text-on-surface font-['Inter']">Alamat Kantor</h3>
-                <p className="text-zinc-700 text-sm leading-relaxed font-['Inter']">
+                <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">Alamat Kantor</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
                   Blok AE No. 01, Jl. Terapi Raya, RT 03/19, Menteng. Kec. Bogor Barat, Kota Bogor, Jawa Barat 16111
                 </p>
               </div>
@@ -91,8 +81,8 @@ const ContactPage: React.FC = () => {
                 <span className="material-symbols-outlined text-emerald-600 text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>mail</span>
               </div>
               <div>
-                <h3 className="text-xl font-extrabold mb-2 text-on-surface font-['Inter']">Email</h3>
-                <p className="text-zinc-700 text-sm leading-relaxed font-['Inter']">
+                <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">Email</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
                   wahanadata@yahoo.com<br />
                   it.support@wahanadata.co.id
                 </p>
@@ -104,8 +94,8 @@ const ContactPage: React.FC = () => {
                 <span className="material-symbols-outlined text-emerald-600 text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>call</span>
               </div>
               <div>
-                <h3 className="text-xl font-extrabold mb-2 text-on-surface font-['Inter']">Telepon</h3>
-                <p className="text-zinc-700 text-sm leading-relaxed font-['Inter']">
+                <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">Telepon</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
                   (0251) 755 2099<br />
                   +62 852-1848-8892
                 </p>
@@ -116,11 +106,11 @@ const ContactPage: React.FC = () => {
       </section>
 
       {/* Hubungi Kami Section (Form) */}
-      <section className="py-24 bg-surface overflow-hidden">
-        <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
+      <section className="py-32 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
           <div className="reveal-left">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-8 tracking-tight">Kirimkan <span className="text-emerald-500">Pesan Anda</span></h2>
-            <p className="text-lg text-on-surface-variant mb-12 leading-relaxed">
+            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight leading-tight">Kirimkan <span className="text-emerald-500">Pesan Anda</span></h2>
+            <p className="text-lg text-slate-600 mb-12 leading-relaxed">
               Punya pertanyaan tentang layanan kami atau ingin berkonsultasi mengenai kebutuhan IT bisnis Anda? Tim kami siap membantu mencarikan solusi terbaik.
             </p>
             <div className="space-y-6">
@@ -128,13 +118,13 @@ const ContactPage: React.FC = () => {
                 <div className="w-10 h-10 bg-emerald-500/10 rounded-full flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-emerald-600 text-sm">check_circle</span>
                 </div>
-                <p className="text-on-surface-variant">Respon cepat dalam kurun waktu 24 jam kerja.</p>
+                <p className="text-slate-600">Respon cepat dalam kurun waktu 24 jam kerja.</p>
               </div>
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 bg-emerald-500/10 rounded-full flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-emerald-600 text-sm">check_circle</span>
                 </div>
-                <p className="text-on-surface-variant">Konsultasi teknis gratis untuk proyek pertama.</p>
+                <p className="text-slate-600">Konsultasi teknis gratis untuk proyek pertama.</p>
               </div>
             </div>
           </div>
@@ -143,51 +133,62 @@ const ContactPage: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-semibold mb-2 text-on-surface">Nama Lengkap</label>
-                  <input 
-                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300" 
-                    placeholder="John Doe" 
-                    type="text" 
-                    required 
+                  <input
+                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                    placeholder="John Doe"
+                    type="text"
+                    required
                     value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold mb-2 text-on-surface">Alamat Email</label>
-                  <input 
-                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300" 
-                    placeholder="john@example.com" 
-                    type="email" 
-                    required 
+                  <input
+                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                    placeholder="john@example.com"
+                    type="email"
+                    required
                     value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-semibold mb-2 text-on-surface">Nomor Telepon</label>
-                <input 
-                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300" 
-                    placeholder="+62 812 3456 7890" 
-                    type="tel" 
-                    required 
-                    value={formData.phone}
-                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                  />
+                <input
+                  className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                  placeholder="+62 812 3456 7890"
+                  type="tel"
+                  required
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2 text-on-surface">Topik</label>
+                <input
+                  className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                  placeholder="Judul pesan Anda..."
+                  type="text"
+                  required
+                  value={formData.subject}
+                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                />
               </div>
               <div>
                 <label className="block text-sm font-semibold mb-2 text-on-surface">Pesan</label>
-                <textarea 
-                    className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300" 
-                    placeholder="Ceritakan kebutuhan Anda..." 
-                    rows={4} 
-                    required 
-                    value={formData.message}
-                    onChange={(e) => setFormData({...formData, message: e.target.value})}
-                  ></textarea>
+                <textarea
+                  className="w-full px-4 py-3 bg-slate-50 border-0 border-b-2 border-outline-variant/30 focus:border-emerald-500 focus:ring-0 transition-all duration-300"
+                  placeholder="Ceritakan kebutuhan Anda..."
+                  rows={4}
+                  required
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                ></textarea>
               </div>
-              <button 
-                className={`w-full py-4 bg-emerald-600 text-white rounded-md font-bold text-lg hover:bg-emerald-700 transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 flex items-center justify-center gap-2 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`} 
+              <button
+                className={`w-full py-4 bg-emerald-600 text-white rounded-md font-bold text-lg hover:bg-emerald-700 transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 flex items-center justify-center gap-2 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
                 type="submit"
                 disabled={isSubmitting}
               >
@@ -198,7 +199,7 @@ const ContactPage: React.FC = () => {
                   </>
                 ) : 'Kirim Pesan'}
               </button>
-              
+
               {submitStatus === 'success' && (
                 <div className="p-4 bg-emerald-50 text-emerald-700 rounded-lg text-center font-semibold animate-in fade-in duration-500">
                   Pesan berhasil dikirim! Kami akan segera menghubungi Anda.
@@ -215,7 +216,7 @@ const ContactPage: React.FC = () => {
       </section>
 
       {/* Map Section */}
-      <section className="h-[500px] w-full bg-surface-container relative overflow-hidden">
+      <section className="h-[500px] w-full bg-slate-100 relative overflow-hidden">
         <iframe
           allowFullScreen={true}
           className="absolute inset-0 w-full h-full border-0"

@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState, useMemo, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
@@ -6,6 +7,7 @@ import Counter from '../components/Counter';
 import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
+import { DUMMY_ARTICLES } from './NewsPage';
 
 interface Service {
   id: string;
@@ -17,12 +19,16 @@ interface Service {
 
 const HomePage = () => {
   const sliderRef = useRef<HTMLDivElement>(null);
+  const servicesSliderRef = useRef<HTMLDivElement>(null);
   const gallerySliderRef = useRef<HTMLDivElement>(null);
+  const newsSliderRef = useRef<HTMLDivElement>(null);
   const galleryInitialized = useRef(false);
+  const newsInitialized = useRef(false);
   const [pageContent, setPageContent] = useState<Record<string, string>>({});
   const [services, setServices] = useState<Service[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
+  const [currentNewsIndex, setCurrentNewsIndex] = useState(0);
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [zoomedImage, setZoomedImage] = useState<number | null>(null);
   const [zoomedLogo, setZoomedLogo] = useState<number | null>(null);
@@ -41,9 +47,9 @@ const HomePage = () => {
         // silently fall back to hardcoded defaults
       });
 
-    api.get('/services/public')
+    api.get('/services', { params: { active: 'true' } })
       .then((res: any) => {
-        setServices(res.data.filter((s: Service) => s.isActive));
+        setServices(res.data);
       })
       .catch(() => { });
 
@@ -199,6 +205,16 @@ const HomePage = () => {
     }
   };
 
+  const scrollServices = (direction: 'left' | 'right') => {
+    const slider = servicesSliderRef.current;
+    if (slider) {
+      const itemWidth = slider.querySelector('div')?.clientWidth || 320;
+      const gap = 32;
+      const totalScroll = itemWidth + gap;
+      slider.scrollBy({ left: direction === 'left' ? -totalScroll : totalScroll, behavior: 'smooth' });
+    }
+  };
+
   const FALLBACK_SERVICES = [
     { icon: 'lightbulb', title: 'IT Consultation', description: 'Strategi teknologi yang selaras dengan visi bisnis Anda untuk efisiensi maksimal.' },
     { icon: 'analytics', title: 'Data Analysis', description: 'Mengolah data mentah menjadi wawasan berharga untuk pengambilan keputusan yang presisi.' },
@@ -209,6 +225,59 @@ const HomePage = () => {
   ];
 
   const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+
+  const newsArticles = DUMMY_ARTICLES;
+
+  // Initialize news slider position
+  useEffect(() => {
+    if (newsSliderRef.current && newsArticles.length > 0 && !newsInitialized.current) {
+      newsSliderRef.current.scrollLeft = newsSliderRef.current.scrollWidth / 3;
+      newsInitialized.current = true;
+      setCurrentNewsIndex(0);
+    }
+  }, [newsArticles]);
+
+  const scrollNews = (direction: 'left' | 'right') => {
+    if (newsSliderRef.current) {
+      const slider = newsSliderRef.current;
+      const containerWidth = slider.clientWidth;
+      const originalWidth = slider.scrollWidth / 3;
+      const scrollAmount = window.innerWidth < 768 ? containerWidth : containerWidth / 3 + 8;
+
+      const itemsPerView = window.innerWidth < 768 ? 1 : 3;
+      const totalOriginalItems = newsArticles.length;
+      const maxIndex = Math.ceil(totalOriginalItems / itemsPerView) - 1;
+
+      if (direction === 'right') {
+        slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        setCurrentNewsIndex(prev => (prev >= maxIndex ? 0 : prev + 1));
+
+        setTimeout(() => {
+          if (slider.scrollLeft >= originalWidth * 2 - scrollAmount) {
+            slider.scrollTo({ left: slider.scrollLeft - originalWidth, behavior: 'auto' });
+          }
+        }, 350);
+      } else {
+        slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+        setCurrentNewsIndex(prev => (prev <= 0 ? maxIndex : prev - 1));
+
+        setTimeout(() => {
+          if (slider.scrollLeft <= originalWidth / 3) {
+            slider.scrollTo({ left: slider.scrollLeft + originalWidth, behavior: 'auto' });
+          }
+        }, 350);
+      }
+    }
+  };
 
 
   return (
@@ -227,42 +296,56 @@ const HomePage = () => {
               <p className="text-lg text-slate-600 font-medium">{cms('services_subtitle', 'Kami merancang layanan yang adaptif untuk tantangan industri digital saat ini.')}</p>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
-            {displayServices.map((service, i) => (
-              <div
-                key={i}
-                className="bg-white border border-slate-100 p-12 rounded-[3rem] transition-all duration-500 hover:shadow-2xl hover:shadow-emerald-900/10 flex flex-col items-center text-center relative overflow-hidden group/card reveal-up"
-                style={{ transitionDelay: `${(i % 3) * 100}ms` }}
-              >
-                <div className="absolute -bottom-10 -right-10 opacity-5 group-hover/card:opacity-10 transition-opacity pointer-events-none">
-                  {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                    <img src={service.icon} alt="" className="w-48 h-48 object-contain grayscale" />
-                  ) : (
-                    <span className="material-symbols-outlined text-[180px] text-emerald-500">
-                      {service.icon || 'analytics'}
-                    </span>
-                  )}
-                </div>
+          <div className="relative group px-4">
+            <button
+              className="absolute top-1/2 -left-6 md:-left-10 -translate-y-1/2 w-12 h-12 rounded-full bg-white border border-emerald-500/20 text-emerald-600 flex items-center justify-center transition-all shadow-md hover:bg-emerald-600 hover:text-white z-20 hover:scale-110 active:scale-95"
+              onClick={() => scrollServices('left')}
+              title="Previous"
+            >
+              <span className="material-symbols-outlined pointer-events-none">chevron_left</span>
+            </button>
 
-                <div className="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/30 rounded-[1.5rem] flex items-center justify-center mb-8 text-emerald-600 transition-transform group-hover/card:scale-110 group-hover/card:rotate-3 shadow-inner">
-                  {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                    <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain" />
-                  ) : (
-                    <span className="material-symbols-outlined text-[42px] font-light">
-                      {service.icon || 'analytics'}
-                    </span>
-                  )}
-                </div>
+            <div
+              ref={servicesSliderRef}
+              className="flex gap-8 overflow-x-auto hide-scrollbar pb-12 px-2"
+              id="services-slider"
+            >
+              {[...displayServices, ...displayServices, ...displayServices].map((service, i) => (
+                <div
+                  key={i}
+                  className="min-w-[32%] md:min-w-[31%] snap-start bg-white border border-slate-100 p-12 rounded-[3rem] transition-all duration-500 hover:shadow-2xl hover:shadow-emerald-900/10 flex flex-col items-center text-center relative overflow-hidden group/card reveal-up"
+                  style={{ transitionDelay: `${(i % 3) * 100}ms` }}
+                >
+                  <div className="absolute -bottom-10 -right-10 opacity-5 group-hover/card:opacity-10 transition-opacity pointer-events-none">
+                    {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
+                      <img src={service.icon} alt="" className="w-48 h-48 object-contain grayscale" />
+                    ) : (
+                      <span className="material-symbols-outlined text-[180px] text-emerald-500">
+                        {service.icon || 'analytics'}
+                      </span>
+                    )}
+                  </div>
 
-                <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">
-                  {service.title}
-                </h3>
-                <div className="w-12 h-[3px] bg-emerald-500 rounded-full mb-8 opacity-40"></div>
-                <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
-                  {('shortDescription' in service) ? service.shortDescription : (service as any).desc}
-                </p>
-              </div>
+                  <div className="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/30 rounded-[1.5rem] flex items-center justify-center mb-8 text-emerald-600 transition-transform group-hover/card:scale-110 group-hover/card:rotate-3 shadow-inner">
+                    {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
+                      <img src={service.icon} alt={service.title} className="w-10 h-10 object-contain" />
+                    ) : (
+                      <span className="material-symbols-outlined text-[42px] font-light">
+                        {service.icon || 'analytics'}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">
+                    {service.title}
+                  </h3>
+                  <div className="w-12 h-[3px] bg-emerald-500 rounded-full mb-8 opacity-40"></div>
+                  <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
+                    {('description' in service) ? service.description : (service as any).desc}
+                  </p>
+                </div>
             ))}
+            </div>
           </div>
         </div>
       </section>
@@ -310,19 +393,21 @@ const HomePage = () => {
               className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-20"
               id="client-slider"
             >
-              {[...clients, ...clients, ...clients].map((client, index) => (
-                <div
-                  key={index}
-                  onClick={() => setZoomedLogo(index % clients.length)}
-                  className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4 cursor-pointer"
-                >
-                  <img
-                    alt={client.name}
-                    className="max-h-20 w-full object-contain transition-transform duration-300 hover:scale-110"
-                    src={client.logo}
-                  />
+              {clients.length > 0 ? (
+                [...clients, ...clients, ...clients].map((client, index) => (
+                  <div key={index} className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4">
+                    <img
+                      alt={client.name}
+                      className="max-h-20 w-full object-contain"
+                      src={client.logo}
+                    />
+                  </div>
+                ))
+              ) : (
+                <div className="w-full text-center py-12 text-white/40 font-medium italic border-2 border-dashed border-white/10 rounded-3xl">
+                  Belum ada klien yang ditampilkan. Silakan atur di CMS.
                 </div>
-              ))}
+              )}
             </div>
             <button className="absolute top-1/2 left-4 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white transition-all shadow-xl custom-arrow z-20 hover:bg-white/40" onClick={handlePrev}>
               <span className="material-symbols-outlined">arrow_back</span>
@@ -398,6 +483,116 @@ const HomePage = () => {
           )}
         </AnimatePresence>
       </section>
+
+      {/* 4b. Latest News Section */}
+      <section className="py-20 bg-slate-50" id="latest-news">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-12">
+            <div className="reveal-up">
+              <h2 className="text-4xl md:text-5xl font-black text-slate-900 mb-2">
+                Berita Terbaru
+              </h2>
+              <p className="text-slate-600 text-lg">
+                Informasi terkini dari Wahana Data Utama
+              </p>
+            </div>
+            <Link 
+              to="/berita#berita-section" 
+              className="hidden md:flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white rounded-full font-semibold hover:bg-[#244b2b] transition-all reveal-up"
+            >
+              Lihat Semua
+              <span className="material-symbols-outlined">arrow_forward</span>
+            </Link>
+          </div>
+
+          <div className="relative group reveal-up">
+            <button
+              onClick={() => scrollNews('left')}
+              className="absolute top-1/2 -left-6 md:-left-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
+            >
+              <span className="material-symbols-outlined text-2xl">chevron_left</span>
+            </button>
+
+            <div
+              ref={newsSliderRef}
+              className="flex overflow-x-auto hide-scrollbar gap-6 pb-6 snap-x snap-mandatory"
+            >
+              {[...newsArticles, ...newsArticles, ...newsArticles].map((article, index) => (
+                <Link
+                  to={`/berita/${article.slug}`}
+                  key={index}
+                  className="flex-none w-full md:w-[calc(33.333%-16px)] snap-start group/card"
+                >
+                  <article className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 h-full border border-slate-100">
+                    <div className="relative aspect-[16/10] overflow-hidden">
+                      <img
+                        src={article.featuredImage}
+                        alt={article.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110"
+                      />
+                      <div className="absolute top-4 left-4">
+                        <span className="px-3 py-1.5 bg-[#1a3d1c] text-white text-xs font-bold rounded-full uppercase tracking-wider">
+                          {article.category}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-6">
+                      <h3 className="text-lg font-bold text-slate-900 line-clamp-2 group-hover/card:text-[#1a3d1c] transition-colors mb-3">
+                        {article.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 line-clamp-2 mb-4">
+                        {article.summary}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                        <span className="material-symbols-outlined text-base">calendar_today</span>
+                        {formatDate(article.publishedAt)}
+                      </div>
+                    </div>
+                  </article>
+                </Link>
+              ))}
+            </div>
+
+            <button
+              onClick={() => scrollNews('right')}
+              className="absolute top-1/2 -right-6 md:-right-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
+            >
+              <span className="material-symbols-outlined text-2xl">chevron_right</span>
+            </button>
+          </div>
+
+          {/* Pagination Dots */}
+          <div className="flex justify-center gap-3 mt-6 reveal-up delay-200">
+            {newsArticles.length > 0 && Array.from({ length: Math.ceil(newsArticles.length / (window.innerWidth < 768 ? 1 : 3)) }).map((_, i) => (
+              <button
+                key={i}
+                className={`w-3 h-3 rounded-full transition-all duration-300 ${i === currentNewsIndex ? 'bg-emerald-600 w-8' : 'bg-slate-200 hover:bg-slate-300'}`}
+                aria-label={`Go to news slide ${i + 1}`}
+                onClick={() => {
+                  if (newsSliderRef.current) {
+                    const slider = newsSliderRef.current;
+                    const containerWidth = slider.clientWidth;
+                    const targetScroll = (slider.scrollWidth / 3) + (i * containerWidth);
+                    slider.scrollTo({ left: targetScroll, behavior: 'smooth' });
+                    setCurrentNewsIndex(i);
+                  }
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="md:hidden text-center mt-8 reveal-up">
+            <Link 
+              to="/berita#berita-section" 
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white rounded-full font-semibold"
+            >
+              Lihat Semua Berita
+              <span className="material-symbols-outlined">arrow_forward</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* 5. Gallery Section */}
       <section className="py-32 bg-white" id="gallery">
         <div className="max-w-7xl mx-auto px-6 md:px-12">

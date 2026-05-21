@@ -4,7 +4,6 @@ import { clientService, Client } from '../services/client';
 import MediaPicker from '../components/MediaPicker';
 import { logActivity } from '../utils/activityLogger';
 
-// Material Icon Helper
 const MaterialIcon = ({ name, className = "" }: { name: string, className?: string }) => (
   <span className={`material-symbols-outlined ${className}`}>{name}</span>
 );
@@ -66,7 +65,7 @@ export default function ClientsPage() {
     try {
       if (editingClient) {
         await clientService.update(editingClient.id, formData);
-        setToast('✅ Klien Berhasil Diperbarui');
+        setToast('Klien berhasil diperbarui!');
         logActivity({
           action: 'Mengubah',
           actor: 'Administrator',
@@ -77,7 +76,7 @@ export default function ClientsPage() {
         });
       } else {
         await clientService.create(formData as { name: string; category: string; logo: string });
-        setToast('✅ Klien Baru Berhasil Ditambahkan');
+        setToast('Klien baru berhasil ditambahkan!');
         logActivity({
           action: 'Membuat',
           actor: 'Administrator',
@@ -90,7 +89,7 @@ export default function ClientsPage() {
       fetchClients();
       handleCloseModal();
     } catch (error) {
-      setToast('❌ Gagal Menyimpan');
+      setToast('Gagal menyimpan klien');
     } finally {
       setIsSaving(false);
     }
@@ -101,7 +100,7 @@ export default function ClientsPage() {
       try {
         const targetName = clients.find(c => c.id === id)?.name || 'Klien';
         await clientService.delete(id);
-        setToast('🗑️ Klien Dihapus');
+        setToast('Klien berhasil dihapus');
         logActivity({
           action: 'Menghapus',
           actor: 'Administrator',
@@ -118,17 +117,17 @@ export default function ClientsPage() {
   };
 
   return (
-    <div className="p-8 md:p-12 space-y-12 max-w-[1600px] mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-8 rounded-none border border-slate-100 dark:border-emerald-900/10 shadow-sm">
+    <div className="p-8 md:p-12 space-y-12 max-w-[1600px] mx-auto pb-20">
+      <div className="flex justify-between items-center bg-white dark:bg-zinc-900 p-8 rounded-2xl emerald-glow border border-outline-variant/10 shadow-sm">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-widest">Klien Kami</h1>
-          <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-1">Manajemen Representasi Brand & Partner</p>
+          <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white">Klien Kami</h1>
+          <p className="text-sm text-outline font-medium mt-1">Manajemen logo klien untuk website Anda.</p>
         </div>
         <button 
           onClick={() => handleOpenModal()}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-none font-black text-[10px] flex items-center gap-2 shadow-lg shadow-emerald-900/10 active:scale-95 transition-all uppercase tracking-widest group"
+          className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all uppercase"
         >
-          <MaterialIcon name="add_circle" className="text-base group-hover:rotate-90 transition-transform" />
+          <MaterialIcon name="add_circle" className="text-base" />
           Tambah Klien
         </button>
       </div>
@@ -150,9 +149,17 @@ export default function ClientsPage() {
             <div className="absolute top-0 left-0 w-1 h-0 bg-emerald-600 group-hover:h-full transition-all duration-300" />
             
             <div className="absolute top-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-all z-20">
-               <button 
+              <button 
+                onClick={(e) => { e.stopPropagation(); handleOpenModal(client); }} 
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white shadow-sm"
+                title="Edit Klien"
+              >
+                <MaterialIcon name="edit" className="text-base" />
+              </button>
+              <button 
                 onClick={(e) => { e.stopPropagation(); handleDelete(client.id); }} 
-                className="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-rose-600 transition-all"
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400 hover:bg-red-600 dark:hover:bg-red-600 hover:text-white shadow-sm"
+                title="Hapus Klien"
               >
                 <MaterialIcon name="delete" className="text-base" />
               </button>
@@ -167,10 +174,10 @@ export default function ClientsPage() {
             </div>
 
             <div className="text-center">
-              <h3 className="font-black text-[10px] tracking-widest text-slate-900 dark:text-white uppercase truncate group-hover:text-emerald-600 transition-colors">{client.name}</h3>
+              <h3 className="font-black text-[10px] tracking-widest text-slate-900 dark:text-white uppercase truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">{client.name}</h3>
               <div className="flex items-center justify-center gap-2 mt-3 opacity-40 group-hover:opacity-100 transition-opacity">
-                <span className={`w-1.5 h-1.5 rounded-none ${client.isActive ? 'bg-emerald-600' : 'bg-slate-300'}`}></span>
-                <span className="text-[7px] font-black uppercase tracking-widest">{client.isActive ? 'Aktif' : 'Hidden'}</span>
+                <span className={`w-1.5 h-1.5 rounded-none ${client.isActive ? 'bg-emerald-600 dark:bg-emerald-300' : 'bg-slate-300 dark:bg-slate-600'}`}></span>
+                <span className="text-[7px] font-black uppercase tracking-widest dark:text-slate-300">{client.isActive ? 'Aktif' : 'Hidden'}</span>
               </div>
             </div>
           </motion.div>
@@ -179,83 +186,71 @@ export default function ClientsPage() {
 
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[100] flex items-start justify-center p-4 bg-black/60 backdrop-blur-md overflow-y-auto pt-20 pb-20">
             <motion.div 
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="bg-white dark:bg-emerald-950 w-full max-w-md relative z-10 shadow-2xl border border-white/10 overflow-hidden"
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 my-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-emerald-600 h-2 w-full"></div>
-              <div className="p-10">
-                <div className="flex justify-between items-center mb-10">
-                  <h3 className="text-lg font-black uppercase tracking-widest text-slate-900 dark:text-white">{editingClient ? 'Edit Klien' : 'Klien Baru'}</h3>
-                  <button onClick={handleCloseModal} className="text-slate-400 hover:text-rose-600 transition-colors">
-                    <MaterialIcon name="close" />
-                  </button>
+              <div className="px-10 py-8 border-b border-gray-50 dark:border-zinc-800 flex justify-between items-center bg-gray-50/50 dark:bg-zinc-800/50">
+                <h3 className="text-xl font-black uppercase tracking-tighter text-gray-900 dark:text-white">{editingClient ? 'Edit Klien' : 'Klien Baru'}</h3>
+                <button onClick={handleCloseModal} className="text-zinc-500 hover:text-zinc-300 transition-colors"><MaterialIcon name="close" /></button>
+              </div>
+              <form onSubmit={handleSubmit} className="p-8 space-y-6">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Nama Klien</label>
+                  <input 
+                    required
+                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
+                    value={formData.name}
+                    onChange={e => setFormData({...formData, name: e.target.value})}
+                  />
                 </div>
-                <form onSubmit={handleSubmit} className="space-y-8">
-                  <div className="space-y-2">
-                    <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Nama Partner / Klien</label>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Kategori</label>
+                  <input
+                    required
+                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
+                    value={formData.category || ''}
+                    onChange={e => setFormData({...formData, category: e.target.value})}
+                    placeholder="cth: utama, teknologi, pendidikan"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Logo URL</label>
+                  <div className="relative flex gap-2">
                     <input 
                       required
-                      placeholder="Contoh: PT. Teknologi Indonesia"
-                      className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all dark:text-white"
-                      value={formData.name}
-                      onChange={e => setFormData({...formData, name: e.target.value})}
+                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
+                      value={formData.logo || ''}
+                      onChange={e => setFormData({...formData, logo: e.target.value})}
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Kategori</label>
-                    <input
-                      required
-                      placeholder="Contoh: Government, Private, etc."
-                      className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all dark:text-white"
-                      value={formData.category || ''}
-                      onChange={e => setFormData({...formData, category: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Logo URL</label>
-                    <div className="relative flex gap-2">
-                      <input 
-                        required
-                        className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none pr-14 focus:border-emerald-600 transition-all dark:text-white"
-                        value={formData.logo || ''}
-                        onChange={e => setFormData({...formData, logo: e.target.value})}
-                      />
-                      <button 
-                        type="button"
-                        onClick={() => setIsPickerOpen(true)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all shadow-sm active:scale-90"
-                      >
-                        <MaterialIcon name="image_search" className="text-lg" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between p-6 bg-slate-50 dark:bg-emerald-900/5 border border-slate-100 dark:border-emerald-900/10">
-                    <div>
-                      <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Status Aktif</p>
-                      <p className="text-[7px] font-bold text-emerald-600 uppercase mt-1">Tampilkan di slider klien</p>
-                    </div>
                     <button 
-                      type="button" 
-                      onClick={() => setFormData({...formData, isActive: !formData.isActive})} 
-                      className={`w-12 h-6 rounded-none relative transition-all ${formData.isActive ? 'bg-emerald-600' : 'bg-slate-300'}`}
+                      type="button"
+                      onClick={() => setIsPickerOpen(true)}
+                      className="p-3 bg-green-50 dark:bg-zinc-700 text-green-700 dark:text-white rounded-xl hover:bg-green-700 dark:hover:bg-primary hover:text-white transition-all shadow-sm"
                     >
-                      <div className={`absolute top-1 w-4 h-4 bg-white transition-all ${formData.isActive ? 'left-7' : 'left-1'}`} />
+                      <MaterialIcon name="image" className="text-lg" />
                     </button>
                   </div>
-                  <div className="pt-4 flex gap-4">
-                    <button type="button" onClick={handleCloseModal} className="flex-1 py-4 text-[9px] font-black uppercase text-slate-400 hover:bg-slate-50 tracking-widest transition-all">Batal</button>
-                    <button type="submit" disabled={isSaving} className="flex-1 py-4 bg-emerald-600 text-white rounded-none font-black text-[9px] uppercase tracking-widest hover:bg-emerald-700 transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2">
-                       {isSaving ? <MaterialIcon name="refresh" className="animate-spin text-sm" /> : <MaterialIcon name="check_circle" className="text-sm" />}
-                       {isSaving ? 'Memproses...' : 'Konfirmasi'}
-                    </button>
-                  </div>
-                </form>
-              </div>
+                </div>
+                <div className="flex items-center gap-3 py-2">
+                  <input 
+                    type="checkbox"
+                    id="isClientActive"
+                    checked={formData.isActive}
+                    onChange={e => setFormData({...formData, isActive: e.target.checked})}
+                    className="w-5 h-5 rounded-lg border-none transition-all bg-gray-100 dark:bg-zinc-800 accent-green-600 dark:accent-primary"
+                  />
+                  <label htmlFor="isClientActive" className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Klien Aktif / Tampilkan</label>
+                </div>
+                <div className="pt-6 flex justify-end gap-4">
+                  <button type="button" onClick={handleCloseModal} className="px-6 py-3 text-xs font-black uppercase text-zinc-500 hover:text-zinc-300 tracking-widest transition-colors">Batal</button>
+                  <button type="submit" disabled={isSaving} className="px-10 py-3 bg-primary text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-700 dark:hover:bg-emerald-400 transition-all shadow-lg active:scale-95">{isSaving ? 'Memproses...' : 'Simpan Klien'}</button>
+                </div>
+              </form>
             </motion.div>
           </div>
         )}
@@ -263,14 +258,9 @@ export default function ClientsPage() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div 
-            initial={{ opacity: 0, y: 50 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            exit={{ opacity: 0, y: 20 }} 
-            className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-none shadow-2xl flex items-center gap-3 border border-emerald-400/20"
-          >
+          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-emerald-400/20">
             <MaterialIcon name="check_circle" className="text-emerald-400" />
-            <span className="font-bold text-xs uppercase tracking-widest">{toast}</span>
+            <span className="font-bold text-sm">{toast}</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -279,7 +269,7 @@ export default function ClientsPage() {
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
         onSelect={(url) => {
-          setFormData(prev => ({ ...prev, logo: url }));
+          setFormData(p => ({ ...p, logo: url }));
           setIsPickerOpen(false);
         }}
       />
