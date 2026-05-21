@@ -19,7 +19,7 @@ const ExperiencePage: React.FC = () => {
     const [activeYear, setActiveYear] = useState("2024");
     const get = (key: string, fallback: string) => cms[key] || fallback;
 
-    const FALLBACK_DATA: Record<string, {src: string, alt: string}[]> = {
+    const FALLBACK_DATA: Record<string, { src: string, alt: string }[]> = {
         "2024": [
             { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
             { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpom-square-150x150.png", alt: "BPOM" },
@@ -61,15 +61,15 @@ const ExperiencePage: React.FC = () => {
     };
 
     useEffect(() => {
-        api.get('/pages/public/pengalaman').then(res => setCms(res.data?.sections || {})).catch(() => {});
-        api.get('/projects').then(res => setProjects(res.data)).catch(() => {});
+        api.get('/pages/public/pengalaman').then(res => setCms(res.data?.sections || {})).catch(() => { });
+        api.get('/projects').then(res => setProjects(res.data)).catch(() => { });
     }, []);
 
     // Prepare Hero Data
     const heroProps = useMemo(() => {
         const rawTitle = get('hero_title', 'Jejak Kolaborasi\nDan Kepercayaan');
         const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
-        
+
         return {
             headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
             description: (get('hero_body', 'Kami bangga telah bermitra dengan berbagai institusi pemerintah dan swasta dalam mewujudkan transformasi data yang berdampak nyata bagi masyarakat.')).replace(/<[^>]*>?/gm, ''),
@@ -79,12 +79,12 @@ const ExperiencePage: React.FC = () => {
 
     const activeProjects = projects.filter(p => p.isActive);
 
-    const groupedData = activeProjects.length > 0 
+    const groupedData = activeProjects.length > 0
         ? activeProjects.reduce((acc, p) => {
             if (!acc[p.year]) acc[p.year] = [];
             acc[p.year].push({ src: p.imageUrl, alt: p.client || p.title });
             return acc;
-          }, {} as Record<string, {src: string, alt: string}[]>)
+        }, {} as Record<string, { src: string, alt: string }[]>)
         : FALLBACK_DATA;
 
     const years = Object.keys(groupedData).sort((a, b) => parseInt(b) - parseInt(a));
@@ -160,7 +160,7 @@ const ExperiencePage: React.FC = () => {
 
                         {/* TEXT */}
                         <div className="max-w-7xl mx-auto px-6 md:px-8 z-10 pr-0 md:pr-16">
-                            <div 
+                            <div
                                 className="text-lg text-slate-600 leading-relaxed font-medium space-y-4"
                                 dangerouslySetInnerHTML={{ __html: get('commitment_body', 'Dengan komitmen yang kuat terhadap inovasi dan keakuratan data, Wahana Data Utama siap menjadi mitra terpercaya bagi bisnis dan organisasi dalam mengambil keputusan berbasis informasi. Di era digital yang semakin kompleks, kami terus berinovasi dengan teknologi terkini untuk menghadirkan solusi yang relevan, akurat, dan berdampak nyata.') }}
                             />
