@@ -44,6 +44,13 @@ const PAGE_META: Record<string, { label: string; fields: { key: string; label: s
       { key: 'hero_subtitle', label: 'Deskripsi Hero', type: 'textarea', placeholder: 'Kami menghadirkan ekosistem data...', group: 'Bagian Atas (Hero)' },
       { key: 'hero_image', label: 'Gambar Background Hero', type: 'image', placeholder: 'URL Gambar', group: 'Bagian Atas (Hero)' },
       { key: 'services_title', label: 'Judul Seksi Layanan', type: 'text', placeholder: 'Solusi terbaik untuk Anda!', group: 'Layanan Kami' },
+      { key: 'services_subtitle', label: 'Deskripsi Seksi Layanan', type: 'textarea', placeholder: 'Kami merancang layanan...', group: 'Layanan Kami' },
+      { key: 'about_title', label: 'Judul Tentang Kami', type: 'text', placeholder: 'Memiliki pengalaman...', group: 'Tentang Kami' },
+      { key: 'about_body', label: 'Konten Tentang Kami', type: 'textarea', placeholder: 'Wahana Data Utama didirikan...', group: 'Tentang Kami' },
+      { key: 'director_name', label: 'Nama Direktur', type: 'text', placeholder: 'Ir. Yudi A. Idrus, M.M', group: 'Direktur' },
+      { key: 'director_title', label: 'Jabatan Direktur', type: 'text', placeholder: 'Direktur Utama', group: 'Direktur' },
+      { key: 'clients_title', label: 'Judul Seksi Klien', type: 'text', placeholder: 'Kepercayaan klien terhadap kami', group: 'Klien' },
+      { key: 'clients_subtitle', label: 'Deskripsi Seksi Klien', type: 'textarea', placeholder: 'Kami bangga menjadi bagian...', group: 'Klien' },
       { key: 'gallery_title', label: 'Judul Galeri', type: 'text', placeholder: 'Galeri Kami', group: 'Galeri Foto' },
     ]
   },
@@ -51,21 +58,60 @@ const PAGE_META: Record<string, { label: string; fields: { key: string; label: s
     label: 'Tentang Kami',
     fields: [
       { key: 'hero_title', label: 'Judul Utama', type: 'text', placeholder: 'Your Data Is Our Business', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_subtitle', label: 'Deskripsi Hero', type: 'textarea', placeholder: 'Dedikasi Kami Untuk Akurasi Data...', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_image', label: 'Gambar Hero', type: 'image', placeholder: 'URL Gambar', group: 'Bagian Atas (Hero)' },
       { key: 'about_title', label: 'Judul Profil', type: 'text', placeholder: 'Tentang Kami', group: 'Profil Perusahaan' },
+      { key: 'about_body', label: 'Konten Profil', type: 'textarea', placeholder: 'Wahana Data Utama...', group: 'Profil Perusahaan' },
+      { key: 'about_image', label: 'Gambar Profil', type: 'image', placeholder: 'URL Gambar Perusahaan', group: 'Profil Perusahaan' },
+      { key: 'tagline', label: 'Tagline', type: 'textarea', placeholder: '"Data Is Our Business"', group: 'Tagline' },
+      { key: 'tagline_body', label: 'Isi Tagline', type: 'textarea', placeholder: 'Komitmen kami terhadap data...', group: 'Tagline' },
+      { key: 'innovation_title', label: 'Judul Inovasi', type: 'text', placeholder: 'Garda Terdepan Inovasi', group: 'Inovasi' },
+      { key: 'innovation_body', label: 'Konten Inovasi', type: 'textarea', placeholder: 'Kami terus berinovasi...', group: 'Inovasi' },
       { key: 'visi', label: 'Pernyataan Visi', type: 'textarea', placeholder: 'Menjadi perusahaan...', group: 'Visi & Misi' },
       { key: 'misi', label: 'Daftar Misi', type: 'textarea', placeholder: '• Melakukan riset...', group: 'Visi & Misi' },
+      { key: 'team_title', label: 'Judul Tim', type: 'text', placeholder: 'Jajaran Direksi', group: 'Tim' },
+      { key: 'team_subtitle', label: 'Deskripsi Tim', type: 'textarea', placeholder: 'Tim kepemimpinan kami...', group: 'Tim' },
+      { key: 'dir1_name', label: 'Nama Direktur 1', type: 'text', placeholder: 'Ir. Yudi A. Idrus, M.M', group: 'Direksi' },
+      { key: 'dir1_image', label: 'Foto Direktur 1', type: 'image', placeholder: 'URL Foto', group: 'Direksi' },
+      { key: 'dir2_name', label: 'Nama Direktur 2', type: 'text', placeholder: 'Nama Direktur', group: 'Direksi' },
+      { key: 'dir2_image', label: 'Foto Direktur 2', type: 'image', placeholder: 'URL Foto', group: 'Direksi' },
+      { key: 'dir3_name', label: 'Nama Direktur 3', type: 'text', placeholder: 'Nama Direktur', group: 'Direksi' },
+      { key: 'dir3_image', label: 'Foto Direktur 3', type: 'image', placeholder: 'URL Foto', group: 'Direksi' },
+      { key: 'dir4_name', label: 'Nama Direktur 4', type: 'text', placeholder: 'Nama Direktur', group: 'Direksi' },
+      { key: 'dir4_image', label: 'Foto Direktur 4', type: 'image', placeholder: 'URL Foto', group: 'Direksi' },
+      { key: 'dir5_name', label: 'Nama Direktur 5', type: 'text', placeholder: 'Nama Direktur', group: 'Direksi' },
+      { key: 'dir5_image', label: 'Foto Direktur 5', type: 'image', placeholder: 'URL Foto', group: 'Direksi' },
     ]
   },
   'layanan': {
     label: 'Layanan',
     fields: [
       { key: 'hero_title', label: 'Judul Utama', type: 'textarea', placeholder: 'Solusi Data Terpadu', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_subtitle', label: 'Deskripsi Hero', type: 'textarea', placeholder: 'Kami menyediakan solusi...', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_image', label: 'Gambar Hero', type: 'image', placeholder: 'URL Gambar', group: 'Bagian Atas (Hero)' },
+      { key: 'intro_title', label: 'Judul Intro', type: 'textarea', placeholder: 'Jelajahi beragam solusi terbaik!', group: 'Pendahuluan' },
+      { key: 'intro_body', label: 'Konten Intro', type: 'textarea', placeholder: 'Kami menawarkan berbagai layanan...', group: 'Pendahuluan' },
+      { key: 'intro_image', label: 'Gambar Intro', type: 'image', placeholder: 'URL Gambar', group: 'Pendahuluan' },
+      { key: 'cta_text', label: 'Teks CTA', type: 'text', placeholder: 'Mulai Sekarang', group: 'Ajakan' },
     ]
   },
   'pengalaman': {
     label: 'Pengalaman',
     fields: [
       { key: 'hero_title', label: 'Judul Utama', type: 'text', placeholder: 'Authority in Data', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_body', label: 'Deskripsi Hero', type: 'textarea', placeholder: 'Jejak Kolaborasi Dan Kepercayaan...', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_image', label: 'Gambar Hero', type: 'image', placeholder: 'URL Gambar', group: 'Bagian Atas (Hero)' },
+      { key: 'experience_title', label: 'Judul Pengalaman', type: 'text', placeholder: 'Collaboration Experience', group: 'Pengalaman' },
+      { key: 'experience_subtitle', label: 'Deskripsi Pengalaman', type: 'textarea', placeholder: 'Perjalanan kolaborasi kami...', group: 'Pengalaman' },
+      { key: 'commitment_body', label: 'Konten Komitmen', type: 'textarea', placeholder: 'Komitmen kami terhadap kualitas...', group: 'Komitmen' },
+    ]
+  },
+  'kontak': {
+    label: 'Kontak',
+    fields: [
+      { key: 'hero_title', label: 'Judul Utama', type: 'text', placeholder: 'Ayo Mulai Diskusi Strategis', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_subtitle', label: 'Deskripsi Hero', type: 'textarea', placeholder: 'Hubungi kami untuk diskusi...', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_image', label: 'Gambar Hero', type: 'image', placeholder: 'URL Gambar', group: 'Bagian Atas (Hero)' },
     ]
   },
 };
@@ -75,6 +121,7 @@ const INITIAL_PAGES: { slug: string; label: string }[] = [
   { slug: 'tentang-kami', label: 'Tentang Kami' },
   { slug: 'layanan', label: 'Layanan' },
   { slug: 'pengalaman', label: 'Pengalaman' },
+  { slug: 'kontak', label: 'Kontak' },
 ];
 
 export default function HalamanPage() {
@@ -186,7 +233,7 @@ export default function HalamanPage() {
             >
               <div className="flex justify-between items-start mb-10">
                 <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${page.isPublished ? 'border-emerald-100 dark:border-emerald-900/40 text-emerald-600 dark:!text-emerald-300 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-100 dark:border-slate-700 text-slate-400 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50'}`}>
-                  <MaterialIcon name={page.slug === 'home' ? 'home' : page.slug === 'tentang-kami' ? 'info' : page.slug === 'layanan' ? 'handshake' : 'description'} className="text-xl" />
+                  <MaterialIcon name={page.slug === 'home' ? 'home' : page.slug === 'tentang-kami' ? 'info' : page.slug === 'layanan' ? 'handshake' : page.slug === 'pengalaman' ? 'work' : page.slug === 'kontak' ? 'contact_mail' : 'description'} className="text-xl" />
                 </div>
                 <div className="flex items-center gap-3">
                   <div className={`text-[7px] font-black uppercase tracking-widest border px-1.5 py-0.5 ${page.isPublished ? 'text-emerald-500 dark:!text-emerald-300 border-emerald-500/20 dark:border-emerald-300/20' : 'text-slate-300 dark:text-slate-400 border-slate-200 dark:border-slate-700'}`}>{page.isPublished ? 'LIVE' : 'DRAFT'}</div>
