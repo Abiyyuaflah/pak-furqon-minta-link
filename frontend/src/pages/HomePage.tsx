@@ -24,7 +24,7 @@ const HomePage = () => {
   const galleryInitialized = useRef(false);
   const newsInitialized = useRef(false);
   const [pageContent, setPageContent] = useState<Record<string, string>>({});
-  const [services, setServices] = useState<Service[]>([]);
+  const [services, setServices] = useState<Service[] | null>(null);
   const [clients, setClients] = useState<Client[]>([]);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const [currentNewsIndex, setCurrentNewsIndex] = useState(0);
@@ -69,7 +69,7 @@ const HomePage = () => {
         });
       })
       .catch(() => { });
-    
+
     // Fetch latest articles
     api.get('/public/articles?limit=6')
       .then((res: any) => {
@@ -231,7 +231,7 @@ const HomePage = () => {
     { icon: 'insights', title: 'Riset Pasar', description: 'Jelajahi peluang baru dan pahami tren pasar dengan riset pasar yang membantu bisnis Anda tetap di depan.' }
   ];
 
-  const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
+  const displayServices = services || FALLBACK_SERVICES;
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -345,11 +345,17 @@ const HomePage = () => {
                     {service.title}
                   </h3>
                   <div className="w-12 h-[3px] bg-emerald-500 rounded-full mb-8 opacity-40"></div>
-                  <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
-                    {('description' in service) ? service.description : (service as any).desc}
-                  </p>
+                  {(('description' in service) ? service.description : (service as any).desc) ? (
+                    <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
+                      {('description' in service) ? service.description : (service as any).desc}
+                    </p>
+                  ) : (
+                    <p className="text-slate-300 italic leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
+                      Belum ada deskripsi
+                    </p>
+                  )}
                 </div>
-            ))}
+              ))}
             </div>
           </div>
         </div>
@@ -501,8 +507,8 @@ const HomePage = () => {
                 Informasi terkini dari Wahana Data Utama
               </p>
             </div>
-            <Link 
-              to="/berita#berita-section" 
+            <Link
+              to="/berita#berita-section"
               className="hidden md:flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white rounded-full font-semibold hover:bg-[#244b2b] transition-all reveal-up"
             >
               Lihat Semua
@@ -587,8 +593,8 @@ const HomePage = () => {
           </div>
 
           <div className="md:hidden text-center mt-8 reveal-up">
-            <Link 
-              to="/berita#berita-section" 
+            <Link
+              to="/berita#berita-section"
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white rounded-full font-semibold"
             >
               Lihat Semua Berita
