@@ -195,15 +195,15 @@ export default function Dashboard() {
         <div className="lg:col-span-2 bg-white dark:bg-emerald-950/40 p-8 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm">
           <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-8">Aktivitas Sistem</h2>
           <div className="h-64 w-full relative">
-            <div className="absolute inset-0 flex flex-col justify-between py-2 text-[8px] font-black text-slate-200 dark:text-emerald-100/5 tracking-widest z-0">
+            <div className="absolute inset-0 flex flex-col justify-between py-2 text-sm font-black text-slate-900 dark:text-slate-50 tracking-tight z-0">
               {[20, 10, 0].map(val => (
-                <div key={val} className="flex items-center gap-6">
-                  <span className="w-4 text-right">{val}</span>
-                  <div className="h-px w-full border-t border-slate-50 dark:border-emerald-900/5"></div>
+                <div key={val} className="flex items-center gap-4">
+                  <span className="w-6 text-right">{val}</span>
+                  <div className="h-0.5 w-full border-t-2 border-slate-300 dark:border-zinc-600/50"></div>
                 </div>
               ))}
             </div>
-            <div className="absolute inset-0 ml-10 mb-8 flex items-end z-10">
+            <div className="absolute inset-0 ml-12 mb-8 flex items-end z-10">
               <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 250" preserveAspectRatio="none">
                 <path d="M0,225 C150,200 300,180 450,140 C600,100 750,80 900,120 L1000,50" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
               </svg>
