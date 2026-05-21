@@ -80,21 +80,20 @@ const NewsPage: React.FC = () => {
     }
   };
 
-  // Handle hash scroll (e.g. from homepage "Lihat Semua" button)
-  // Instantly position at the target so user never sees the hero first
+  // Handle hash scroll (e.g. from homepage "Lihat Semua" button or article detail "Kembali ke Berita")
   useEffect(() => {
     if (location.hash) {
       const id = location.hash.replace('#', '');
       const navbarHeight = 80;
 
-      // Instant jump before paint
+      // Instant jump to target section
       const element = document.getElementById(id);
       if (element) {
         const pos = element.getBoundingClientRect().top + window.scrollY - navbarHeight;
         window.scrollTo(0, pos);
       }
     }
-  }, [location.hash]);
+  }, [location.hash, isLoading]);
 
   useEffect(() => {
     const reveals = document.querySelectorAll('.reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down');
