@@ -33,9 +33,6 @@ const ArticlePage: React.FC = () => {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [pageSections, setPageSections] = useState<Record<string, string>>({
-    hero_title: 'Berita & Artikel',
-    hero_subtitle: '',
-    hero_image: '',
     related_title: 'Berita Terkait',
     share_title: 'Bagikan',
   });
@@ -129,40 +126,7 @@ const ArticlePage: React.FC = () => {
   return (
     <div className="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
       <main className="min-h-screen">
-        {pageSections.hero_image || pageSections.hero_title ? (
-          <div
-            className="relative py-20 md:py-32 bg-slate-900 overflow-hidden"
-            style={pageSections.hero_image ? {
-              backgroundImage: `url(${pageSections.hero_image})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            } : {}}
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-slate-900/80" />
-            <div className="relative z-10 max-w-4xl mx-auto px-8 text-center">
-              <h1 className="text-3xl md:text-5xl font-black text-white mb-4 leading-tight">
-                {pageSections.hero_title}
-              </h1>
-              {pageSections.hero_subtitle && (
-                <p className="text-base md:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-                  {pageSections.hero_subtitle}
-                </p>
-              )}
-            </div>
-          </div>
-        ) : null}
-
-        <div className="max-w-4xl mx-auto px-8 pt-8">
-          <div className="flex items-center gap-2 text-sm text-gray-500 mb-6 reveal-up">
-            <Link to="/" className="hover:text-[#1a3d1c] transition-colors">Beranda</Link>
-            <span className="text-gray-400">›</span>
-            <Link to="/berita" className="hover:text-[#1a3d1c] transition-colors">Berita</Link>
-            <span className="text-gray-400">›</span>
-            <span className="text-[#1a3d1c] font-medium">{article.category || '-'}</span>
-          </div>
-        </div>
-
-        <div className="max-w-4xl mx-auto px-8 py-4">
+        <div className="max-w-4xl mx-auto px-8 pt-16">
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 mb-6 reveal-up leading-tight">
             {article.title}
           </h1>
@@ -269,6 +233,7 @@ const ArticlePage: React.FC = () => {
               <div />
             )}
           </div>
+
         </div>
 
         {relatedArticles.length > 0 && (
@@ -314,6 +279,16 @@ const ArticlePage: React.FC = () => {
             </div>
           </section>
         )}
+
+        <div className="flex justify-center pb-16 reveal-up">
+          <Link
+            to="/berita"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white text-sm font-bold rounded-full hover:bg-[#2a5d2c] transition-all hover:scale-105"
+          >
+            <span className="material-symbols-outlined text-base">arrow_back</span>
+            <span>Kembali ke Berita</span>
+          </Link>
+        </div>
       </main>
 
       <Footer />
