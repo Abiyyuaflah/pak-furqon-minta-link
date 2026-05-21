@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
+import api from '../services/api';
 
 interface Article {
   id: string;
@@ -145,11 +146,26 @@ const formatDate = (dateString: string) => {
 };
 
 const NewsPage: React.FC = () => {
+  const [articles, setArticles] = useState<Article[]>(DUMMY_ARTICLES);
   const [activeCategory, setActiveCategory] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12;
   const location = useLocation();
+
+  useEffect(() => {
+    const fetchArticles = async () => {
+      try {
+        const res = await api.get('/articles/public');
+        if (res.data?.articles?.length > 0) {
+          setArticles(res.data.articles);
+        }
+      } catch {
+        console.warn('Failed to fetch articles, using fallback');
+      }
+    };
+    fetchArticles();
+  }, []);
 
   // Handle hash scroll (e.g. from homepage "Lihat Semua" button)
   // Instantly position at the target so user never sees the hero first
@@ -180,7 +196,7 @@ const NewsPage: React.FC = () => {
     return () => observer.disconnect();
   }, [activeCategory, searchQuery, currentPage]);
 
-  const filteredArticles = DUMMY_ARTICLES.filter((article) => {
+  const filteredArticles = articles.filter((article) => {
     const matchesCategory = activeCategory === 'Semua' || article.category === activeCategory;
     const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       article.summary.toLowerCase().includes(searchQuery.toLowerCase());

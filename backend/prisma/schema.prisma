@@ -159,6 +159,34 @@ model DailyStats {
   updatedAt DateTime @updatedAt
 }
 
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  articles  Article[]
+  createdAt DateTime  @default(now())
+}
+
+model Article {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  summary       String?
+  content       String?
+  featuredImage String?
+  category      String?
+  author        String?
+  tags          String[]
+  publishedAt   DateTime?
+  views         Int      @default(0)
+  isFeatured    Boolean  @default(false)
+  isPublished   Boolean  @default(true)
+  categoryId    String?
+  categoryRel   Category? @relation(fields: [categoryId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
 enum Role {
   SUPER_ADMIN
   EDITOR
