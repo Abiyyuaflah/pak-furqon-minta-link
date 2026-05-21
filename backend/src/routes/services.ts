@@ -52,7 +52,7 @@ router.post('/', verifyAdmin, async (req, res) => {
       data: {
         title,
         slug: serviceSlug,
-        shortDescription: shortDescription || title,
+        shortDescription: shortDescription || '',
         fullDescription: fullDescription || '',
         icon: icon || 'analytics',
         features: features || [],

@@ -13,6 +13,7 @@ interface Project {
   description: string | null;
   imageUrl: string | null;
   isHighlight: boolean;
+  isActive: boolean;
   category: string;
 }
 

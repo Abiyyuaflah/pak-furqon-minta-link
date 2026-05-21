@@ -130,6 +130,17 @@ export default function HalamanPage() {
     setEditingPage(page);
   };
 
+  const handleDeletePage = async (slug: string) => {
+    if (!confirm(`Hapus halaman "${slug}"?`)) return;
+    try {
+      await api.delete(`/pages/${slug}`);
+      setToast('Dihapus');
+      fetchPages();
+    } catch {
+      setToast('Gagal menghapus');
+    }
+  };
+
   const handleSave = async () => {
     if (!editingPage) return;
     setIsSaving(true);

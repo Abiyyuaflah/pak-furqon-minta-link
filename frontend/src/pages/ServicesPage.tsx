@@ -17,7 +17,7 @@ interface Service {
 
 const ServicesPage = () => {
   const [cms, setCms] = useState<Record<string, string>>({});
-  const [services, setServices] = useState<Service[]>([]);
+  const [services, setServices] = useState<Service[] | null>(null);
 
   const FALLBACK_SERVICES = [
     { icon: 'assignment', title: 'Survei', description: 'Layanan pengumpulan data primer yang akurat dengan metodologi ilmiah untuk kebutuhan riset institusi maupun korporasi.' },
@@ -30,7 +30,9 @@ const ServicesPage = () => {
 
   useEffect(() => {
     api.get('/pages/public/layanan').then(res => setCms(res.data?.sections || {})).catch(() => {});
-    api.get('/services/public').then(res => setServices(res.data)).catch(() => {});
+    api.get('/services/public').then(res => setServices(res.data)).catch(() => {
+      setServices([]);
+    });
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
@@ -51,7 +53,7 @@ const ServicesPage = () => {
 
   useScrollReveal([services]);
 
-  const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
+  const displayServices = services || FALLBACK_SERVICES;
 
   return (
     <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased overflow-x-hidden">
@@ -111,9 +113,15 @@ const ServicesPage = () => {
                 </div>
                 
                 <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">{service.title}</h3>
-                <p className="text-slate-600 leading-relaxed font-medium text-base">
-                  {service.description}
-                </p>
+                {service.description ? (
+                  <p className="text-slate-600 leading-relaxed font-medium text-base">
+                    {service.description}
+                  </p>
+                ) : (
+                  <p className="text-slate-300 italic leading-relaxed font-medium text-base">
+                    Belum ada deskripsi
+                  </p>
+                )}
               </div>
             ))}
           </div>
