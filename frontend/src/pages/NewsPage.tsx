@@ -194,7 +194,7 @@ const NewsPage: React.FC = () => {
     }, { threshold: 0.1 });
     reveals.forEach((reveal) => observer.observe(reveal));
     return () => observer.disconnect();
-  }, [activeCategory, searchQuery, currentPage]);
+  }, [activeCategory, searchQuery, currentPage, articles]);
 
   const filteredArticles = articles.filter((article) => {
     const matchesCategory = activeCategory === 'Semua' || article.category === activeCategory;
