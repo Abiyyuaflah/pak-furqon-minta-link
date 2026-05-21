@@ -153,9 +153,9 @@ export default function Dashboard() {
   ];
 
   const colorMap: Record<string, { bg: string; text: string; iconBg: string }> = {
-    emerald: { bg: 'bg-emerald-50 dark:bg-emerald-900/20', text: 'text-emerald-600', iconBg: 'bg-emerald-500/10' },
-    blue: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-600', iconBg: 'bg-blue-500/10' },
-    orange: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-600', iconBg: 'bg-orange-500/10' },
+    emerald: { bg: 'bg-emerald-50 dark:bg-emerald-900/20', text: 'text-emerald-600 dark:text-emerald-300', iconBg: 'bg-emerald-500/10 dark:bg-emerald-400/10' },
+    blue: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-600 dark:text-blue-300', iconBg: 'bg-blue-500/10 dark:bg-blue-400/10' },
+    orange: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-600 dark:text-orange-300', iconBg: 'bg-orange-500/10 dark:bg-orange-400/10' },
   };
 
   const messagesSorted = useMemo(() => {
