@@ -151,6 +151,18 @@ export default function HalamanPage() {
     }
   };
 
+  const handleDeletePage = async (slug: string) => {
+    if (window.confirm('Hapus halaman ini?')) {
+      try {
+        await api.delete(`/pages/${slug}`);
+        setToast('Dihapus');
+        fetchPages();
+      } catch (err: any) {
+        setToast('Gagal');
+      }
+    }
+  };
+
   const pageDisplay = INITIAL_PAGES.map(ip => {
     const found = pages.find(p => p.slug === ip.slug);
     return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);

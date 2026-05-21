@@ -13,6 +13,7 @@ interface Project {
   description: string | null;
   imageUrl: string | null;
   isHighlight: boolean;
+  isActive: boolean;
   category: string;
 }
 
@@ -27,7 +28,7 @@ export default function ExperiencePage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [formData, setFormData] = useState<Partial<Project>>({
-    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
+    title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true, isActive: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -67,7 +68,7 @@ export default function ExperiencePage() {
     } else {
       setEditingProject(null);
       setFormData({
-        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
+        title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true, isActive: true
       });
     }
     setIsDrawerOpen(true);
@@ -77,7 +78,7 @@ export default function ExperiencePage() {
     setIsDrawerOpen(false);
     setEditingProject(null);
     setFormData({
-      title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true
+      title: '', client: '', category: '', year: new Date().getFullYear(), imageUrl: '', description: '', isHighlight: true, isActive: true
     });
   };
 
@@ -209,7 +210,7 @@ export default function ExperiencePage() {
                 </div>
                 <button
                   onClick={(e) => { e.stopPropagation(); handleDelete(project.id); }}
-                  className="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-rose-600 transition-all"
+                  className="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-rose-600 transition-all relative z-20 cursor-pointer"
                 >
                   <MaterialIcon name="delete" className="text-lg" />
                 </button>
