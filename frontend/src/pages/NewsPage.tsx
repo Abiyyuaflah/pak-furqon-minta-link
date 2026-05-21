@@ -63,13 +63,14 @@ const NewsPage: React.FC = () => {
   const fetchArticles = async () => {
     try {
       setIsLoading(true);
-      const params = new URLSearchParams();
-      params.append('page', String(currentPage));
-      params.append('limit', String(itemsPerPage));
-      if (activeCategory !== 'Semua') params.append('category', activeCategory);
-      if (searchQuery) params.append('search', searchQuery);
-
-      const res = await api.get(`/public/articles?${params}`);
+      const res = await api.get('/public/articles', {
+        params: {
+          page: currentPage,
+          limit: itemsPerPage,
+          category: activeCategory !== 'Semua' ? activeCategory : undefined,
+          search: searchQuery || undefined
+        }
+      });
       setArticles(res.data.articles || []);
       setTotalPages(res.data.totalPages || 1);
     } catch (error) {
