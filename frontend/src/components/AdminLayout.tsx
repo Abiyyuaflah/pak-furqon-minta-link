@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
@@ -34,6 +34,7 @@ export default function AdminLayout() {
   ];
   const location = useLocation();
   const navigate = useNavigate();
+  const sidebarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (theme === 'dark') document.documentElement.classList.add('dark');
@@ -64,6 +65,18 @@ export default function AdminLayout() {
       return () => clearTimeout(timer);
     }
   }, [showNotification]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (sidebarRef.current && !sidebarRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    if (isMobileMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isMobileMenuOpen]);
 
   if (!isAuthenticated) return <Navigate to="/admin/login" replace />;
 
@@ -186,6 +199,74 @@ export default function AdminLayout() {
         </div>
       </aside>
 
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+            <motion.div
+              ref={sidebarRef}
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              className="absolute left-0 top-0 h-full w-64 bg-white dark:bg-[#064e3b] shadow-2xl flex flex-col"
+            >
+              <div className="px-4 py-8 border-b border-slate-50 dark:border-emerald-900/10 flex items-center justify-between">
+                <Link to="/" className="flex items-center gap-2">
+                  <img src="/img/wdu-ijo.png" alt="Logo" className="max-h-8 w-auto object-contain" />
+                  <span className="text-[6px] font-black text-emerald-600 dark:!text-emerald-300 uppercase tracking-[0.3em] opacity-40">CMS</span>
+                </Link>
+                <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-emerald-600 dark:!text-emerald-300">
+                  <MaterialIcon name="close" className="text-lg" />
+                </button>
+              </div>
+              <nav className="flex-1 overflow-y-auto py-4 custom-scrollbar">
+                <ul className="space-y-1">
+                  {filteredNavItems.map((item) => (
+                    <li key={item.path}>
+                      <Link
+                        to={item.path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`flex items-center gap-4 py-3 px-6 border-l-4 transition-all group ${
+                          isNavActive(item)
+                            ? 'bg-emerald-600 text-white border-emerald-400'
+                            : 'text-slate-400 dark:text-emerald-100/30 border-transparent hover:bg-slate-50 dark:hover:bg-emerald-900/10 hover:text-emerald-600'
+                        }`}
+                      >
+                        <MaterialIcon name={item.icon} active={location.pathname === item.path} className="text-lg" />
+                        <span className="font-black text-[11px] uppercase tracking-widest">{item.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <div className="p-4 mt-auto border-t border-slate-50 dark:border-emerald-900/10">
+                <button
+                  onClick={() => { setMobileMenuOpen(false); setShowFaq(true); }}
+                  className="w-full flex items-center gap-4 text-slate-600 dark:text-emerald-100/70 py-3 px-6 hover:text-emerald-600 dark:hover:!text-emerald-300 transition-all text-[9px] font-black uppercase tracking-widest"
+                >
+                  <MaterialIcon name="help" className="text-sm" />
+                  <span>Bantuan</span>
+                </button>
+                <button
+                  onClick={() => { setMobileMenuOpen(false); handleLogout(); }}
+                  className="w-full flex items-center gap-4 text-rose-500 dark:text-rose-400 py-3 px-6 rounded-xl hover:bg-rose-500/15 dark:hover:bg-red-500/25 transition-all text-[9px] font-black uppercase tracking-widest"
+                >
+                  <MaterialIcon name="power_settings_new" className="text-sm" />
+                  <span>Keluar</span>
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
       <main className="flex-1 flex flex-col min-w-0">
         <header className="bg-white/80 dark:bg-[#064e3b]/80 backdrop-blur-xl sticky top-0 z-40 px-8 py-4 flex justify-between items-center w-full border-b border-slate-200 dark:border-emerald-900/20">
           <div className="flex items-center gap-4">
@@ -249,7 +330,7 @@ export default function AdminLayout() {
 
         <AnimatePresence>
           {showNotification && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[100] bg-slate-900 text-white px-6 py-4 border-l-4 border-emerald-500 font-black text-[10px] uppercase tracking-widest shadow-2xl">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-4 right-4 sm:bottom-10 sm:right-10 z-[100] bg-slate-900 text-white px-6 py-4 border-l-4 border-emerald-500 font-black text-[10px] uppercase tracking-widest shadow-2xl">
               {showNotification}
             </motion.div>
           )}

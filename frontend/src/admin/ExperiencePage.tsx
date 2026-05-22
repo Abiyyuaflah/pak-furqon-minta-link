@@ -140,12 +140,12 @@ export default function ExperiencePage() {
 
   return (
     <div className="p-8 md:p-12 space-y-12 max-w-[1600px] mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 bg-white dark:bg-emerald-900/10 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10">
         <div>
           <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white">Portfolio</h1>
           <p className="text-sm text-outline font-medium mt-1">Manajemen Dokumentasi Project & Pengalaman</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 w-full sm:w-auto flex-wrap">
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(e.target.value === 'All' ? 'All' : parseInt(e.target.value))}
@@ -179,7 +179,7 @@ export default function ExperiencePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: i * 0.05 }}
-              className="bg-white dark:bg-emerald-950/20 p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors relative overflow-hidden"
+              className="bg-white dark:bg-emerald-950/20 p-4 lg:p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors relative overflow-hidden"
               onClick={() => openDrawer(project)}
             >
               <div className="absolute top-0 left-0 w-1 h-0 bg-emerald-600 group-hover:h-full transition-all duration-300" />
@@ -230,10 +230,10 @@ export default function ExperiencePage() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="bg-white dark:bg-zinc-900 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5"
+              className="bg-white dark:bg-zinc-900 w-full sm:max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5"
             >
               {/* Drawer Header */}
-              <div className="px-8 py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
+              <div className="px-4 lg:px-8 py-4 lg:py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
                 <div>
                   <h2 className="text-sm font-black text-slate-900 dark:text-white tracking-widest uppercase">{editingProject ? 'Edit Project' : 'Project Baru'}</h2>
                   <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">Konfigurasi Dokumentasi</p>
@@ -244,13 +244,13 @@ export default function ExperiencePage() {
               </div>
 
               {/* Drawer Content */}
-              <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
+              <div className="flex-1 overflow-y-auto p-4 lg:p-8 space-y-8 custom-scrollbar">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Judul Project</label>
                   <input required placeholder="Nama Project..." className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Client / Instansi</label>
                     <input required placeholder="Nama Client..." className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white" value={formData.client} onChange={e => setFormData({...formData, client: e.target.value})} />
@@ -295,11 +295,11 @@ export default function ExperiencePage() {
                 </label>
               </div>
 
-              <div className="p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+              <div className="p-4 lg:p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900">
                  <button 
                   onClick={handleSubmit}
                   disabled={isSaving} 
-                  className="w-full py-4 bg-primary text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-emerald-400 transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-xl"
+                  className="w-full py-4 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-primary dark:hover:brightness-[1.3] transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-xl"
                 >
                   {isSaving ? <MaterialIcon name="refresh" className="animate-spin text-sm" /> : <MaterialIcon name="save" className="text-sm" />}
                   {isSaving ? 'Memproses...' : 'Simpan Project'}

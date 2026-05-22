@@ -248,7 +248,7 @@ export default function ClientsPage() {
                 </div>
                 <div className="pt-6 flex justify-end gap-4">
                   <button type="button" onClick={handleCloseModal} className="px-6 py-3 text-xs font-black uppercase text-zinc-500 hover:text-zinc-300 tracking-widest transition-colors">Batal</button>
-                  <button type="submit" disabled={isSaving} className="px-10 py-3 bg-primary text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-emerald-400 transition-all shadow-lg active:scale-95">{isSaving ? 'Memproses...' : 'Simpan Klien'}</button>
+                  <button type="submit" disabled={isSaving} className="px-10 py-3 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-primary dark:hover:brightness-[1.3] transition-all shadow-lg active:scale-95">{isSaving ? 'Memproses...' : 'Simpan Klien'}</button>
                 </div>
               </form>
             </motion.div>

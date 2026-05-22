@@ -304,7 +304,7 @@ export default function HalamanPage() {
                 ))}
               </div>
               <div className="p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex gap-3">
-                <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:bg-emerald-400 hover:scale-105">Simpan Perubahan</button>
+                <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:bg-green-400 dark:hover:bg-emerald-600 dark:hover:brightness-[1.3] hover:scale-105">Simpan Perubahan</button>
               </div>
             </motion.div>
           </div>

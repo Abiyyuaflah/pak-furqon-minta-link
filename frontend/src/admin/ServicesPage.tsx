@@ -8,7 +8,6 @@ interface Service {
   id: string;
   title: string;
   shortDescription: string;
-  description: string;
   fullDescription?: string;
   icon: string | null;
   isActive: boolean;
@@ -63,7 +62,7 @@ export default function ServicesPage() {
       setFormData(service);
     } else {
       setEditingService(null);
-      setFormData({ title: '', shortDescription: '', icon: 'analytics', isActive: true });
+      setFormData({ title: '', shortDescription: '', fullDescription: '', icon: 'analytics', isActive: true });
     }
     setIsDrawerOpen(true);
   };
@@ -71,7 +70,7 @@ export default function ServicesPage() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
     setEditingService(null);
-    setFormData({ title: '', shortDescription: '', icon: 'analytics', isActive: true });
+    setFormData({ title: '', shortDescription: '', fullDescription: '', icon: 'analytics', isActive: true });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -108,7 +107,7 @@ export default function ServicesPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10 shadow-sm">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-emerald-900/10 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10 shadow-sm">
         <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Layanan</h1>
         <button onClick={() => openDrawer()} className="bg-emerald-600 text-white px-5 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Baru</button>
       </div>
@@ -131,7 +130,7 @@ export default function ServicesPage() {
           <motion.div 
             key={service.id} 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.05 }}
-            className="bg-white dark:bg-emerald-950/20 p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors"
+            className="bg-white dark:bg-emerald-950/20 p-4 lg:p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors"
             onClick={() => openDrawer(service)}
           >
             <div className="flex justify-between items-start mb-10">
@@ -146,7 +145,7 @@ export default function ServicesPage() {
             </div>
               
             <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase mb-2 group-hover:text-emerald-600 transition-colors">{service.title}</h3>
-            <p className="text-[10px] text-slate-400 dark:text-emerald-100/30 truncate mb-2 -mt-1">{service.description}</p>
+            <p className="text-[10px] text-slate-400 dark:text-emerald-100/30 truncate mb-2 -mt-1">{service.shortDescription}</p>
               
             <div className="mt-auto pt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity">
               <div className="flex items-center gap-2">
@@ -163,15 +162,15 @@ export default function ServicesPage() {
         {isDrawerOpen && (
           <div className="fixed inset-0 z-50 flex justify-end">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeDrawer} className="absolute inset-0 bg-black/60 backdrop-blur-md" />
-            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="bg-white dark:bg-zinc-900 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
-              <div className="px-8 py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
+            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="bg-white dark:bg-zinc-900 w-full sm:max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
+              <div className="px-4 lg:px-8 py-4 lg:py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
                 <div>
                   <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-widest uppercase">{editingService ? 'Edit Layanan' : 'Layanan Baru'}</h2>
                   <p className="text-[8px] font-black text-gray-500 dark:text-zinc-500 uppercase tracking-[0.2em] mt-1">Konfigurasi Kapabilitas</p>
                 </div>
                 <button onClick={closeDrawer} className="w-8 h-8 border border-slate-100 dark:border-zinc-800 flex items-center justify-center text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-all"><MaterialIcon name="close" /></button>
               </div>
-              <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
+              <div className="flex-1 overflow-y-auto p-4 lg:p-8 space-y-6 custom-scrollbar">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Nama Layanan</label>
                   <input required placeholder="Contoh: Strategi Pemasaran Digital" className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
@@ -185,6 +184,10 @@ export default function ServicesPage() {
                     </button>
                   </div>
                   <p className="text-[7px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-wider mt-2">Gunakan nama Material Icon (e.g. 'monitoring') atau pilih file media.</p>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Deskripsi Singkat</label>
+                  <textarea rows={2} placeholder="Ringkasan layanan yang muncul di kartu publik" className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white resize-none" value={formData.shortDescription} onChange={e => setFormData({...formData, shortDescription: e.target.value})} />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Detail Deskripsi</label>
@@ -203,8 +206,8 @@ export default function ServicesPage() {
                   <span className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Status Aktif</span>
                 </label>
               </div>
-              <div className="p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-                 <button onClick={handleSubmit} disabled={isSaving} className="w-full py-4 bg-primary text-zinc-950 rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:bg-green-400 dark:hover:bg-emerald-400 hover:scale-105">Simpan Data</button>
+              <div className="p-4 lg:p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+                 <button onClick={handleSubmit} disabled={isSaving} className="w-full py-4 bg-primary text-white rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:bg-green-400 dark:hover:bg-primary dark:hover:brightness-[1.3] hover:scale-105">Simpan Data</button>
               </div>
             </motion.div>
           </div>

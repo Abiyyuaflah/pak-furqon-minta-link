@@ -545,7 +545,7 @@ export default function NewsPageAdmin() {
                 <button
                   onClick={handleSubmit}
                   disabled={isSaving}
-                  className="w-full py-4 bg-primary text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-emerald-400 transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-xl disabled:opacity-70"
+                  className="w-full py-4 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-primary dark:hover:brightness-[1.3] transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-xl disabled:opacity-70"
                 >
                   {isSaving ? <MaterialIcon name="refresh" className="animate-spin text-sm" /> : <MaterialIcon name="save" className="text-sm" />}
                   {isSaving ? 'Memproses...' : 'Simpan Berita'}

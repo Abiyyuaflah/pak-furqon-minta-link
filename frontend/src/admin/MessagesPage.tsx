@@ -117,9 +117,9 @@ export default function MessagesPage() {
   const readMessages = filteredMessages.filter(m => m.isRead);
 
   return (
-    <div className="p-8 space-y-8 max-w-7xl mx-auto pb-12">
+    <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto pb-12">
       {/* Page Header */}
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-emerald-900/10 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10">
         <div>
           <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white">Pesan Masuk</h1>
           <p className="text-sm text-outline font-medium mt-1">Kelola semua komunikasi masuk dari sistem manajemen konten Anda.</p>
@@ -142,7 +142,7 @@ export default function MessagesPage() {
         className="bg-surface-container-lowest dark:bg-zinc-950/20 rounded-[2rem] border border-gray-100 dark:border-zinc-800 overflow-hidden font-body"
       >
         {/* Filter Bar */}
-        <div className="p-6 flex flex-wrap items-center justify-between gap-4 bg-gray-50 dark:bg-zinc-900/10">
+        <div className="p-4 lg:p-6 flex flex-wrap items-center justify-between gap-4 bg-gray-50 dark:bg-zinc-900/10">
           <div className="flex items-center gap-4">
             <div className="flex bg-white dark:bg-zinc-950 rounded-lg p-1 border border-gray-100 dark:border-zinc-800">
               <button
@@ -172,11 +172,11 @@ export default function MessagesPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-gray-50 dark:bg-zinc-800/20 border-b border-gray-100 dark:border-zinc-800 text-gray-500 dark:text-zinc-400 font-extrabold">
-                  <th className="px-8 py-5 text-[10px] uppercase tracking-widest">Pengirim</th>
-                  <th className="px-6 py-5 text-[10px] uppercase tracking-widest">Subjek</th>
-                  <th className="px-6 py-5 text-[10px] uppercase tracking-widest text-center">Waktu</th>
-                  <th className="px-6 py-5 text-[10px] uppercase tracking-widest text-center">Status</th>
-                  <th className="px-8 py-5 text-[10px] uppercase tracking-widest text-right">Aksi</th>
+                  <th className="px-4 lg:px-8 py-4 lg:py-5 text-[10px] uppercase tracking-widest">Pengirim</th>
+                  <th className="px-3 lg:px-6 py-4 lg:py-5 text-[10px] uppercase tracking-widest hidden sm:table-cell">Subjek</th>
+                  <th className="px-3 lg:px-6 py-4 lg:py-5 text-[10px] uppercase tracking-widest text-center hidden md:table-cell">Waktu</th>
+                  <th className="px-3 lg:px-6 py-4 lg:py-5 text-[10px] uppercase tracking-widest text-center">Status</th>
+                  <th className="px-4 lg:px-8 py-4 lg:py-5 text-[10px] uppercase tracking-widest text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-zinc-800">
@@ -189,7 +189,7 @@ export default function MessagesPage() {
                       }}
                       className="bg-emerald-100 dark:bg-emerald-900/20 hover:bg-emerald-200 dark:hover:bg-emerald-900/30 transition-colors group cursor-pointer relative overflow-hidden"
                     >
-                      <td className="px-8 py-5">
+                      <td className="px-4 lg:px-8 py-4 lg:py-5">
                         <div className="absolute left-0 top-0 w-1 h-full bg-emerald-500" />
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm bg-primary text-white dark:text-zinc-300 ring-2 ring-white dark:ring-zinc-700 shadow-sm">
@@ -197,25 +197,25 @@ export default function MessagesPage() {
                           </div>
                           <div>
                             <p className="text-sm font-extrabold text-gray-900 dark:text-white">{msg.name || 'Tanpa Nama'}</p>
-                            <p className="text-[10px] text-slate-400 font-bold tracking-tight">{msg.email}</p>
+                            <p className="text-[10px] text-slate-400 font-bold tracking-tight hidden sm:block">{msg.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-5">
-                        <p className="text-sm font-extrabold truncate max-w-xs text-gray-900 dark:text-white">{msg.subject}</p>
-                        <p className="text-xs text-slate-400 truncate max-w-xs font-medium">{msg.message}</p>
+                      <td className="px-3 lg:px-6 py-4 lg:py-5 hidden sm:table-cell">
+                        <p className="text-sm font-extrabold truncate max-w-[120px] lg:max-w-xs text-gray-900 dark:text-white">{msg.subject}</p>
+                        <p className="text-xs text-slate-400 truncate max-w-[120px] lg:max-w-xs font-medium">{msg.message}</p>
                       </td>
-                      <td className="px-6 py-5 text-center">
+                      <td className="px-3 lg:px-6 py-4 lg:py-5 text-center hidden md:table-cell">
                         <span className="text-xs font-extrabold text-gray-500 dark:text-zinc-400">
                           {new Date(msg.createdAt).toLocaleDateString('id-ID')}
                         </span>
                       </td>
-                      <td className="px-6 py-5 text-center">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${!msg.isRead ? 'bg-primary text-white' : 'bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400'}`}>
+                      <td className="px-3 lg:px-6 py-4 lg:py-5 text-center">
+                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-[8px] lg:text-[10px] font-extrabold uppercase tracking-wider ${!msg.isRead ? 'bg-primary text-white' : 'bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400'}`}>
                           {!msg.isRead ? 'Baru' : 'Dibaca'}
                         </span>
                       </td>
-                      <td className="px-8 py-5 text-right">
+                      <td className="px-4 lg:px-8 py-4 lg:py-5 text-right">
                         <div className="flex justify-end gap-2">
                           <button
                             onClick={(e) => { e.stopPropagation(); handleDelete(msg.id); }}
@@ -231,7 +231,7 @@ export default function MessagesPage() {
 
                   {readMessages.length > 0 && unreadMessages.length > 0 && (
                     <tr className="border-none">
-                      <td colSpan={5} className="px-8 py-4">
+                      <td colSpan={5} className="px-4 lg:px-8 py-4">
                         <div className="flex items-center gap-4">
                           <div className="h-px flex-1 bg-gray-200 dark:bg-zinc-700"></div>
                           <span className="text-[8px] font-black uppercase tracking-widest text-gray-400 dark:text-zinc-500">Pesan Lama</span>
@@ -247,32 +247,32 @@ export default function MessagesPage() {
                       onClick={() => setSelectedMessage(msg)}
                       className="hover:bg-gray-50 dark:hover:bg-zinc-800/10 transition-colors group cursor-pointer"
                     >
-                      <td className="px-8 py-5">
+                      <td className="px-4 lg:px-8 py-4 lg:py-5">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm bg-gray-200 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400 ring-2 ring-white dark:ring-zinc-700 shadow-sm">
                             {msg.name?.charAt(0) || '?'}
                           </div>
                           <div>
                             <p className="text-sm font-extrabold text-gray-900 dark:text-white">{msg.name || 'Tanpa Nama'}</p>
-                            <p className="text-[10px] text-slate-400 font-bold tracking-tight">{msg.email}</p>
+                            <p className="text-[10px] text-slate-400 font-bold tracking-tight hidden sm:block">{msg.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-5">
-                        <p className="text-sm font-extrabold truncate max-w-xs text-gray-900 dark:text-white">{msg.subject}</p>
-                        <p className="text-xs text-slate-400 truncate max-w-xs font-medium">{msg.message}</p>
+                      <td className="px-3 lg:px-6 py-4 lg:py-5 hidden sm:table-cell">
+                        <p className="text-sm font-extrabold truncate max-w-[120px] lg:max-w-xs text-gray-900 dark:text-white">{msg.subject}</p>
+                        <p className="text-xs text-slate-400 truncate max-w-[120px] lg:max-w-xs font-medium">{msg.message}</p>
                       </td>
-                      <td className="px-6 py-5 text-center">
+                      <td className="px-3 lg:px-6 py-4 lg:py-5 text-center hidden md:table-cell">
                         <span className="text-xs font-extrabold text-gray-500 dark:text-zinc-400">
                           {new Date(msg.createdAt).toLocaleDateString('id-ID')}
                         </span>
                       </td>
-                      <td className="px-6 py-5 text-center">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400">
+                      <td className="px-3 lg:px-6 py-4 lg:py-5 text-center">
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-[8px] lg:text-[10px] font-extrabold uppercase tracking-wider bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400">
                           Dibaca
                         </span>
                       </td>
-                      <td className="px-8 py-5 text-right">
+                      <td className="px-4 lg:px-8 py-4 lg:py-5 text-right">
                         <div className="flex justify-end gap-2">
                           <button
                             onClick={(e) => { e.stopPropagation(); handleDelete(msg.id); }}
@@ -291,7 +291,7 @@ export default function MessagesPage() {
         </div>
 
         {/* Pagination Control */}
-        <div className="px-8 py-6 flex items-center justify-between bg-gray-50 dark:bg-zinc-900/10 border-t border-gray-100 dark:border-zinc-800">
+        <div className="px-4 lg:px-8 py-4 lg:py-6 flex flex-wrap items-center justify-between gap-4 bg-gray-50 dark:bg-zinc-900/10 border-t border-gray-100 dark:border-zinc-800">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-gray-500 dark:text-zinc-400">Tampilkan</span>
             <select className="bg-white dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-extrabold outline-none dark:text-white">
@@ -353,7 +353,7 @@ export default function MessagesPage() {
               className="bg-white dark:bg-zinc-900 w-full max-w-2xl relative z-10 rounded-2xl shadow-2xl overflow-hidden border border-white/5 flex flex-col max-h-[90vh]"
             >
               {/* Modal Header */}
-              <div className="px-8 py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between">
+              <div className="px-4 lg:px-8 py-4 lg:py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-widest uppercase">{selectedMessage.subject}</h3>
                   <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">{selectedMessage.name || 'Anonim'} · {new Date(selectedMessage.createdAt).toLocaleString('id-ID')}</p>
@@ -367,7 +367,7 @@ export default function MessagesPage() {
               </div>
 
               {/* Modal Body */}
-              <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
+              <div className="flex-1 overflow-y-auto p-4 lg:p-8 space-y-8 custom-scrollbar">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Pesan</label>
                   <div className="px-4 py-3 rounded-xl text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 text-gray-900 dark:text-white">
@@ -375,7 +375,7 @@ export default function MessagesPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Email Pengirim</label>
                     <div className="px-4 py-3 rounded-xl text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 text-gray-900 dark:text-white">
@@ -392,7 +392,7 @@ export default function MessagesPage() {
               </div>
 
               {/* Modal Footer (Action Bar) */}
-              <div className="p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex gap-4">
+              <div className="p-4 lg:p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-col sm:flex-row gap-4">
                 <button
                   onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)}
                   className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg transition-all active:scale-[0.98]"

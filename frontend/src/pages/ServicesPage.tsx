@@ -9,7 +9,7 @@ import { useScrollReveal } from '../hooks/useScrollReveal';
 interface Service {
   id: string;
   title: string;
-  shortDescription: string;
+  description: string;
   icon: string | null;
   isActive: boolean;
 }
@@ -29,7 +29,7 @@ const ServicesPage = () => {
 
   useEffect(() => {
     api.get('/pages/public/layanan').then(res => setCms(res.data?.sections || {})).catch(() => {});
-    api.get('/services', { params: { active: 'true' } }).then(res => setServices(res.data)).catch(() => {});
+    api.get('/services/public').then(res => setServices(res.data)).catch(() => {});
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
