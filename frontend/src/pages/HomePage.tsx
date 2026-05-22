@@ -521,7 +521,7 @@ const HomePage = () => {
           <div className="relative group reveal-up">
             <button
               onClick={() => scrollNews('left')}
-              className="absolute top-1/2 -left-6 md:-left-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:scale-110 active:scale-95"
+              className="absolute top-1/2 -left-6 md:-left-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 hover:scale-110 active:scale-95"
             >
               <span className="material-symbols-outlined text-2xl">chevron_left</span>
             </button>
@@ -568,7 +568,7 @@ const HomePage = () => {
 
             <button
               onClick={() => scrollNews('right')}
-              className="absolute top-1/2 -right-6 md:-right-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:scale-110 active:scale-95"
+              className="absolute top-1/2 -right-6 md:-right-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 hover:scale-110 active:scale-95"
             >
               <span className="material-symbols-outlined text-2xl">chevron_right</span>
             </button>
@@ -618,7 +618,7 @@ const HomePage = () => {
           <div className="relative group">
             <button
               onClick={() => scrollGallery('left')}
-              className="absolute top-1/2 -left-6 md:-left-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:scale-110 active:scale-95"
+              className="absolute top-1/2 -left-6 md:-left-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 hover:scale-110 active:scale-95"
             >
               <span className="material-symbols-outlined text-2xl">chevron_left</span>
             </button>
@@ -664,7 +664,7 @@ const HomePage = () => {
 
             <button
               onClick={() => scrollGallery('right')}
-              className="absolute top-1/2 -right-6 md:-right-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:scale-110 active:scale-95"
+              className="absolute top-1/2 -right-6 md:-right-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 hover:scale-110 active:scale-95"
             >
               <span className="material-symbols-outlined text-2xl">chevron_right</span>
             </button>
