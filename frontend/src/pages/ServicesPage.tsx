@@ -44,7 +44,7 @@ const ServicesPage = () => {
       description: (cms['hero_subtitle'] || 'Dari riset pasar hingga pengembangan aplikasi, kami menyediakan ekosistem layanan lengkap untuk membantu organisasi Anda mengambil keputusan berbasis data.').replace(/<[^>]*>?/gm, ''),
       carouselImages: cms['hero_image'] ? [cms['hero_image']] : ['https://sis.wahanadata.co.id/img/wdu-building.jpg'],
       ctaText: cms['cta_text'] || 'Mulai Sekarang',
-      ctaLink: '/kontak'
+      ctaLink: 'https://wa.me/62881012394686'
     };
   }, [cms]);
 

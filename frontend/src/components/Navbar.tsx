@@ -39,7 +39,6 @@ const Navbar = () => {
     { name: 'Pengalaman', path: '/pengalaman' },
     { name: 'Berita', path: '/berita' },
     { name: 'SIS-WDU', path: 'https://sis.wahanadata.co.id/login', isExternal: true },
-    { name: 'Kontak', path: '/kontak' },
   ];
 
   return (
