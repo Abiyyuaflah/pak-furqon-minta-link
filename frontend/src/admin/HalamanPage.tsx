@@ -153,37 +153,21 @@ export default function HalamanPage() {
   };
 
   const handleDeletePage = async (slug: string) => {
-    if (INITIAL_PAGES.find(p => p.slug === slug)) {
-      setToast('Halaman Utama tidak bisa dihapus');
-      return;
-    }
-    
-    if (window.confirm('Hapus halaman ini secara permanen?')) {
+    if (window.confirm('Hapus halaman ini?')) {
       try {
         await api.delete(`/pages/${slug}`);
-        logActivity({
-          action: 'Menghapus',
-          actor: 'Administrator',
-          target: 'Halaman',
-          section: slug,
-          page: 'Admin Panel',
-          type: 'admin'
-        });
-        setToast('Halaman Dihapus');
+        setToast('Dihapus');
         fetchPages();
       } catch (err: any) {
-        setToast('Gagal menghapus halaman');
+        setToast('Gagal');
       }
     }
   };
 
-  const pageDisplay = [
-    ...INITIAL_PAGES.map(ip => {
-      const found = pages.find(p => p.slug === ip.slug);
-      return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
-    }),
-    ...pages.filter(p => !INITIAL_PAGES.find(ip => ip.slug === p.slug))
-  ];
+  const pageDisplay = INITIAL_PAGES.map(ip => {
+    const found = pages.find(p => p.slug === ip.slug);
+    return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
+  });
 
   const getGroupedFields = (slug: string) => {
     const meta = PAGE_META[slug];
