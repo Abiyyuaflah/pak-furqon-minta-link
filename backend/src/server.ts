@@ -18,6 +18,7 @@ import contentRoutes from './routes/content';
 import analyticsRoutes from './routes/analytics';
 import galleryRoutes from './routes/gallery';
 import articleRoutes from './routes/articles';
+import publicArticlesRoutes from './routes/publicArticles';
 import categoryRoutes from './routes/categories';
 
 dotenv.config();
@@ -67,6 +68,7 @@ app.use('/api/v1/partners', partnerRoutes);
 app.use('/api/v1/content', contentRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/gallery', galleryRoutes);
+app.use('/api/v1/articles/public', publicArticlesRoutes);
 app.use('/api/v1/articles', articleRoutes);
 app.use('/api/v1/categories', categoryRoutes);
 

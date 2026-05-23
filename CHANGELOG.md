@@ -1,5 +1,21 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.5 — Stability & News Module Fixes (2026-05-23)
+
+### Fixed
+- **Frontend Code Cleanup**
+  - Resolved multiple "Identifier has already been declared" errors caused by duplicate imports and variable declarations in `App.tsx`, `HalamanPage.tsx`, `AdminLayout.tsx`, and `NewsPage.tsx`.
+  - Removed redundant route definitions in `App.tsx`.
+  - Cleaned up duplicate UI components (Logout Modal) in `AdminLayout.tsx`.
+- **News Module Stability**
+  - Fixed `ReferenceError: DUMMY_ARTICLES is not defined` in `NewsPage.tsx`.
+  - Implemented a robust fallback mechanism in `NewsPage.tsx` that displays dummy data if the API is unreachable or empty, ensuring the UI remains populated.
+  - Resolved "Article not found" error on the `ArticlePage` by correctly registering the public articles route in the backend and synchronizing API paths between frontend and backend.
+- **Database & Backend Sync**
+  - Fixed "Table public.Article does not exist" error by syncing Prisma schema with the database.
+  - Seeded initial articles and categories into the database to ensure the News module has real content for testing.
+  - Registered missing `publicArticlesRoutes` in `backend/src/server.ts`.
+
 ## v1.0.4 — UI Layout Improvement (2026-05-17)
 
 ### Modified

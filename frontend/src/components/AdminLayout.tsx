@@ -124,11 +124,6 @@ export default function AdminLayout() {
     },
   ];
 
-  const performLogout = () => {
-    logout();
-    navigate('/admin/login');
-  };
-
   const navItems = [
     { name: 'Ringkasan', path: '/admin', icon: 'dashboard' },
     { name: 'Halaman', path: '/admin/pages', icon: 'description' },
@@ -357,47 +352,6 @@ export default function AdminLayout() {
                 <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-2">Konfirmasi Keluar</h3>
                 <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mb-8 leading-relaxed">Apakah Anda yakin ingin keluar dari sistem? Anda harus login kembali untuk mengakses panel admin.</p>
                 
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setShowLogoutModal(false)}
-                    className="flex-1 py-4 text-sm font-bold text-slate-500 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-2xl transition-all"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    onClick={performLogout}
-                    className="flex-1 py-4 text-sm font-black text-white bg-rose-500 rounded-2xl shadow-lg shadow-rose-500/20 hover:bg-rose-600 hover:scale-[1.02] active:scale-[0.98] transition-all"
-                  >
-                    Ya, Keluar
-                  </button>
-                </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>
-          {showLogoutModal && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setShowLogoutModal(false)}
-                className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
-              />
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0, y: 20 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                className="bg-white dark:bg-zinc-900 rounded-[2rem] w-full max-w-sm relative z-10 border border-slate-100 dark:border-zinc-800 shadow-2xl overflow-hidden p-8 text-center"
-              >
-                <div className="w-20 h-20 bg-rose-50 dark:bg-rose-900/20 rounded-3xl flex items-center justify-center mx-auto mb-6 text-rose-500">
-                  <MaterialIcon name="logout" className="text-4xl" />
-                </div>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-2">Konfirmasi Keluar</h3>
-                <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mb-8 leading-relaxed">Apakah Anda yakin ingin keluar dari sistem? Anda harus login kembali untuk mengakses panel admin.</p>
-
                 <div className="flex gap-3">
                   <button
                     onClick={() => setShowLogoutModal(false)}

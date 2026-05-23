@@ -41,12 +41,12 @@ const ArticlePage: React.FC = () => {
     if (!slug) return;
     setLoading(true);
 
-    api.get(`/public/articles/slug/${slug}`)
+    api.get(`/articles/public/slug/${slug}`)
       .then(res => setArticle(res.data))
       .catch(() => setArticle(null))
       .finally(() => setLoading(false));
 
-    api.get('/public/articles?limit=100')
+    api.get('/articles/public?limit=100')
       .then(res => setArticles(res.data.articles || []))
       .catch(() => { });
 
