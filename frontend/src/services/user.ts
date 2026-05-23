@@ -11,8 +11,9 @@ export interface User {
 
 export const userService = {
   getAll: () => api.get<User[]>('/users'),
+  getById: (id: string) => api.get<User>(`/users/${id}`),
   create: (data: Partial<User> & { password?: string }) => api.post<User>('/users', data),
   update: (id: string, data: Partial<User>) => api.put<User>(`/users/${id}`, data),
   delete: (id: string) => api.delete(`/users/${id}`),
-  resetPassword: (id: string, password: string) => api.post(`/users/${id}/reset-password`, { newPassword: password }),
+  resetPassword: (id: string, newPassword: string) => api.post(`/users/${id}/reset-password`, { newPassword }),
 };

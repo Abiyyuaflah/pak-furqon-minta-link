@@ -1,7 +1,6 @@
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { body, validationResult } from 'express-validator';
-import { createHash } from 'crypto';
 
 const router = Router();
 
@@ -37,18 +36,34 @@ router.post(
     body('page').isString().notEmpty(),
     body('referrer').optional().isString(),
   ],
-  (req: Request, res: Response) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
+  async (req: Request, res: Response) => {
+    try {
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+      }
+
+      const { path, page, referrer } = req.body;
+      const userAgent = req.headers['user-agent'] || '';
+      const { os, browser, device } = parseDevice(userAgent);
+
+      await prisma.pageView.create({
+        data: {
+          path,
+          page,
+          referrer: referrer || '',
+          userAgent,
+          os,
+          browser,
+          device,
+        },
+      });
+
+      res.status(200).json({ success: true });
+    } catch (error: any) {
+      console.error('Analytics track error:', error);
+      res.status(500).json({ error: 'Failed to track page view' });
     }
-
-    const { path, page, referrer } = req.body;
-    const userAgent = req.headers['user-agent'] || '';
-    const visitorId = createHash('sha256').update(userAgent + (req.ip || 'anonymous')).digest('hex');
-    const { os, browser, device } = parseDevice(userAgent);
-
-    res.status(200).json({ success: true, visitorId });
   }
 );
 

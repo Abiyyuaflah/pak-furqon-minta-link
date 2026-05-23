@@ -15,6 +15,7 @@ interface Project {
   isHighlight: boolean;
   isActive: boolean;
   category: string;
+  isActive?: boolean;
 }
 
 // Material Icon Helper
@@ -205,8 +206,8 @@ export default function ExperiencePage() {
 
               <div className="mt-8 pt-6 border-t border-slate-50 dark:border-emerald-900/5 flex justify-between items-center opacity-40 group-hover:opacity-100 transition-opacity">
                 <div className="flex items-center gap-2">
-                  <span className={`w-1.5 h-1.5 rounded-none ${project.isActive ? 'bg-emerald-600 dark:bg-emerald-300' : 'bg-slate-300 dark:bg-slate-600'}`}></span>
-                  <span className="text-[7px] font-black uppercase tracking-widest dark:text-slate-300">{project.isActive ? 'Aktif' : 'Hidden'}</span>
+                  <span className={`w-2 h-2 rounded-full ${project.isActive ? 'bg-green-600 dark:bg-primary' : 'bg-gray-300 dark:bg-zinc-700'}`}></span>
+                  <span className={`text-[10px] font-black uppercase tracking-widest ${project.isActive ? 'text-green-600 dark:text-primary' : 'text-gray-400 dark:text-zinc-600'}`}>{project.isActive ? 'Aktif' : 'Hidden'}</span>
                 </div>
                 <button
                   onClick={(e) => { e.stopPropagation(); handleDelete(project.id); }}
@@ -287,7 +288,7 @@ export default function ExperiencePage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 py-2">
+                <div className="flex items-center gap-3 py-1">
                   <input 
                     type="checkbox"
                     id="isProjectActive"

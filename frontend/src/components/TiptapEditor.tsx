@@ -27,17 +27,19 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
     <button
       onClick={(e) => { e.preventDefault(); onClick(); }}
       className={`p-2 rounded-md transition-all ${
-        isActive ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-zinc-700 text-gray-700 dark:text-zinc-300 hover:bg-gray-200 dark:hover:bg-zinc-600'
+        isActive 
+          ? 'bg-emerald-600 text-white' 
+          : 'bg-gray-100 dark:bg-emerald-900/30 text-gray-700 dark:text-emerald-100/60 hover:bg-gray-200 dark:hover:bg-emerald-800/50'
       }`}
       title={title}
     >
-      <span className="text-sm">{icon}</span>
+      <span className="text-sm font-bold">{icon}</span>
     </button>
   );
 
   return (
-    <div className="w-full border border-gray-300 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-950">
-      <div className="flex flex-wrap gap-1 p-2 bg-gray-50 dark:bg-zinc-800 border-b border-gray-200 dark:border-zinc-700">
+    <div className="w-full border border-gray-300 dark:border-emerald-900/30 rounded-lg overflow-hidden bg-white dark:bg-emerald-900/5">
+      <div className="flex flex-wrap gap-1 p-2 bg-gray-50 dark:bg-emerald-900/20 border-b border-gray-200 dark:border-emerald-900/30">
         <MenuButton 
           onClick={() => editor.chain().focus().toggleBold().run()} 
           isActive={editor.isActive('bold')} 
@@ -56,7 +58,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           icon="S" 
           title="Strikethrough"
         />
-        <div className="w-px h-6 bg-gray-300 dark:bg-zinc-600 mx-1" />
+        <div className="w-px h-6 bg-gray-300 dark:bg-emerald-900/30 mx-1" />
         <MenuButton 
           onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} 
           isActive={editor.isActive('heading', { level: 1 })} 
@@ -75,7 +77,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           icon="P" 
           title="Paragraph"
         />
-        <div className="w-px h-6 bg-gray-300 dark:bg-zinc-600 mx-1" />
+        <div className="w-px h-6 bg-gray-300 dark:bg-emerald-900/30 mx-1" />
         <MenuButton 
           onClick={() => editor.chain().focus().toggleBulletList().run()} 
           isActive={editor.isActive('bulletList')} 
@@ -88,7 +90,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           icon="1." 
           title="Ordered List"
         />
-        <div className="w-px h-6 bg-gray-300 dark:bg-zinc-600 mx-1" />
+        <div className="w-px h-6 bg-gray-300 dark:bg-emerald-900/30 mx-1" />
         <MenuButton 
           onClick={() => editor.chain().focus().toggleBlockquote().run()} 
           isActive={editor.isActive('blockquote')} 
@@ -106,7 +108,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           title="Redo"
         />
       </div>
-      <div className="p-4 min-h-[150px] dark:text-zinc-200">
+      <div className="p-4 min-h-[150px] text-slate-900 dark:text-emerald-50">
         <EditorContent editor={editor} />
       </div>
       <style>{`
@@ -119,9 +121,9 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           pointer-events: none;
           height: 0;
         }
-        .dark .ProseMirror p.is-editor-empty:first-child::before {
-          color: #71717a;
-        }
+        .dark .ProseMirror h1 { font-size: 1.5rem; font-weight: bold; color: white; }
+        .dark .ProseMirror h2 { font-size: 1.25rem; font-weight: bold; color: white; }
+        .dark .ProseMirror blockquote { border-left: 4px solid #059669; padding-left: 1rem; font-style: italic; }
       `}</style>
     </div>
   );

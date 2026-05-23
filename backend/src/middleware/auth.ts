@@ -26,7 +26,7 @@ export const verifyAdmin = async (req: AuthRequest, res: Response, next: NextFun
   }
   try {
     const decoded = jwt.verify(authHeader.split(' ')[1], process.env.JWT_SECRET!) as { userId: string; role: string };
-    if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {
+    if (decoded.role !== 'EDITOR' && decoded.role !== 'SUPER_ADMIN') {
       return res.status(403).json({ error: 'Forbidden: Admin access required' });
     }
     req.user = decoded;

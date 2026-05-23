@@ -11,6 +11,7 @@ interface Service {
   description?: string;
   icon: string | null;
   isActive: boolean;
+  description?: string | null;
 }
 
 // Sidebar Menu Icons helper
@@ -223,19 +224,22 @@ export default function ServicesPage() {
               </div>
               <form id="service-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
                 <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Nama Layanan</label>
-                  <input required placeholder="e.g. Analisis Data" className="w-full bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 outline-none focus:border-green-500 dark:focus:border-primary" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
+                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Nama Layanan</label>
+                  <input required placeholder="Contoh: Strategi Pemasaran Digital" className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all dark:text-white" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Ikon / Visual</label>
+                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Ikon / Visual</label>
                   <div className="relative group">
-                    <input required className="w-full bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 outline-none pr-12 focus:border-green-500 dark:focus:border-primary" placeholder="analytics" value={formData.icon || ''} onChange={e => setFormData({...formData, icon: e.target.value})} />
-                    <button type="button" onClick={() => setIsPickerOpen(true)} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-emerald-50 dark:bg-zinc-700 text-emerald-600 dark:text-white hover:bg-emerald-600 dark:hover:bg-primary hover:text-white transition-all"><MaterialIcon name="image" className="text-sm" /></button>
+                    <input required className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none pr-14 focus:border-emerald-600 transition-all dark:text-white" placeholder="analytics" value={formData.icon || ''} onChange={e => setFormData({...formData, icon: e.target.value})} />
+                    <button type="button" onClick={() => setIsPickerOpen(true)} className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all shadow-sm active:scale-90">
+                      <MaterialIcon name="image_search" className="text-lg" />
+                    </button>
                   </div>
+                  <p className="text-[7px] font-bold text-slate-300 dark:text-emerald-100/20 uppercase tracking-wider">Gunakan nama Material Icon (e.g. 'monitoring') atau pilih file media.</p>
                 </div>
                 <div className="space-y-2">
                   <label className="text-[9px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Deskripsi</label>
-                   <textarea required rows={5} placeholder="..." className="w-full bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 outline-none resize-none focus:border-green-500 dark:focus:border-primary" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+                  <textarea required rows={5} placeholder="..." className="w-full bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 outline-none resize-none focus:border-green-500 dark:focus:border-primary" value={formData.shortDescription} onChange={e => setFormData({...formData, shortDescription: e.target.value})} />
                 </div>
                 <div className="p-6 bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 flex items-center justify-between">
                   <p className="text-[9px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Status Aktif</p>
