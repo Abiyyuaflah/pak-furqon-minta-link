@@ -37,6 +37,7 @@ const Navbar = () => {
     { name: 'Tentang Kami', path: '/tentang-kami' },
     { name: 'Layanan', path: '/layanan' },
     { name: 'Pengalaman', path: '/pengalaman' },
+    { name: 'Berita', path: '/berita' },
     { name: 'SIS-WDU', path: 'https://sis.wahanadata.co.id/login', isExternal: true },
     { name: 'Kontak', path: '/kontak' },
   ];
@@ -53,22 +54,22 @@ const Navbar = () => {
       />
 
       {/* Container */}
-      <div className="max-w-7xl mx-auto px-8 lg:px-12 h-20 md:h-24 flex items-center justify-between transition-all">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 h-16 md:h-[72px] flex items-center justify-between transition-all">
 
         {/* LEFT SIDE */}
-        <div className="flex items-center gap-14">
+        <div className="flex items-center gap-8 lg:gap-10">
 
           {/* LOGO (GEDE DI DESKTOP 🔥) */}
           <Link to="/" className="flex items-center">
             <img
               src="/img/wdu-ijo.png"
               alt="Wahana Data Utama Logo"
-              className="h-8 md:h-10 lg:h-12 w-auto max-w-[240px] object-contain"
+              className="h-7 md:h-9 lg:h-10 w-auto max-w-[220px] object-contain"
             />
           </Link>
 
           {/* MENU DESKTOP */}
-          <div className="hidden md:flex items-center gap-8 lg:gap-10">
+          <div className="hidden md:flex items-center gap-5 lg:gap-7">
             {navLinks.map((link) => (
               link.isExternal ? (
                 <a
@@ -76,7 +77,7 @@ const Navbar = () => {
                   href={link.path}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[15px] font-semibold text-slate-600 hover:text-emerald-700 transition-colors"
+                  className="text-[13px] lg:text-[14px] font-semibold text-slate-600 hover:text-emerald-700 transition-colors whitespace-nowrap leading-none"
                 >
                   {link.name}
                 </a>
@@ -85,7 +86,7 @@ const Navbar = () => {
                   key={link.name}
                   to={link.path}
                   className={({ isActive }) =>
-                    `text-[15px] font-semibold transition-all relative py-1 ${isActive
+                    `text-[13px] lg:text-[14px] font-semibold transition-all relative py-1 whitespace-nowrap leading-none ${isActive
                       ? 'text-emerald-700 after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-emerald-600'
                       : 'text-slate-600 hover:text-emerald-700'
                     }`
@@ -103,17 +104,17 @@ const Navbar = () => {
         <div className="flex items-center">
 
           {/* CTA BUTTON */}
-          <div className="hidden lg:block ml-6">
+          <div className="hidden lg:block ml-4">
             <a
               href={profilePdf}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-col items-center justify-center bg-gradient-to-br from-[#1a3d1c] via-[#244b2b] to-[#1f3d20] text-white px-7 py-3 rounded-xl leading-snug transition-all hover:bg-emerald-700 hover:scale-105 active:scale-95 shadow-md"
+              className="inline-flex flex-col items-center justify-center bg-gradient-to-br from-[#1a3d1c] via-[#244b2b] to-[#1f3d20] text-white px-5 py-2 rounded-lg leading-tight transition-all hover:bg-emerald-700 hover:scale-105 active:scale-95 shadow-md"
             >
-              <span className="text-[11px] uppercase tracking-wider font-bold opacity-90">
+              <span className="text-[10px] uppercase tracking-wider font-bold opacity-90">
                 Download
               </span>
-              <span className="text-[14px] font-extrabold whitespace-nowrap">
+              <span className="text-[13px] font-extrabold whitespace-nowrap">
                 Company Profile
               </span>
             </a>

@@ -258,7 +258,7 @@ export default function ProfilePage() {
         {/* Card 6: Ubah Password — row 3, col-span-3 */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="md:col-span-3 md:row-start-3">
           <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 border border-slate-100 dark:border-zinc-800 shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300">
-            <label className="text-[9px] font-black text-slate-400 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-2 mb-4">
+            <h3 className="text-[9px] font-black text-slate-400 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-2 mb-4">
               <MaterialIcon name="lock" className="text-emerald-600 text-sm" />
               {isSelf ? 'Ganti Password Saya' : `Atur Ulang Password ${targetUser?.name}`}
             </label>
