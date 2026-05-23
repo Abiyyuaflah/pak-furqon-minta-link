@@ -60,6 +60,7 @@ function App() {
           <Route path="media" element={<MediaPage />} />
           <Route path="messages" element={<MessagesPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="profile/:id" element={<ProfilePage />} />
           <Route path="services" element={<ServicesPageAdmin />} />
           <Route path="users" element={<UsersPage />} />
         </Route>
