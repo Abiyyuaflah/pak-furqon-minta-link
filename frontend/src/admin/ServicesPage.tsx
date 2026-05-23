@@ -8,10 +8,10 @@ interface Service {
   id: string;
   title: string;
   shortDescription: string;
-  description: string;
   fullDescription?: string;
   icon: string | null;
   isActive: boolean;
+  description?: string | null;
 }
 
 // Sidebar Menu Icons helper
@@ -30,7 +30,7 @@ export default function ServicesPage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [formData, setFormData] = useState<Partial<Service>>({
-    title: '', shortDescription: '', icon: 'analytics', isActive: true
+    title: '', shortDescription: '', description: '', icon: 'analytics', isActive: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export default function ServicesPage() {
       setFormData(service);
     } else {
       setEditingService(null);
-      setFormData({ title: '', shortDescription: '', icon: 'analytics', isActive: true });
+      setFormData({ title: '', shortDescription: '', fullDescription: '', icon: 'analytics', isActive: true });
     }
     setIsDrawerOpen(true);
   };
@@ -71,7 +71,7 @@ export default function ServicesPage() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
     setEditingService(null);
-    setFormData({ title: '', shortDescription: '', icon: 'analytics', isActive: true });
+    setFormData({ title: '', shortDescription: '', fullDescription: '', icon: 'analytics', isActive: true });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -81,9 +81,25 @@ export default function ServicesPage() {
       if (editingService) {
         await api.put(`/services/${editingService.id}`, formData);
         setToast('Disimpan');
+        logActivity({
+          action: 'Mengubah',
+          actor: 'Administrator',
+          target: formData.title || 'Layanan',
+          section: 'Layanan Kami',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       } else {
         await api.post('/services', formData);
         setToast('Berhasil');
+        logActivity({
+          action: 'Membuat',
+          actor: 'Administrator',
+          target: formData.title || 'Layanan Baru',
+          section: 'Layanan Kami',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       }
       fetchServices();
       closeDrawer();
@@ -97,8 +113,17 @@ export default function ServicesPage() {
   const handleDelete = async (id: string) => {
     if (window.confirm('Hapus layanan?')) {
       try {
+        const targetName = services.find(s => s.id === id)?.title || 'Layanan';
         await api.delete(`/services/${id}`);
         setToast('Dihapus');
+        logActivity({
+          action: 'Menghapus',
+          actor: 'Administrator',
+          target: targetName,
+          section: 'Layanan Kami',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
         fetchServices();
       } catch (error) {
         console.error('Failed to delete service:', error);
@@ -108,7 +133,7 @@ export default function ServicesPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10 shadow-sm">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-emerald-900/10 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10 shadow-sm">
         <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Layanan</h1>
         <button onClick={() => openDrawer()} className="bg-emerald-600 text-white px-5 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Baru</button>
       </div>
@@ -131,7 +156,7 @@ export default function ServicesPage() {
           <motion.div
             key={service.id}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.05 }}
-            className="bg-white dark:bg-emerald-950/20 p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors"
+            className="bg-white dark:bg-emerald-950/20 p-4 lg:p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors"
             onClick={() => openDrawer(service)}
           >
             <div className="flex justify-between items-start mb-10">
@@ -163,8 +188,8 @@ export default function ServicesPage() {
         {isDrawerOpen && (
           <div className="fixed inset-0 z-50 flex justify-end">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeDrawer} className="absolute inset-0 bg-black/60 backdrop-blur-md" />
-            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="bg-white dark:bg-zinc-900 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
-              <div className="px-8 py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
+            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="bg-white dark:bg-zinc-900 w-full sm:max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
+              <div className="px-4 lg:px-8 py-4 lg:py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
                 <div>
                   <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-widest uppercase">{editingService ? 'Edit Layanan' : 'Layanan Baru'}</h2>
                   <p className="text-[8px] font-black text-gray-500 dark:text-zinc-500 uppercase tracking-[0.2em] mt-1">Konfigurasi Kapabilitas</p>
@@ -184,7 +209,7 @@ export default function ServicesPage() {
                       <MaterialIcon name="image_search" className="text-lg" />
                     </button>
                   </div>
-                  <p className="text-[7px] font-bold text-slate-300 dark:text-emerald-100/20 uppercase tracking-wider">Gunakan nama Material Icon (e.g. 'monitoring') atau pilih file media.</p>
+                  <p className="text-[7px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-wider mt-2">Gunakan nama Material Icon (e.g. 'monitoring') atau pilih file media.</p>
                 </div>
                 <div className="space-y-2">
                   <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Deskripsi Singkat</label>

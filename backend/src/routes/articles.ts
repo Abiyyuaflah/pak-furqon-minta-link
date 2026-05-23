@@ -1,103 +1,101 @@
-import express from 'express';
+import { Router } from 'express';
 import prisma from '../lib/prisma';
 import { verifyAdmin } from '../middleware/auth';
-const router = express.Router();
 
-router.get('/', verifyAdmin, async (req, res) => {
+const router = Router();
+
+function generateSlug(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .trim();
+}
+
+router.get('/', async (req, res) => {
   try {
-    const { page = 1, limit = 20, search, category } = req.query;
-    const skip = (Number(page) - 1) * Number(limit);
-
+    const { search, category } = req.query;
     const where: any = {};
     if (search) {
       where.OR = [
-        { title: { contains: String(search), mode: 'insensitive' } },
-        { summary: { contains: String(search), mode: 'insensitive' } },
+        { title: { contains: search as string, mode: 'insensitive' } },
+        { summary: { contains: search as string, mode: 'insensitive' } },
       ];
     }
     if (category && category !== 'all') {
-      where.category = String(category);
+      where.category = category as string;
     }
-
-    const [articles, total] = await Promise.all([
-      prisma.article.findMany({
-        where,
-        skip,
-        take: Number(limit),
-        orderBy: { createdAt: 'desc' },
-      }),
-      prisma.article.count({ where }),
-    ]);
-
-    res.json({ articles, total, page: Number(page), totalPages: Math.ceil(total / Number(limit)) });
-  } catch (err) {
-    console.error('Error fetching articles:', err);
-    res.status(500).json({ error: 'Failed to fetch articles' });
+    const articles = await prisma.article.findMany({
+      where,
+      orderBy: { publishedAt: 'desc' },
+    });
+    res.json({ articles });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 });
 
-router.get('/:id', verifyAdmin, async (req, res) => {
+router.get('/public', async (req, res) => {
+  try {
+    const articles = await prisma.article.findMany({
+      where: { isPublished: true },
+      orderBy: { publishedAt: 'desc' },
+    });
+    res.json({ articles });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/:slug', async (req, res) => {
   try {
     const article = await prisma.article.findUnique({
-      where: { id: req.params.id },
+      where: { slug: req.params.slug },
     });
     if (!article) return res.status(404).json({ error: 'Article not found' });
+    await prisma.article.update({
+      where: { id: article.id },
+      data: { views: article.views + 1 },
+    });
     res.json(article);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch article' });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 });
 
 router.post('/', verifyAdmin, async (req, res) => {
   try {
-    const { slug, title, summary, content, featuredImage, category, author, tags, publishedAt, isFeatured, isPublished } = req.body;
-
-    const existingSlug = await prisma.article.findUnique({ where: { slug } });
-    if (existingSlug) {
-      return res.status(400).json({ error: 'Slug already exists' });
-    }
-
+    const { title, slug, summary, content, featuredImage, category, author, tags, publishedAt, isFeatured, isPublished } = req.body;
     const article = await prisma.article.create({
       data: {
-        slug,
         title,
+        slug: slug || generateSlug(title),
         summary,
         content,
         featuredImage,
         category,
         author,
         tags: tags || [],
-        publishedAt: publishedAt ? new Date(publishedAt) : null,
+        publishedAt: publishedAt ? new Date(publishedAt) : new Date(),
         isFeatured: isFeatured || false,
         isPublished: isPublished !== false,
       },
     });
-
-    res.status(201).json(article);
-  } catch (err) {
-    console.error('Error creating article:', err);
-    res.status(500).json({ error: 'Failed to create article' });
+    res.json(article);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 });
 
 router.put('/:id', verifyAdmin, async (req, res) => {
   try {
-    const { slug, title, summary, content, featuredImage, category, author, tags, publishedAt, isFeatured, isPublished } = req.body;
-
-    if (slug) {
-      const existingSlug = await prisma.article.findFirst({
-        where: { slug, NOT: { id: req.params.id } },
-      });
-      if (existingSlug) {
-        return res.status(400).json({ error: 'Slug already exists' });
-      }
-    }
-
+    const { title, slug, summary, content, featuredImage, category, author, tags, publishedAt, isFeatured, isPublished } = req.body;
     const article = await prisma.article.update({
       where: { id: req.params.id },
       data: {
-        ...(slug && { slug }),
         title,
+        slug: slug || generateSlug(title),
         summary,
         content,
         featuredImage,
@@ -109,44 +107,44 @@ router.put('/:id', verifyAdmin, async (req, res) => {
         isPublished,
       },
     });
-
     res.json(article);
-  } catch (err) {
-    console.error('Error updating article:', err);
-    res.status(500).json({ error: 'Failed to update article' });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 });
 
 router.delete('/:id', verifyAdmin, async (req, res) => {
   try {
     await prisma.article.delete({ where: { id: req.params.id } });
-    res.json({ message: 'Article deleted successfully' });
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to delete article' });
+    res.json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 });
 
 router.patch('/:id/featured', verifyAdmin, async (req, res) => {
   try {
+    const { isFeatured } = req.body;
     const article = await prisma.article.update({
       where: { id: req.params.id },
-      data: { isFeatured: req.body.isFeatured },
+      data: { isFeatured },
     });
     res.json(article);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to toggle featured' });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 });
 
 router.patch('/:id/publish', verifyAdmin, async (req, res) => {
   try {
+    const { isPublished } = req.body;
     const article = await prisma.article.update({
       where: { id: req.params.id },
-      data: { isPublished: req.body.isPublished },
+      data: { isPublished },
     });
     res.json(article);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to toggle publish' });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 });
 

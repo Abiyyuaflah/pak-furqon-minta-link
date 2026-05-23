@@ -13,6 +13,25 @@ router.get('/', verifyAdmin, async (req, res) => {
   }
 });
 
+// Public endpoint - get all published pages (for navigation)
+router.get('/public', async (req, res) => {
+  try {
+    const pages = await prisma.page.findMany({ 
+      where: { isPublished: true },
+      orderBy: { slug: 'asc' },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        isPublished: true
+      }
+    });
+    res.json(pages);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Public endpoint - no auth required, only returns published pages
 router.get('/public/:slug', async (req, res) => {
   try {
@@ -52,21 +71,6 @@ router.put('/public/:slug', verifyAdmin, async (req, res) => {
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
-});
-
-// Public endpoint - get all published pages (for navigation)
-router.get('/public', async (req, res) => {
-  const pages = await prisma.page.findMany({ 
-    where: { isPublished: true },
-    orderBy: { slug: 'asc' },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      isPublished: true
-    }
-  });
-  res.json(pages);
 });
 
 // Admin endpoint - requires auth

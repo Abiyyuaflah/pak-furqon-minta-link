@@ -70,15 +70,15 @@ export default function ConfigPage() {
 
   if (isLoading) {
     return (
-      <div className="p-8 flex items-center justify-center min-h-[400px]">
+      <div className="p-4 lg:p-8 flex items-center justify-center min-h-[400px]">
         <div className="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-600 rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="p-8 space-y-8">
-      <div className="bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10">
+    <div className="p-4 lg:p-8 space-y-8">
+      <div className="bg-white dark:bg-emerald-900/10 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10">
         <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Pengaturan Sistem</h1>
         <p className="text-sm text-outline font-medium mt-1">Konfigurasi utama identitas website PT. Wahana Data Utama.</p>
       </div>
@@ -87,7 +87,7 @@ export default function ConfigPage() {
         <motion.div 
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="bg-white dark:bg-emerald-950/20 p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
+          className="bg-white dark:bg-emerald-950/20 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
         >
           <h2 className="text-lg font-extrabold text-on-surface dark:text-white flex items-center gap-2 border-b border-outline-variant/10 pb-4">
             <span className="material-symbols-outlined text-primary dark:text-emerald-300/50">language</span>
@@ -133,7 +133,7 @@ export default function ConfigPage() {
         <motion.div 
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="bg-white dark:bg-emerald-950/20 p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
+          className="bg-white dark:bg-emerald-950/20 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
         >
           <h2 className="text-lg font-extrabold text-on-surface dark:text-white flex items-center gap-2 border-b border-outline-variant/10 pb-4">
             <span className="material-symbols-outlined text-tertiary dark:text-slate-300/60">contact_mail</span>

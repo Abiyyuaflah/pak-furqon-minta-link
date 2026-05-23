@@ -1,7 +1,8 @@
-import express from 'express';
+import { Router } from 'express';
 import prisma from '../lib/prisma';
 import { verifyAdmin } from '../middleware/auth';
-const router = express.Router();
+
+const router = Router();
 
 router.get('/', async (req, res) => {
   try {
@@ -9,38 +10,22 @@ router.get('/', async (req, res) => {
       orderBy: { name: 'asc' },
     });
     res.json(categories);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch categories' });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 });
 
 router.post('/', verifyAdmin, async (req, res) => {
   try {
     const { name } = req.body;
-    const slug = name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-
-    const existing = await prisma.category.findFirst({
-      where: { OR: [{ name }, { slug }] },
-    });
-    if (existing) {
-      return res.status(400).json({ error: 'Category already exists' });
-    }
-
+    if (!name) return res.status(400).json({ error: 'Name is required' });
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const category = await prisma.category.create({
       data: { name, slug },
     });
-    res.status(201).json(category);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to create category' });
-  }
-});
-
-router.delete('/:id', verifyAdmin, async (req, res) => {
-  try {
-    await prisma.category.delete({ where: { id: req.params.id } });
-    res.json({ message: 'Category deleted successfully' });
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to delete category' });
+    res.json(category);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 });
 
