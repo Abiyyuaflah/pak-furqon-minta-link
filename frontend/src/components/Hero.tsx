@@ -226,7 +226,7 @@ export default function Hero({ data, isHome = false }: HeroProps) {
           {/* Description */}
           <motion.p
             variants={itemVariants}
-            className="text-slate-300 leading-relaxed font-medium opacity-90 text-lg md:text-xl max-w-2xl"
+            className={`text-slate-300 leading-relaxed font-medium opacity-90 text-lg md:text-xl max-w-2xl ${!isHome && 'mx-auto'}`}
           >
             {heroData.description}
           </motion.p>
