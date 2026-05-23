@@ -7,7 +7,12 @@ import Counter from '../components/Counter';
 import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
-import { DUMMY_ARTICLES } from './NewsPage';
+
+const BACKEND_URL = (import.meta as any).env?.VITE_API_URL
+  ? (import.meta as any).env.VITE_API_URL.replace('/api/v1', '')
+  : 'http://localhost:3001';
+const getMediaUrl = (url: string) =>
+  url?.startsWith('http') ? url : `${BACKEND_URL}${url}`;
 
 interface Service {
   id: string;
@@ -25,12 +30,14 @@ const HomePage = () => {
   const galleryInitialized = useRef(false);
   const newsInitialized = useRef(false);
   const [pageContent, setPageContent] = useState<Record<string, string>>({});
-  const [services, setServices] = useState<Service[]>([]);
+  const [services, setServices] = useState<Service[] | null>(null);
   const [clients, setClients] = useState<Client[]>([]);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const [currentNewsIndex, setCurrentNewsIndex] = useState(0);
+  const [newsArticles, setNewsArticles] = useState<any[]>([]);
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [zoomedImage, setZoomedImage] = useState<number | null>(null);
+  const [zoomDirection, setZoomDirection] = useState(0);
   const [zoomedLogo, setZoomedLogo] = useState<number | null>(null);
 
   const handleCloseZoom = useCallback(() => setZoomedImage(null), []);
@@ -67,6 +74,13 @@ const HomePage = () => {
           if (JSON.stringify(prev) === JSON.stringify(res.data)) return prev;
           return res.data;
         });
+      })
+      .catch(() => { });
+
+    // Fetch latest articles
+    api.get('/public/articles?limit=6')
+      .then((res: any) => {
+        setNewsArticles(res.data.articles || []);
       })
       .catch(() => { });
   }, []);
@@ -224,7 +238,7 @@ const HomePage = () => {
     { icon: 'insights', title: 'Riset Pasar', description: 'Jelajahi peluang baru dan pahami tren pasar dengan riset pasar yang membantu bisnis Anda tetap di depan.' }
   ];
 
-  const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
+  const displayServices = services || FALLBACK_SERVICES;
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -234,8 +248,6 @@ const HomePage = () => {
       year: 'numeric'
     });
   };
-
-  const newsArticles = DUMMY_ARTICLES;
 
   // Initialize news slider position
   useEffect(() => {
@@ -340,12 +352,26 @@ const HomePage = () => {
                     {service.title}
                   </h3>
                   <div className="w-12 h-[3px] bg-emerald-500 rounded-full mb-8 opacity-40"></div>
-                  <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
-                    {('description' in service) ? service.description : (service as any).desc}
-                  </p>
+                  {(('description' in service) ? service.description : (service as any).desc) ? (
+                    <p className="text-slate-600 leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
+                      {('description' in service) ? service.description : (service as any).desc}
+                    </p>
+                  ) : (
+                    <p className="text-slate-300 italic leading-[1.8] text-[17px] font-medium px-4 line-clamp-4">
+                      Belum ada deskripsi
+                    </p>
+                  )}
                 </div>
-            ))}
+              ))}
             </div>
+
+            <button
+              className="absolute top-1/2 -right-6 md:-right-10 -translate-y-1/2 w-12 h-12 rounded-full bg-white border border-emerald-500/20 text-emerald-600 flex items-center justify-center transition-all shadow-md hover:bg-emerald-600 hover:text-white z-20 hover:scale-110 active:scale-95"
+              onClick={() => scrollServices('right')}
+              title="Next"
+            >
+              <span className="material-symbols-outlined pointer-events-none">chevron_right</span>
+            </button>
           </div>
         </div>
       </section>
@@ -496,8 +522,8 @@ const HomePage = () => {
                 Informasi terkini dari Wahana Data Utama
               </p>
             </div>
-            <Link 
-              to="/berita#berita-section" 
+            <Link
+              to="/berita#berita-section"
               className="hidden md:flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white rounded-full font-semibold hover:bg-[#244b2b] transition-all reveal-up"
             >
               Lihat Semua
@@ -508,7 +534,7 @@ const HomePage = () => {
           <div className="relative group reveal-up">
             <button
               onClick={() => scrollNews('left')}
-              className="absolute top-1/2 -left-6 md:-left-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
+              className="absolute top-1/2 -left-6 md:-left-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 hover:scale-110 active:scale-95"
             >
               <span className="material-symbols-outlined text-2xl">chevron_left</span>
             </button>
@@ -555,7 +581,7 @@ const HomePage = () => {
 
             <button
               onClick={() => scrollNews('right')}
-              className="absolute top-1/2 -right-6 md:-right-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
+              className="absolute top-1/2 -right-6 md:-right-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 hover:scale-110 active:scale-95"
             >
               <span className="material-symbols-outlined text-2xl">chevron_right</span>
             </button>
@@ -582,8 +608,8 @@ const HomePage = () => {
           </div>
 
           <div className="md:hidden text-center mt-8 reveal-up">
-            <Link 
-              to="/berita#berita-section" 
+            <Link
+              to="/berita#berita-section"
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white rounded-full font-semibold"
             >
               Lihat Semua Berita
@@ -605,7 +631,7 @@ const HomePage = () => {
           <div className="relative group">
             <button
               onClick={() => scrollGallery('left')}
-              className="absolute top-1/2 -left-6 md:-left-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
+              className="absolute top-1/2 -left-6 md:-left-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 hover:scale-110 active:scale-95"
             >
               <span className="material-symbols-outlined text-2xl">chevron_left</span>
             </button>
@@ -626,7 +652,7 @@ const HomePage = () => {
                       className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-lg border border-slate-100 group/item cursor-pointer"
                     >
                       <img
-                        src={item.imageUrl}
+                        src={getMediaUrl(item.imageUrl)}
                         alt={item.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-110"
                         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
@@ -637,6 +663,13 @@ const HomePage = () => {
                             zoom_in
                           </span>
                         </div>
+                      </div>
+                      <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover/item:opacity-100 translate-y-4 group-hover/item:translate-y-0 transition-all duration-500">
+                        {item.description && (
+                          <p className="text-white text-sm font-medium leading-relaxed line-clamp-2">
+                            {item.description}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -651,7 +684,7 @@ const HomePage = () => {
 
             <button
               onClick={() => scrollGallery('right')}
-              className="absolute top-1/2 -right-6 md:-right-12 -translate-y-1/2 w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:scale-110 active:scale-95"
+              className="absolute top-1/2 -right-6 md:-right-10 -translate-y-1/2 w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-800 transition-all shadow-xl z-20 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 hover:scale-110 active:scale-95"
             >
               <span className="material-symbols-outlined text-2xl">chevron_right</span>
             </button>
@@ -708,33 +741,84 @@ const HomePage = () => {
                   <span className="material-symbols-outlined text-3xl">close</span>
                 </button>
 
+                <div className="relative w-full h-[80vh] overflow-hidden rounded-2xl shadow-2xl bg-slate-900">
+                  <AnimatePresence initial={false} custom={zoomDirection} mode="popLayout">
+                    <motion.div
+                      key={zoomedImage}
+                      custom={zoomDirection}
+                      variants={{
+                        enter: (direction: number) => ({
+                          x: direction > 0 ? '100%' : direction < 0 ? '-100%' : 0,
+                          opacity: 0,
+                          scale: 0.95
+                        }),
+                        center: {
+                          x: 0,
+                          opacity: 1,
+                          scale: 1,
+                          zIndex: 1
+                        },
+                        exit: (direction: number) => ({
+                          x: direction < 0 ? '100%' : direction > 0 ? '-100%' : 0,
+                          opacity: 0,
+                          scale: 0.95,
+                          zIndex: 0
+                        })
+                      }}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{
+                        x: { type: "spring", stiffness: 300, damping: 30 },
+                        opacity: { duration: 0.2 },
+                        scale: { duration: 0.3 }
+                      }}
+                      className="absolute inset-0 w-full h-full"
+                    >
+                      <img
+                        src={getMediaUrl(galleries[zoomedImage!]?.imageUrl || '')}
+                        alt={galleries[zoomedImage!]?.title || ''}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute bottom-0 inset-x-0 px-8 py-8 text-center bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent backdrop-blur-md">
+                        <div className="flex items-center justify-center gap-3 mb-1">
+                          <h3 className="text-white text-2xl font-bold drop-shadow-2xl">
+                            {galleries[zoomedImage!]?.title}
+                          </h3>
+                          {galleries[zoomedImage!]?.category && (
+                            <span className="px-3 py-1 bg-emerald-600/90 text-white text-xs font-bold rounded-full shadow-lg">
+                              {galleries[zoomedImage!]?.category}
+                            </span>
+                          )}
+                        </div>
+                        {galleries[zoomedImage!]?.description && (
+                          <p className="text-white/90 text-base leading-relaxed max-w-2xl mx-auto text-center drop-shadow-xl font-medium">
+                            {galleries[zoomedImage!]?.description}
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
+                    setZoomDirection(-1);
                     setZoomedImage((zoomedImage! - 1 + galleries.length) % galleries.length);
                   }}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-20 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-20 hover:scale-110 active:scale-90"
                 >
                   <span className="material-symbols-outlined text-3xl">chevron_left</span>
                 </button>
 
-                <motion.img
-                  key={zoomedImage}
-                  initial={{ opacity: 0, x: 100 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -100 }}
-                  transition={{ duration: 0.3 }}
-                  src={galleries[zoomedImage]?.imageUrl || ''}
-                  alt={galleries[zoomedImage]?.title || ''}
-                  className="w-full h-[80vh] object-contain rounded-2xl"
-                />
-
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
+                    setZoomDirection(1);
                     setZoomedImage((zoomedImage! + 1) % galleries.length);
                   }}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-20 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-20 hover:scale-110 active:scale-90"
                 >
                   <span className="material-symbols-outlined text-3xl">chevron_right</span>
                 </button>

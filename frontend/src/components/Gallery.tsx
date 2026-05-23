@@ -3,6 +3,12 @@ import { motion, AnimatePresence, Variants } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import api from "../services/api";
 
+const BACKEND_URL = (import.meta as any).env?.VITE_API_URL
+  ? (import.meta as any).env.VITE_API_URL.replace('/api/v1', '')
+  : 'http://localhost:3001';
+const getMediaUrl = (url: string) =>
+  url?.startsWith('http') ? url : `${BACKEND_URL}${url}`;
+
 interface Project {
   id: string;
   title: string;
@@ -97,7 +103,7 @@ export default function Gallery() {
 
       // 2. Legacy / API Fallback
       try {
-        const { data } = await api.get('/projects?highlight=true');
+        const { data } = await api.get('/projects/public?highlight=true');
         const apiProjects = data.filter((p: Project) => p.imageUrl).sort((a: Project, b: Project) => a.order - b.order);
         if (apiProjects.length > 0) {
           setProjects(apiProjects);
@@ -203,7 +209,7 @@ export default function Gallery() {
                   <motion.img
                     whileHover={{ scale: 1.05 }}
                     transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-                    src={project.imageUrl!}
+                    src={getMediaUrl(project.imageUrl!)}
                     alt={project.title}
                     className="w-full h-full object-cover"
                   />
@@ -252,7 +258,7 @@ export default function Gallery() {
                   e.stopPropagation();
                   setSelectedIndex((selectedIndex! - 1 + projects.length) % projects.length);
                 }}
-                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all"
+                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -263,17 +269,30 @@ export default function Gallery() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -100 }}
                 transition={{ duration: 0.3 }}
-                src={projects[selectedIndex]?.imageUrl || ''}
+                src={getMediaUrl(projects[selectedIndex]?.imageUrl || '')}
                 alt={projects[selectedIndex]?.title || ''}
-                className="w-full h-[70vh] object-contain rounded-2xl"
+                className="w-full h-[70vh] object-cover rounded-2xl"
               />
+
+              <div className="absolute bottom-0 inset-x-0 p-6 text-center">
+                <div className="flex items-center justify-center gap-3 mb-1">
+                  <h3 className="text-white text-xl font-bold drop-shadow-lg">
+                    {projects[selectedIndex]?.title}
+                  </h3>
+                </div>
+                {projects[selectedIndex]?.description && (
+                  <p className="text-white/80 text-sm leading-relaxed max-w-2xl mx-auto text-center drop-shadow-lg">
+                    {projects[selectedIndex]?.description}
+                  </p>
+                )}
+              </div>
 
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedIndex((selectedIndex! + 1) % projects.length);
                 }}
-                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all"
+                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>

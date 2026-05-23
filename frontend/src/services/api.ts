@@ -8,10 +8,16 @@ const api = axios.create({
   },
 });
 
+const clearAuthAndRedirect = () => {
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('auth-storage');
+  window.location.href = '/admin/login';
+};
+
 // Interceptor untuk menambahkan token ke setiap request
 api.interceptors.request.use((config) => {
   try {
-    // 1. Coba baca dari Zustand persist storage (auth-storage)
     const authStorage = localStorage.getItem('auth-storage');
     if (authStorage) {
       const parsed = JSON.parse(authStorage);
@@ -22,7 +28,6 @@ api.interceptors.request.use((config) => {
       }
     }
 
-    // 2. Fallback: Coba baca langsung dari localStorage 'accessToken'
     const accessToken = localStorage.getItem('accessToken');
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
@@ -39,47 +44,43 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Jika error 401 dan bukan request refresh itu sendiri
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-      
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (refreshToken) {
-        try {
-          // Gunakan axios langsung agar tidak masuk ke interceptor ini lagi secara rekursif jika refresh gagal
-          const { data } = await axios.post('/api/v1/auth/refresh', { refreshToken });
-          
-          const newAccessToken = data.accessToken;
-          localStorage.setItem('accessToken', newAccessToken);
-
-          // Update Zustand storage jika ada
-          try {
-            const authStorage = localStorage.getItem('auth-storage');
-            if (authStorage) {
-              const parsed = JSON.parse(authStorage);
-              if (parsed?.state) {
-                parsed.state.accessToken = newAccessToken;
-                localStorage.setItem('auth-storage', JSON.stringify(parsed));
-              }
-            }
-          } catch (e) {
-            console.error('Failed to update Zustand storage:', e);
-          }
-
-          // Retry request asli dengan token baru
-          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-          return api(originalRequest);
-        } catch (refreshError) {
-          // Jika refresh gagal, logout paksa
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          localStorage.removeItem('auth-storage');
-          window.location.href = '/admin/login';
-          return Promise.reject(refreshError);
-        }
-      }
+    if (error.response?.status !== 401 || originalRequest._retry) {
+      return Promise.reject(error);
     }
-    return Promise.reject(error);
+
+    originalRequest._retry = true;
+
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) {
+      clearAuthAndRedirect();
+      return Promise.reject(error);
+    }
+
+    try {
+      const { data } = await axios.post('/api/v1/auth/refresh', { refreshToken });
+
+      const newAccessToken = data.accessToken;
+      localStorage.setItem('accessToken', newAccessToken);
+
+      try {
+        const authStorage = localStorage.getItem('auth-storage');
+        if (authStorage) {
+          const parsed = JSON.parse(authStorage);
+          if (parsed?.state) {
+            parsed.state.accessToken = newAccessToken;
+            localStorage.setItem('auth-storage', JSON.stringify(parsed));
+          }
+        }
+      } catch (e) {
+        console.error('Failed to update Zustand storage:', e);
+      }
+
+      originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+      return api(originalRequest);
+    } catch (refreshError) {
+      clearAuthAndRedirect();
+      return Promise.reject(refreshError);
+    }
   }
 );
 

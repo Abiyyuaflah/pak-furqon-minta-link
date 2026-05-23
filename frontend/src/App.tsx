@@ -5,7 +5,7 @@ import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
 import ServicesPage from './pages/ServicesPage';
 import ExperiencePage from './pages/ExperiencePage';
-import ContactPage from './pages/ContactPage';
+
 import NewsPage from './pages/NewsPage';
 import ArticlePage from './pages/ArticlePage';
 import AdminLogin from './admin/AdminLogin';
@@ -21,12 +21,20 @@ import MediaPage from './admin/MediaPage';
 import MessagesPage from './admin/MessagesPage';
 import ProfilePage from './admin/ProfilePage';
 import ServicesPageAdmin from './admin/ServicesPage';
+import NewsPageAdmin from './admin/NewsPageAdmin';
 import UsersPage from './admin/UsersPage';
 
 function App() {
   useEffect(() => {
     const el = document.getElementById('loading-screen');
     if (el) {
+      // If not on homepage, remove immediately
+      if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') {
+        el.remove();
+        return;
+      }
+
+      // On homepage, show for 3 seconds then exit
       setTimeout(() => {
         el.classList.add('is-exiting');
         setTimeout(() => el.remove(), 1000);
@@ -45,7 +53,7 @@ function App() {
           <Route path="/pengalaman" element={<ExperiencePage />} />
           <Route path="/berita" element={<NewsPage />} />
           <Route path="/berita/:slug" element={<ArticlePage />} />
-          <Route path="/kontak" element={<ContactPage />} />
+
           <Route path="/:slug" element={<DynamicPage />} />
         </Route>
         <Route path="/admin/login" element={<AdminLogin />} />
@@ -59,7 +67,9 @@ function App() {
           <Route path="media" element={<MediaPage />} />
           <Route path="messages" element={<MessagesPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="profile/:id" element={<ProfilePage />} />
           <Route path="services" element={<ServicesPageAdmin />} />
+          <Route path="news" element={<NewsPageAdmin />} />
           <Route path="users" element={<UsersPage />} />
         </Route>
       </Routes>

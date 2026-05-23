@@ -9,27 +9,29 @@ import { useScrollReveal } from '../hooks/useScrollReveal';
 interface Service {
   id: string;
   title: string;
-  shortDescription: string;
+  description: string;
   icon: string | null;
   isActive: boolean;
 }
 
 const ServicesPage = () => {
   const [cms, setCms] = useState<Record<string, string>>({});
-  const [services, setServices] = useState<Service[]>([]);
+  const [services, setServices] = useState<Service[] | null>(null);
 
   const FALLBACK_SERVICES = [
-    { icon: 'assignment', title: 'Survei', desc: 'Layanan pengumpulan data primer yang akurat dengan metodologi ilmiah untuk kebutuhan riset institusi maupun korporasi.' },
-    { icon: 'groups', title: 'Event Organizer', desc: 'Manajemen acara profesional mulai dari seminar, workshop, hingga peluncuran produk dengan standar eksekusi tinggi.' },
-    { icon: 'database', title: 'Riset Data', desc: 'Eksplorasi data mendalam untuk menemukan pola tersembunyi yang mendukung pengambilan keputusan berbasis bukti.' },
-    { icon: 'query_stats', title: 'Riset Pasar', desc: 'Analisis dinamika pasar dan perilaku konsumen untuk memenangkan persaingan di industri Anda.' },
-    { icon: 'analytics', title: 'Analisis Data', desc: 'Pengolahan data statistik kompleks menjadi informasi yang mudah dipahami dan siap ditindaklanjuti.' },
-    { icon: 'terminal', title: 'Konsultasi IT', desc: 'Solusi teknologi informasi yang disesuaikan untuk mengoptimalkan efisiensi operasional bisnis Anda.' }
+    { icon: 'assignment', title: 'Survei', description: 'Layanan pengumpulan data primer yang akurat dengan metodologi ilmiah untuk kebutuhan riset institusi maupun korporasi.' },
+    { icon: 'groups', title: 'Event Organizer', description: 'Manajemen acara profesional mulai dari seminar, workshop, hingga peluncuran produk dengan standar eksekusi tinggi.' },
+    { icon: 'database', title: 'Riset Data', description: 'Eksplorasi data mendalam untuk menemukan pola tersembunyi yang mendukung pengambilan keputusan berbasis bukti.' },
+    { icon: 'query_stats', title: 'Riset Pasar', description: 'Analisis dinamika pasar dan perilaku konsumen untuk memenangkan persaingan di industri Anda.' },
+    { icon: 'analytics', title: 'Analisis Data', description: 'Pengolahan data statistik kompleks menjadi informasi yang mudah dipahami dan siap ditindaklanjuti.' },
+    { icon: 'terminal', title: 'Konsultasi IT', description: 'Solusi teknologi informasi yang disesuaikan untuk mengoptimalkan efisiensi operasional bisnis Anda.' }
   ];
 
   useEffect(() => {
     api.get('/pages/public/layanan').then(res => setCms(res.data?.sections || {})).catch(() => {});
-    api.get('/services/public').then(res => setServices(res.data.filter((s: Service) => s.isActive))).catch(() => {});
+    api.get('/services/public').then(res => setServices(res.data)).catch(() => {
+      setServices([]);
+    });
   }, []);
 
   const get = (key: string, fallback: string) => cms[key] || fallback;
@@ -44,13 +46,13 @@ const ServicesPage = () => {
       description: (cms['hero_subtitle'] || 'Dari riset pasar hingga pengembangan aplikasi, kami menyediakan ekosistem layanan lengkap untuk membantu organisasi Anda mengambil keputusan berbasis data.').replace(/<[^>]*>?/gm, ''),
       carouselImages: cms['hero_image'] ? [cms['hero_image']] : ['https://sis.wahanadata.co.id/img/wdu-building.jpg'],
       ctaText: cms['cta_text'] || 'Mulai Sekarang',
-      ctaLink: '/kontak'
+      ctaLink: 'https://wa.me/62881012394686'
     };
   }, [cms]);
 
   useScrollReveal([services]);
 
-  const displayServices = services.length > 0 ? services : FALLBACK_SERVICES;
+  const displayServices = services || FALLBACK_SERVICES;
 
   return (
     <div className="bg-white text-on-surface selection:bg-emerald-100 selection:text-emerald-900 antialiased overflow-x-hidden">
@@ -110,9 +112,15 @@ const ServicesPage = () => {
                 </div>
                 
                 <h3 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">{service.title}</h3>
-                <p className="text-slate-600 leading-relaxed font-medium text-base">
-                  {('description' in service) ? service.description : (service as any).desc}
-                </p>
+                {service.description ? (
+                  <p className="text-slate-600 leading-relaxed font-medium text-base">
+                    {service.description}
+                  </p>
+                ) : (
+                  <p className="text-slate-300 italic leading-relaxed font-medium text-base">
+                    Belum ada deskripsi
+                  </p>
+                )}
               </div>
             ))}
           </div>
