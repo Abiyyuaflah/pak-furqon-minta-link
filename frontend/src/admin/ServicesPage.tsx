@@ -184,25 +184,14 @@ export default function ServicesPage() {
                 )}
               </div>
             </div>
-             
-            {/* Service Title */}
-            <h3 className="font-bold text-sm tracking-wide text-slate-800 dark:text-white uppercase mb-2 group-hover:text-emerald-600 transition-colors">
-              {service.title}
-            </h3>
-
-            {/* Service Description */}
-            <div 
-              className="text-xs font-medium leading-relaxed text-slate-400 dark:text-emerald-100/40 line-clamp-3 mb-8"
-              dangerouslySetInnerHTML={{ __html: service.description || '' }}
-            />
-             
-            {/* Bottom Row status and arrow */}
-            <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-50 dark:border-emerald-900/5">
-              <div className="flex items-center gap-1.5">
-                <span className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>
-                <span className="text-[10px] font-bold text-slate-400 dark:text-emerald-100/30 uppercase tracking-widest">
-                  {service.isActive ? 'AKTIF' : 'HIDDEN'}
-                </span>
+              
+            <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">{service.title}</h3>
+            <p className="text-[10px] text-slate-400 dark:text-emerald-100/30 truncate mb-2 -mt-1">{service.description}</p>
+              
+            <div className="mt-auto pt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-2">
+                <div className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500 dark:bg-emerald-300' : 'bg-slate-300 dark:bg-slate-600'}`}></div>
+                <span className="text-[7px] font-black uppercase tracking-widest dark:text-slate-300">{service.isActive ? 'AKTIF' : 'HIDDEN'}</span>
               </div>
               <MaterialIcon name="arrow_forward" className="text-sm text-slate-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
             </div>
