@@ -62,7 +62,7 @@ const ExperiencePage: React.FC = () => {
 
     useEffect(() => {
         api.get('/pages/public/pengalaman').then(res => setCms(res.data?.sections || {})).catch(() => {});
-        api.get('/projects/public').then(res => setProjects(res.data)).catch(() => {});
+        api.get('/projects', { params: { active: 'true' } }).then(res => setProjects(res.data)).catch(() => {});
     }, []);
 
     // Prepare Hero Data

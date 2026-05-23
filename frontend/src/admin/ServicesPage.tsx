@@ -107,53 +107,72 @@ export default function ServicesPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10 shadow-sm">
-        <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Layanan</h1>
-        <button onClick={() => openDrawer()} className="bg-emerald-600 text-white px-5 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Baru</button>
+    <div className="space-y-8 max-w-7xl mx-auto pb-20 font-body">
+      {/* Clean mockup-style header */}
+      <div className="flex justify-between items-center px-2">
+        <h1 className="text-lg font-black text-slate-800 dark:text-white tracking-widest uppercase">Layanan</h1>
+        <button 
+          onClick={() => openDrawer()} 
+          className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all flex items-center gap-2 shadow-lg shadow-emerald-900/5"
+        >
+          <MaterialIcon name="add" className="text-sm" />
+          Tambah Baru
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10">
+      {/* Grid container with custom thin border */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10 bg-white dark:bg-transparent">
         {isLoading ? (
-          <div className="col-span-full py-20 text-center opacity-20"><MaterialIcon name="refresh" className="animate-spin text-4xl" /></div>
-        ) : services.length === 0 ? (
-          <div className="col-span-full py-32 text-center flex flex-col items-center gap-6">
-            <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
-              <MaterialIcon name="handshake" className="text-4xl text-emerald-600" />
-            </div>
-            <div>
-              <p className="text-sm font-black text-slate-400 uppercase tracking-widest mb-2">Belum ada layanan</p>
-              <p className="text-[10px] font-medium text-slate-300">Database masih kosong. Jalankan seed atau tambah layanan baru.</p>
-            </div>
-            <button onClick={() => openDrawer()} className="bg-emerald-600 text-white px-5 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Tambah Layanan</button>
+          <div className="col-span-full py-32 text-center opacity-25">
+            <MaterialIcon name="refresh" className="animate-spin text-4xl text-emerald-600" />
           </div>
         ) : services.map((service, i) => (
           <motion.div 
             key={service.id} 
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.05 }}
-            className="bg-white dark:bg-emerald-950/20 p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors"
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: 1 }} 
+            transition={{ delay: i * 0.04 }}
+            className="bg-white dark:bg-emerald-950/20 p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50/50 dark:hover:bg-emerald-900/10 transition-all duration-300 relative overflow-hidden"
             onClick={() => openDrawer(service)}
           >
-            <div className="flex justify-between items-start mb-10">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
-                  {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
-                    <img src={service.icon} alt="" className="w-6 h-6 object-contain" />
-                  ) : (
-                    <MaterialIcon name={service.icon || 'analytics'} className="text-xl text-emerald-600 dark:!text-emerald-300" />
-                  )}
+            {/* Top row: Icon box and Delete button */}
+            <div className="flex justify-between items-start mb-8">
+              <div className="w-11 h-11 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100/50 dark:border-emerald-900/40">
+                {(service.icon?.startsWith('http') || service.icon?.startsWith('/')) ? (
+                  <img src={service.icon} alt="" className="w-6 h-6 object-contain" />
+                ) : (
+                  <MaterialIcon name={service.icon || 'analytics'} className="text-lg text-emerald-600 dark:text-emerald-400" />
+                )}
               </div>
-              <button onClick={(e) => { e.stopPropagation(); handleDelete(service.id); }} className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-rose-300 hover:text-rose-600 transition-all"><MaterialIcon name="delete" className="text-sm" /></button>
+              <button 
+                onClick={(e) => { e.stopPropagation(); handleDelete(service.id); }} 
+                className="opacity-0 group-hover:opacity-100 w-8 h-8 flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all"
+                title="Hapus Layanan"
+              >
+                <MaterialIcon name="delete" className="text-sm" />
+              </button>
             </div>
-              
-            <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase mb-2 group-hover:text-emerald-600 transition-colors">{service.title}</h3>
-            <p className="text-[10px] text-slate-400 dark:text-emerald-100/30 truncate mb-2 -mt-1">{service.description}</p>
-              
-            <div className="mt-auto pt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity">
-              <div className="flex items-center gap-2">
-                <div className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500 dark:bg-emerald-300' : 'bg-slate-300 dark:bg-slate-600'}`}></div>
-                <span className="text-[7px] font-black uppercase tracking-widest dark:text-slate-300">{service.isActive ? 'AKTIF' : 'HIDDEN'}</span>
+             
+            {/* Service Title */}
+            <h3 className="font-bold text-sm tracking-wide text-slate-800 dark:text-white uppercase mb-2 group-hover:text-emerald-600 transition-colors">
+              {service.title}
+            </h3>
+
+            {/* Service Description */}
+            <div 
+              className="text-xs font-medium leading-relaxed text-slate-400 dark:text-emerald-100/40 line-clamp-3 mb-8"
+              dangerouslySetInnerHTML={{ __html: service.description }}
+            />
+             
+            {/* Bottom Row status and arrow */}
+            <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-50 dark:border-emerald-900/5">
+              <div className="flex items-center gap-1.5">
+                <span className={`w-1.5 h-1.5 rounded-full ${service.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-emerald-100/30 uppercase tracking-widest">
+                  {service.isActive ? 'AKTIF' : 'HIDDEN'}
+                </span>
               </div>
-              <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600 dark:!text-emerald-300" />
+              <MaterialIcon name="arrow_forward" className="text-sm text-slate-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
             </div>
           </motion.div>
         ))}

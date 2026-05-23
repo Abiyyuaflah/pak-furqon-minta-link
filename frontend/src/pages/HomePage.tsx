@@ -8,6 +8,12 @@ import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
 
+const BACKEND_URL = (import.meta as any).env?.VITE_API_URL
+  ? (import.meta as any).env.VITE_API_URL.replace('/api/v1', '')
+  : 'http://localhost:3001';
+const getMediaUrl = (url: string) =>
+  url?.startsWith('http') ? url : `${BACKEND_URL}${url}`;
+
 interface Service {
   id: string;
   title: string;
@@ -31,6 +37,7 @@ const HomePage = () => {
   const [newsArticles, setNewsArticles] = useState<any[]>([]);
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [zoomedImage, setZoomedImage] = useState<number | null>(null);
+  const [zoomDirection, setZoomDirection] = useState(0);
   const [zoomedLogo, setZoomedLogo] = useState<number | null>(null);
 
   const handleCloseZoom = useCallback(() => setZoomedImage(null), []);
@@ -47,9 +54,9 @@ const HomePage = () => {
         // silently fall back to hardcoded defaults
       });
 
-    api.get('/services/public')
+    api.get('/services', { params: { active: 'true' } })
       .then((res: any) => {
-        setServices(res.data.filter((s: Service) => s.isActive));
+        setServices(res.data);
       })
       .catch(() => { });
 
@@ -631,7 +638,7 @@ const HomePage = () => {
                       className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-lg border border-slate-100 group/item cursor-pointer"
                     >
                       <img
-                        src={item.imageUrl}
+                        src={getMediaUrl(item.imageUrl)}
                         alt={item.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-110"
                         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
@@ -642,6 +649,13 @@ const HomePage = () => {
                             zoom_in
                           </span>
                         </div>
+                      </div>
+                      <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover/item:opacity-100 translate-y-4 group-hover/item:translate-y-0 transition-all duration-500">
+                        {item.description && (
+                          <p className="text-white text-sm font-medium leading-relaxed line-clamp-2">
+                            {item.description}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -713,33 +727,84 @@ const HomePage = () => {
                   <span className="material-symbols-outlined text-3xl">close</span>
                 </button>
 
+                <div className="relative w-full h-[80vh] overflow-hidden rounded-2xl shadow-2xl bg-slate-900">
+                  <AnimatePresence initial={false} custom={zoomDirection} mode="popLayout">
+                    <motion.div
+                      key={zoomedImage}
+                      custom={zoomDirection}
+                      variants={{
+                        enter: (direction: number) => ({
+                          x: direction > 0 ? '100%' : direction < 0 ? '-100%' : 0,
+                          opacity: 0,
+                          scale: 0.95
+                        }),
+                        center: {
+                          x: 0,
+                          opacity: 1,
+                          scale: 1,
+                          zIndex: 1
+                        },
+                        exit: (direction: number) => ({
+                          x: direction < 0 ? '100%' : direction > 0 ? '-100%' : 0,
+                          opacity: 0,
+                          scale: 0.95,
+                          zIndex: 0
+                        })
+                      }}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{
+                        x: { type: "spring", stiffness: 300, damping: 30 },
+                        opacity: { duration: 0.2 },
+                        scale: { duration: 0.3 }
+                      }}
+                      className="absolute inset-0 w-full h-full"
+                    >
+                      <img
+                        src={getMediaUrl(galleries[zoomedImage!]?.imageUrl || '')}
+                        alt={galleries[zoomedImage!]?.title || ''}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute bottom-0 inset-x-0 px-8 py-8 text-center bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent backdrop-blur-md">
+                        <div className="flex items-center justify-center gap-3 mb-1">
+                          <h3 className="text-white text-2xl font-bold drop-shadow-2xl">
+                            {galleries[zoomedImage!]?.title}
+                          </h3>
+                          {galleries[zoomedImage!]?.category && (
+                            <span className="px-3 py-1 bg-emerald-600/90 text-white text-xs font-bold rounded-full shadow-lg">
+                              {galleries[zoomedImage!]?.category}
+                            </span>
+                          )}
+                        </div>
+                        {galleries[zoomedImage!]?.description && (
+                          <p className="text-white/90 text-base leading-relaxed max-w-2xl mx-auto text-center drop-shadow-xl font-medium">
+                            {galleries[zoomedImage!]?.description}
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
+                    setZoomDirection(-1);
                     setZoomedImage((zoomedImage! - 1 + galleries.length) % galleries.length);
                   }}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-20 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-20 hover:scale-110 active:scale-90"
                 >
                   <span className="material-symbols-outlined text-3xl">chevron_left</span>
                 </button>
 
-                <motion.img
-                  key={zoomedImage}
-                  initial={{ opacity: 0, x: 100 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -100 }}
-                  transition={{ duration: 0.3 }}
-                  src={galleries[zoomedImage]?.imageUrl || ''}
-                  alt={galleries[zoomedImage]?.title || ''}
-                  className="w-full h-[80vh] object-contain rounded-2xl"
-                />
-
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
+                    setZoomDirection(1);
                     setZoomedImage((zoomedImage! + 1) % galleries.length);
                   }}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-16 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-10"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-20 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all z-20 hover:scale-110 active:scale-90"
                 >
                   <span className="material-symbols-outlined text-3xl">chevron_right</span>
                 </button>
