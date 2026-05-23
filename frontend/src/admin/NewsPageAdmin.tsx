@@ -30,9 +30,7 @@ interface Category {
 }
 
 const MaterialIcon = ({ name, className = "" }: { name: string; className?: string }) => (
-  <span className={`material-symbols-outlined ${className}`} style={{ fontVariationSettings: `'FILL' 1` }}>
-    {name}
-  </span>
+  <span className={`material-symbols-outlined ${className}`}>{name}</span>
 );
 
 function generateSlug(title: string): string {
@@ -394,64 +392,64 @@ export default function NewsPageAdmin() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeDrawer}
-              className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm cursor-pointer"
+              className="absolute inset-0 bg-black/60 backdrop-blur-md cursor-pointer"
             />
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="bg-white dark:bg-emerald-950 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5"
+              className="bg-white dark:bg-zinc-900 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5"
             >
-              <div className="px-8 py-6 border-b border-slate-50 dark:border-emerald-900/10 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-emerald-950">
+              <div className="px-8 py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
                 <div>
                   <h2 className="text-sm font-black text-slate-900 dark:text-white tracking-widest uppercase">
                     {editingArticle ? 'Edit Berita' : 'Berita Baru'}
                   </h2>
                   <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">Konfigurasi Artikel</p>
                 </div>
-                <button onClick={closeDrawer} className="w-10 h-10 border border-slate-100 dark:border-emerald-900/30 flex items-center justify-center text-slate-400 hover:text-red-500 transition-all">
+                <button onClick={closeDrawer} className="w-10 h-10 border border-slate-100 dark:border-zinc-800 flex items-center justify-center text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-all">
                   <MaterialIcon name="close" />
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
-                <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Judul</label>
+              <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Judul</label>
                   <input
                     required
-                    placeholder="Judul berita"
+                    placeholder="Judul berita..."
                     value={formData.title}
                     onChange={(e) => handleTitleChange(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all dark:text-white dark:placeholder:text-emerald-100/30"
+                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Slug</label>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Slug</label>
                   <input
                     required
                     placeholder="judul-berita"
                     value={formData.slug}
                     onChange={(e) => setFormData(prev => ({ ...prev, slug: generateSlug(e.target.value) }))}
-                    className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all font-mono dark:text-white dark:placeholder:text-emerald-100/30"
+                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white font-mono"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Ringkasan</label>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Ringkasan</label>
                   <textarea
                     value={formData.summary}
                     onChange={(e) => setFormData(prev => ({ ...prev, summary: e.target.value }))}
                     rows={3}
-                    className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all resize-none dark:text-white dark:placeholder:text-emerald-100/30"
+                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white resize-none"
                     placeholder="Ringkasan singkat berita"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Konten</label>
-                  <div className="border border-slate-100 dark:border-emerald-900/20 focus-within:border-emerald-600 transition-all">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Konten</label>
+                  <div className="border border-gray-100 dark:border-zinc-800 focus-within:border-green-500 dark:focus-within:border-primary rounded-xl overflow-hidden transition-all">
                     <TiptapEditor
                       content={formData.content}
                       onChange={(content) => setFormData(prev => ({ ...prev, content }))}
@@ -459,108 +457,95 @@ export default function NewsPageAdmin() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Gambar Utama</label>
-                  <div className="relative group">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Gambar Utama</label>
+                  <div className="relative flex gap-2">
                     <input
                       value={formData.featuredImage}
                       onChange={(e) => setFormData(prev => ({ ...prev, featuredImage: e.target.value }))}
-                      className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none pr-14 focus:border-emerald-600 transition-all dark:text-white dark:placeholder:text-emerald-100/30"
+                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
                       placeholder="URL gambar..."
                     />
                     <button
                       type="button"
                       onClick={() => setIsPickerOpen(true)}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all shadow-sm active:scale-90"
+                      className="p-3 bg-green-50 dark:bg-zinc-700 text-green-700 dark:text-white rounded-xl hover:bg-green-700 dark:hover:bg-primary hover:text-white transition-all shadow-sm"
                     >
                       <MaterialIcon name="image" className="text-lg" />
                     </button>
                   </div>
                   {formData.featuredImage && (
-                    <img src={formData.featuredImage} alt="Preview" className="mt-2 w-32 h-20 object-cover rounded-none" />
+                    <img src={formData.featuredImage} alt="Preview" className="mt-2 w-32 h-20 object-cover rounded-xl" />
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Kategori</label>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Kategori</label>
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                      className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all dark:text-white"
+                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
                     >
-                      <option value="" className="dark:bg-emerald-950 dark:text-white">Pilih Kategori</option>
+                      <option value="" className="dark:bg-zinc-900 dark:text-white">Pilih Kategori</option>
                       {categories.map((cat) => (
-                        <option key={cat.id} value={cat.name} className="dark:bg-emerald-950 dark:text-white">{cat.name}</option>
+                        <option key={cat.id} value={cat.name} className="dark:bg-zinc-900 dark:text-white">{cat.name}</option>
                       ))}
                     </select>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Author</label>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Author</label>
                     <input
                       value={formData.author}
                       onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
-                      className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all dark:text-white dark:placeholder:text-emerald-100/30"
+                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
                       placeholder="Nama author"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Tags (pisahkan dengan koma)</label>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Tags (pisahkan dengan koma)</label>
                   <input
                     value={formData.tags}
                     onChange={(e) => setFormData(prev => ({ ...prev, tags: e.target.value }))}
-                    className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all dark:text-white dark:placeholder:text-emerald-100/30"
+                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
                     placeholder="tag1, tag2, tag3"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Tanggal Publish</label>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Tanggal Publish</label>
                   <input
                     type="date"
                     value={formData.publishedAt}
                     onChange={(e) => setFormData(prev => ({ ...prev, publishedAt: e.target.value }))}
-                    className="w-full bg-slate-50 dark:bg-emerald-900/10 border border-slate-100 dark:border-emerald-900/20 rounded-none px-5 py-4 text-xs font-bold outline-none focus:border-emerald-600 transition-all dark:text-white"
+                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
                   />
                 </div>
 
-                <div className="p-6 bg-slate-50 dark:bg-emerald-900/5 border border-slate-100 dark:border-emerald-900/10 flex items-center justify-between">
-                  <div>
-                    <p className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Status Featured</p>
+                <label className="flex items-center gap-3 py-2 cursor-pointer select-none">
+                  <div className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all ${formData.isFeatured ? 'bg-green-600 dark:bg-primary' : 'bg-gray-100 dark:bg-zinc-950'}`}>
+                    {formData.isFeatured && <MaterialIcon name="check" className="text-white text-[12px]" />}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, isFeatured: !prev.isFeatured }))}
-                    className={`w-14 h-7 rounded-none relative transition-all ${formData.isFeatured ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'}`}
-                  >
-                    <div className={`absolute top-1 w-5 h-5 bg-white transition-all ${formData.isFeatured ? 'left-8' : 'left-1'}`} />
-                  </button>
-                </div>
+                  <input type="checkbox" className="hidden" checked={formData.isFeatured} onChange={e => setFormData(prev => ({ ...prev, isFeatured: e.target.checked }))} />
+                  <span className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Status Featured</span>
+                </label>
 
-                <div className="p-6 bg-slate-50 dark:bg-emerald-900/5 border border-slate-100 dark:border-emerald-900/10 flex items-center justify-between">
-                  <div>
-                    <p className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Status Publikasi</p>
-                    <p className="text-[7px] font-bold text-emerald-600 uppercase mt-1">
-                      {formData.isPublished ? 'Artikel ini sudah Live' : 'Artikel ini dalam Draft'}
-                    </p>
+                <label className="flex items-center gap-3 py-2 cursor-pointer select-none">
+                  <div className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all ${formData.isPublished ? 'bg-green-600 dark:bg-primary' : 'bg-gray-100 dark:bg-zinc-950'}`}>
+                    {formData.isPublished && <MaterialIcon name="check" className="text-white text-[12px]" />}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, isPublished: !prev.isPublished }))}
-                    className={`w-14 h-7 rounded-none relative transition-all ${formData.isPublished ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'}`}
-                  >
-                    <div className={`absolute top-1 w-5 h-5 bg-white transition-all ${formData.isPublished ? 'left-8' : 'left-1'}`} />
-                  </button>
-                </div>
-              </form>
+                  <input type="checkbox" className="hidden" checked={formData.isPublished} onChange={e => setFormData(prev => ({ ...prev, isPublished: e.target.checked }))} />
+                  <span className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Status Publikasi</span>
+                </label>
+              </div>
 
-              <div className="p-8 border-t border-slate-50 dark:border-emerald-900/10 bg-white dark:bg-emerald-950">
+              <div className="p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900">
                 <button
                   onClick={handleSubmit}
                   disabled={isSaving}
-                  className="w-full py-5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-none font-black text-[10px] uppercase tracking-widest active:scale-[0.98] transition-all flex items-center justify-center gap-3 shadow-xl shadow-emerald-900/10 disabled:opacity-70"
+                  className="w-full py-4 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-primary dark:hover:brightness-[1.3] transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-xl disabled:opacity-70"
                 >
                   {isSaving ? <MaterialIcon name="refresh" className="animate-spin text-sm" /> : <MaterialIcon name="save" className="text-sm" />}
                   {isSaving ? 'Memproses...' : 'Simpan Berita'}

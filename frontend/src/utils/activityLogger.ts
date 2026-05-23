@@ -120,13 +120,13 @@ export function getActivityIcon(type: ActivityType): string {
 /** Helper: warna badge berdasarkan tipe */
 export function getActivityColor(type: ActivityType): string {
   switch (type) {
-    case 'admin':   return 'bg-primary/10 text-primary';
-    case 'system':  return 'bg-secondary/10 text-secondary';
-    case 'public':  return 'bg-blue-500/10 text-blue-500';
-    case 'message': return 'bg-orange-500/10 text-orange-500';
-    case 'media':   return 'bg-purple-500/10 text-purple-500';
-    case 'config':  return 'bg-teal-500/10 text-teal-500';
-    default:        return 'bg-surface-container text-on-surface-variant';
+    case 'admin':   return 'bg-primary/10 text-primary dark:bg-emerald-800/40 dark:text-emerald-300';
+    case 'system':  return 'bg-secondary/10 text-secondary dark:bg-lime-800/40 dark:text-lime-300';
+    case 'public':  return 'bg-blue-500/10 text-blue-500 dark:bg-blue-800/40 dark:text-blue-300';
+    case 'message': return 'bg-orange-500/10 text-orange-500 dark:bg-orange-800/40 dark:text-orange-300';
+    case 'media':   return 'bg-purple-500/10 text-purple-500 dark:bg-purple-800/40 dark:text-purple-300';
+    case 'config':  return 'bg-teal-500/10 text-teal-500 dark:bg-teal-800/40 dark:text-teal-300';
+    default:        return 'bg-surface-container text-on-surface-variant dark:bg-zinc-800 dark:text-zinc-400';
   }
 }
 

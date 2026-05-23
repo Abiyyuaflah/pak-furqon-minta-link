@@ -37,7 +37,7 @@ for branch in "${BRANCH_VALID[@]}"; do
 done
 
 if [ "$VALID" = false ]; then
-    log_error "Must be on one of these branches: ${BRANCH_VALID[*]}"
+    log_info "Branch not in ${BRANCH_VALID[*]} — will push to $CURRENT_BRANCH only"
 fi
 
 log_info "Staging files for analysis..."
@@ -182,18 +182,6 @@ log_info "Pushing to origin $CURRENT_BRANCH..."
 git push origin "$CURRENT_BRANCH" || log_error "Failed to push"
 log_success "Pushed to origin"
 
-log_info "Merging to master..."
-git checkout master
-git pull origin master
-git merge "$CURRENT_BRANCH" --no-edit || log_error "Merge conflict"
-git push origin master
-log_success "Merged and pushed to master"
-
-log_info "Returning to $CURRENT_BRANCH..."
-git checkout "$CURRENT_BRANCH"
-log_success "Returned to branch"
-
-# Post-sync (Restart containers)
-log_info "Restarting CMS containers..."
-docker restart cms-api cms-frontend || log_info "Could not restart containers (maybe not running)"
-log_success "Sync complete!"
+log_info "Sync complete! Pushed to $CURRENT_BRANCH only."
+log_info "Create a Pull Request or ask your mentor to merge when ready."
+log_success "Done!"

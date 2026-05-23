@@ -39,13 +39,39 @@ try {
   }
 });
 
+// GET single user
+router.get('/:id', verifySuperAdmin, async (req: any, res: any) => {
+  const { id } = req.params;
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        avatarUrl: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    res.json(user);
+  } catch (error) {
+    console.error('Error fetching user:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // POST create new user
 router.post('/', verifySuperAdmin, async (req: any, res: any) => {
   const { email, name, password, role } = req.body;
   if (!email || !name || !password || !role) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
-  if (!['SUPER_ADMIN', 'ADMIN'].includes(role)) {
+  if (!['SUPER_ADMIN', 'ADMIN', 'EDITOR'].includes(role)) {
     return res.status(400).json({ error: 'Invalid role' });
   }
   try {
@@ -90,7 +116,7 @@ router.put('/:id', verifySuperAdmin, async (req: any, res: any) => {
       }
     }
     
-    if (role && !['SUPER_ADMIN', 'ADMIN'].includes(role)) {
+    if (role && !['SUPER_ADMIN', 'ADMIN', 'EDITOR'].includes(role)) {
       return res.status(400).json({ error: 'Invalid role' });
     }
     
@@ -149,6 +175,26 @@ router.put('/me/profile', verifyAuth, async (req: any, res: any) => {
     res.json(updated);
   } catch (error) {
     console.error('Error updating profile:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// GET user by ID
+router.get('/:id', verifyAuth, async (req: any, res: any) => {
+  const { id } = req.params;
+  const { userId, role } = req.user;
+  if (userId !== id && role !== 'SUPER_ADMIN') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id },
+      select: { id: true, email: true, name: true, role: true, avatarUrl: true, createdAt: true, updatedAt: true },
+    });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json(user);
+  } catch (error) {
+    console.error('Error fetching user:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
