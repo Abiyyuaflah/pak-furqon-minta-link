@@ -179,6 +179,26 @@ router.put('/me/profile', verifyAuth, async (req: any, res: any) => {
   }
 });
 
+// GET user by ID
+router.get('/:id', verifyAuth, async (req: any, res: any) => {
+  const { id } = req.params;
+  const { userId, role } = req.user;
+  if (userId !== id && role !== 'SUPER_ADMIN') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id },
+      select: { id: true, email: true, name: true, role: true, avatarUrl: true, createdAt: true, updatedAt: true },
+    });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json(user);
+  } catch (error) {
+    console.error('Error fetching user:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // DELETE user
 router.delete('/:id', verifySuperAdmin, async (req: any, res: any) => {
   const { id } = req.params;

@@ -300,7 +300,7 @@ export default function MediaPage() {
                 </button>
               </div>
 
-              <div className="p-8 space-y-6">
+              <div className="p-4 lg:p-8 space-y-6">
                 <div>
                   <h3 className="text-lg font-black text-emerald-900 dark:text-white truncate" title={selectedFile.filename}>
                     {selectedFile.filename}

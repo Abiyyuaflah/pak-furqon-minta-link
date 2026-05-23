@@ -87,8 +87,8 @@ export default function UsersPage() {
   };
 
   return (
-    <div className="p-8 space-y-8">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10">
+    <div className="p-4 lg:p-8 space-y-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-emerald-900/10 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10">
         <div>
           <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Manajemen Admin</h1>
           <p className="text-sm text-outline font-medium mt-1">Kelola akun yang memiliki akses ke dashboard CMS ini.</p>
@@ -110,20 +110,20 @@ export default function UsersPage() {
         <table className="w-full text-left">
           <thead>
             <tr className="bg-surface-container-low dark:bg-emerald-900/30 text-outline text-[10px] uppercase tracking-widest font-extrabold">
-              <th className="px-8 py-4">Nama Pengguna</th>
-              <th className="px-8 py-4">Role / Akses</th>
-              <th className="px-8 py-4">Terdaftar Pada</th>
-              <th className="px-8 py-4 text-right">Aksi</th>
+              <th className="px-4 lg:px-8 py-4">Nama Pengguna</th>
+              <th className="px-4 lg:px-8 py-4">Role / Akses</th>
+              <th className="px-4 lg:px-8 py-4">Terdaftar Pada</th>
+              <th className="px-4 lg:px-8 py-4 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-container-high dark:divide-emerald-900/30">
             {loading ? (
-               <tr><td colSpan={4} className="p-8 text-center text-outline font-bold">Memuat data...</td></tr>
+               <tr><td colSpan={4} className="p-4 lg:p-8 text-center text-outline font-bold">Memuat data...</td></tr>
             ) : users.length === 0 ? (
-               <tr><td colSpan={4} className="p-8 text-center text-outline font-bold">Tidak ada data admin.</td></tr>
+               <tr><td colSpan={4} className="p-4 lg:p-8 text-center text-outline font-bold">Tidak ada data admin.</td></tr>
             ) : users.map((user) => (
               <tr key={user.id} className="hover:bg-emerald-50/50 dark:hover:bg-emerald-900/30 transition-colors group">
-                <td className="px-8 py-5">
+                <td className="px-4 lg:px-8 py-4 lg:py-5">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-zinc-800 text-primary dark:text-zinc-300 flex items-center justify-center font-extrabold text-xs">
                       {user.name.charAt(0)}
@@ -134,17 +134,23 @@ export default function UsersPage() {
                     </div>
                   </div>
                 </td>
-                <td className="px-8 py-5">
+                <td className="px-4 lg:px-8 py-4 lg:py-5">
                   <span className={`px-3 py-1 text-[10px] font-extrabold rounded-md shadow-sm ${
                     user.role === 'SUPER_ADMIN' ? 'bg-primary text-white dark:bg-emerald-800 dark:text-emerald-200' : 'bg-surface-container-high text-outline dark:bg-emerald-900/30 dark:text-slate-300'
                   }`}>
                     {user.role}
                   </span>
                 </td>
-                <td className="px-8 py-5 text-sm font-bold text-on-surface-variant dark:text-slate-300 opacity-70">
+                <td className="px-4 lg:px-8 py-4 lg:py-5 text-sm font-bold text-on-surface-variant dark:text-slate-300 opacity-70">
                   {new Date(user.createdAt!).toLocaleDateString('id-ID')}
                 </td>
-                <td className="px-8 py-5 text-right flex items-center justify-end gap-2">
+                <td className="px-4 lg:px-8 py-4 lg:py-5 text-right flex items-center justify-end gap-2">
+                  <button 
+                    onClick={() => navigate(`/admin/profile/${user.id}`)}
+                    className="p-2 text-outline hover:text-primary dark:hover:text-emerald-300 transition-all" title="Lihat Profil"
+                  >
+                    <span className="material-symbols-outlined font-bold">account_circle</span>
+                  </button>
                   <button 
                     onClick={() => navigate(`/admin/profile/${user.id}`)}
                     className="p-2 text-outline hover:text-primary dark:hover:text-emerald-300 transition-all" title="Lihat Profil"
@@ -270,7 +276,7 @@ export default function UsersPage() {
                   </button>
                   <button 
                     type="submit"
-                    className="flex-[2] py-3 text-sm font-bold text-white bg-emerald-600 rounded-xl shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all"
+                    className="flex-[2] py-3 text-sm font-bold text-white bg-emerald-600 rounded-xl shadow-lg hover:bg-emerald-400 hover:scale-[1.02] active:scale-[0.98] transition-all"
                   >
                     {showModal === 'add' ? 'Simpan Admin' : 'Simpan Perubahan'}
                   </button>

@@ -22,6 +22,7 @@ import MediaPage from './admin/MediaPage';
 import MessagesPage from './admin/MessagesPage';
 import ProfilePage from './admin/ProfilePage';
 import ServicesPageAdmin from './admin/ServicesPage';
+import NewsPageAdmin from './admin/NewsPageAdmin';
 import UsersPage from './admin/UsersPage';
 import NewsPageAdmin from './admin/NewsPageAdmin';
 
@@ -63,6 +64,7 @@ function App() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="profile/:id" element={<ProfilePage />} />
           <Route path="services" element={<ServicesPageAdmin />} />
+          <Route path="news" element={<NewsPageAdmin />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="news" element={<NewsPageAdmin />} />
         </Route>

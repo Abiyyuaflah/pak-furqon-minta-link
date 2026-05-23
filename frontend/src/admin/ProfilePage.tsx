@@ -258,11 +258,10 @@ export default function ProfilePage() {
         {/* Card 6: Ubah Password — row 3, col-span-3 */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="md:col-span-3 md:row-start-3">
           <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 border border-slate-100 dark:border-zinc-800 shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300">
-            <h3 className="text-[9px] font-black text-slate-400 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-2 mb-4">
+            <label className="text-[9px] font-black text-slate-400 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-2 mb-4">
               <MaterialIcon name="lock" className="text-emerald-600 text-sm" />
-              Ubah Password
+              {isSelf ? 'Ganti Password Saya' : `Atur Ulang Password ${targetUser?.name}`}
             </label>
-
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -305,7 +304,7 @@ export default function ProfilePage() {
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg hover:bg-emerald-700 hover:scale-105 active:scale-95 transition-all disabled:opacity-70 disabled:hover:scale-100"
+              className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg hover:bg-emerald-400 hover:scale-105 active:scale-95 transition-all disabled:opacity-70 disabled:hover:scale-100"
             >
               {isSaving ? (
                 <>
@@ -320,6 +319,7 @@ export default function ProfilePage() {
               )}
             </button>
           </div>
+        </motion.div>
 
       </div>
 

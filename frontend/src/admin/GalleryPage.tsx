@@ -137,7 +137,7 @@ export default function GalleryPage() {
 
   return (
     <div className="p-8 md:p-12 space-y-12 max-w-[1600px] mx-auto pb-20">
-        <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-emerald-900/10 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10">
           <div>
             <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white">Galeri Kami</h1>
             <p className="text-sm text-outline font-medium mt-1">Kelola gambar galeri untuk website Anda.</p>
@@ -212,11 +212,11 @@ export default function GalleryPage() {
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               className="rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 my-auto"
             >
-              <div className="px-10 py-8 border-b border-gray-50 dark:border-zinc-800 flex justify-between items-center bg-gray-50/50 dark:bg-zinc-800/50">
+              <div className="px-4 lg:px-10 py-4 lg:py-8 border-b border-gray-50 dark:border-zinc-800 flex justify-between items-center bg-gray-50/50 dark:bg-zinc-800/50">
                 <h3 className="text-xl font-black uppercase tracking-tighter text-gray-900 dark:text-white">{editingGallery ? 'Edit Galeri' : 'Galeri Baru'}</h3>
                 <button onClick={handleCloseModal} className="text-zinc-500 hover:text-red-500 transition-colors"><span className="material-symbols-outlined">close</span></button>
               </div>
-              <form onSubmit={handleSubmit} className="p-8 space-y-6">
+              <form onSubmit={handleSubmit} className="p-4 lg:p-8 space-y-6">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Gambar</label>
                   <div className="relative flex gap-2">
@@ -247,7 +247,7 @@ export default function GalleryPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Kategori (Opsional)</label>
                     <input 
@@ -279,9 +279,9 @@ export default function GalleryPage() {
                   />
                 </div>
 
-                <div className="pt-6 flex justify-end gap-4">
+                <div className="pt-6 flex justify-end gap-4 flex-col sm:flex-row">
                   <button type="button" onClick={handleCloseModal} className="px-6 py-3 text-xs font-black uppercase text-zinc-500 hover:text-zinc-300 tracking-widest transition-colors">Batal</button>
-                  <button type="submit" className="px-10 py-3 bg-primary text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-700 dark:hover:bg-emerald-400 transition-all shadow-lg active:scale-95">Simpan</button>
+                  <button type="submit" className="px-10 py-3 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-primary dark:hover:brightness-[1.3] transition-all shadow-lg active:scale-95">Simpan</button>
                 </div>
               </form>
             </motion.div>

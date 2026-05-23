@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, Fragment } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
+import { useAuthStore } from '../store/authStore';
 import {
   getActivityLogs,
   getActivityIcon,
@@ -58,6 +59,7 @@ const AnimatedCounter = ({ value, suffix = '' }: { value: number; suffix?: strin
 };
 
 export default function Dashboard() {
+  const { isAuthenticated } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats>({
     totalPartners: 0,
     activeServices: 0,
@@ -72,7 +74,11 @@ export default function Dashboard() {
   const [toast, setToast] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  useEffect(() => { fetchDashboardData(); }, []);
+  useEffect(() => { 
+    if (isAuthenticated) {
+      fetchDashboardData(); 
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (toast) {
@@ -148,9 +154,9 @@ export default function Dashboard() {
   ];
 
   const colorMap: Record<string, { bg: string; text: string; iconBg: string }> = {
-    emerald: { bg: 'bg-emerald-50 dark:bg-emerald-900/20', text: 'text-emerald-600', iconBg: 'bg-emerald-500/10' },
-    blue: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-600', iconBg: 'bg-blue-500/10' },
-    orange: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-600', iconBg: 'bg-orange-500/10' },
+    emerald: { bg: 'bg-emerald-50 dark:bg-emerald-900/20', text: 'text-emerald-600 dark:text-emerald-300', iconBg: 'bg-emerald-500/10 dark:bg-emerald-400/10' },
+    blue: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-600 dark:text-blue-300', iconBg: 'bg-blue-500/10 dark:bg-blue-400/10' },
+    orange: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-600 dark:text-orange-300', iconBg: 'bg-orange-500/10 dark:bg-orange-400/10' },
   };
 
   const messagesSorted = useMemo(() => {
@@ -187,16 +193,16 @@ export default function Dashboard() {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/40 p-8 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm">
+        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/40 p-4 lg:p-8 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm">
           <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-8">Aktivitas Sistem</h2>
           <div className="h-64 w-full relative">
             <div className="absolute inset-0 flex flex-col justify-between py-2 text-sm font-black text-slate-900 dark:text-slate-50 tracking-tight z-0">
-               {[20, 10, 0].map(val => (
-                 <div key={val} className="flex items-center gap-4">
-                   <span className="w-6 text-right">{val}</span>
-                   <div className="h-0.5 w-full border-t-2 border-slate-300 dark:border-zinc-600/50"></div>
-                 </div>
-               ))}
+              {[20, 10, 0].map(val => (
+                <div key={val} className="flex items-center gap-4">
+                  <span className="w-6 text-right">{val}</span>
+                  <div className="h-0.5 w-full border-t-2 border-slate-300 dark:border-zinc-600/50"></div>
+                </div>
+              ))}
             </div>
             <div className="absolute inset-0 ml-12 mb-8 flex items-end z-10">
               <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 250" preserveAspectRatio="none">
@@ -225,12 +231,12 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/20 rounded-2xl overflow-hidden border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
-          <div className="p-6 flex justify-between items-center bg-slate-50/20 dark:bg-emerald-900/5">
+        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/20 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
+          <div className="p-4 lg:p-6 flex justify-between items-center bg-slate-50/20 dark:bg-emerald-900/5">
              <h2 className="text-md font-black text-slate-900 dark:text-white tracking-tight">Pesan</h2>
              <Link to="/admin/messages" className="px-4 py-2 bg-emerald-600 text-white dark:bg-emerald-700 text-xs font-extrabold uppercase tracking-wider rounded-lg hover:bg-emerald-700 dark:hover:bg-emerald-600 transition-all shadow-sm">Semua</Link>
           </div>
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full">
             <tbody className="divide-y divide-slate-50 dark:divide-emerald-900/10">
               {messagesSorted.map((msg, i) => (
                 <Fragment key={msg.id}>
@@ -261,7 +267,7 @@ export default function Dashboard() {
                 </Fragment>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
 
         <div className="bg-emerald-600 p-6 rounded-2xl text-white flex flex-col shadow-xl relative overflow-hidden">
@@ -286,9 +292,9 @@ export default function Dashboard() {
       <AnimatePresence>
         {selectedMessage && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMessage(null)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="bg-white dark:bg-emerald-950 w-full max-w-2xl relative z-10 rounded-2xl shadow-2xl overflow-hidden border border-slate-100 dark:border-emerald-900/30 flex flex-col max-h-[90vh]">
-              <div className="p-8 border-b border-slate-50 dark:border-emerald-900/10 flex justify-between items-start">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMessage(null)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
+            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="bg-surface-container-lowest dark:bg-emerald-950 w-full max-w-2xl relative z-10 rounded-[2rem] shadow-2xl overflow-hidden border border-emerald-500/10 flex flex-col max-h-[90vh]">
+              <div className="p-4 lg:p-8 pb-4 border-b border-surface-container-high flex justify-between items-start">
                 <div>
                   <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight mb-2">{selectedMessage.subject || 'No Subject'}</h3>
                   <div className="flex items-center gap-3">
@@ -297,12 +303,33 @@ export default function Dashboard() {
                 </div>
                 <button onClick={() => setSelectedMessage(null)} className="p-2 hover:bg-slate-50 text-slate-300"><span className="material-symbols-outlined">close</span></button>
               </div>
-              <div className="p-8 overflow-y-auto flex-1 custom-scrollbar">
-                <div className="bg-slate-50 dark:bg-emerald-900/20 p-6 rounded-2xl border border-slate-100 dark:border-emerald-900/10 text-slate-700 dark:text-emerald-100/70 leading-relaxed font-medium text-sm whitespace-pre-wrap">{selectedMessage.message}</div>
+              <div className="p-4 lg:p-8 overflow-y-auto flex-1">
+                <div className="bg-surface-container-low/50 dark:bg-emerald-900/10 p-6 rounded-2xl border border-surface-container-high dark:border-emerald-900/20 mb-6">
+                  <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap font-medium">
+                    {selectedMessage.message}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="p-4 bg-surface-container-lowest dark:bg-emerald-900 border border-secondary-container rounded-xl">
+                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Email Pengirim</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.email}</p>
+                  </div>
+                  <div className="p-4 bg-white dark:bg-emerald-900 border border-secondary-container rounded-xl">
+                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Nomor Telepon</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.phone || 'Tidak tersedia'}</p>
+                  </div>
+                </div>
               </div>
-              <div className="p-8 pt-0 flex gap-3">
-                <button onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)} className="flex-1 bg-[#25D366] text-white py-4 rounded-xl font-black text-[10px] uppercase tracking-widest">WhatsApp</button>
-                <button onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)} className="flex-1 bg-emerald-600 text-white py-4 rounded-xl font-black text-[10px] uppercase tracking-widest">Email</button>
+              <div className="p-4 lg:p-8 pt-4 bg-surface-container-low/30 dark:bg-emerald-900/10 border-t border-surface-container-high dark:border-emerald-900/20 flex flex-col sm:flex-row gap-4">
+                <button onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-95">
+                  <span className="material-symbols-outlined">chat</span>
+                  Balas via WhatsApp
+                </button>
+                <button onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-95">
+                  <span className="material-symbols-outlined">mail</span>
+                  Balas via Email
+                </button>
               </div>
             </motion.div>
           </div>

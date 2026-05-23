@@ -9,7 +9,6 @@ import { useScrollReveal } from '../hooks/useScrollReveal';
 interface Service {
   id: string;
   title: string;
-  shortDescription: string;
   description: string;
   icon: string | null;
   isActive: boolean;

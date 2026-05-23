@@ -31,8 +31,7 @@ const formatDate = (dateString: string) => {
 };
 
 const NewsPage: React.FC = () => {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [articles, setArticles] = useState<Article[]>(DUMMY_ARTICLES);
   const [activeCategory, setActiveCategory] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -42,46 +41,21 @@ const NewsPage: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    fetchCategories();
+    const fetchArticles = async () => {
+      try {
+        const res = await api.get('/articles/public');
+        if (res.data?.articles?.length > 0) {
+          setArticles(res.data.articles);
+        }
+      } catch {
+        console.warn('Failed to fetch articles, using fallback');
+      }
+    };
+    fetchArticles();
   }, []);
 
-  const fetchCategories = async () => {
-    try {
-      const res = await api.get('/public/articles/categories');
-      if (res.data && res.data.length > 0) {
-        setCategories(['Semua', ...res.data]);
-      }
-    } catch (error) {
-      console.error('Failed to fetch categories:', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchArticles();
-  }, [currentPage, activeCategory, searchQuery]);
-
-  const fetchArticles = async () => {
-    try {
-      setIsLoading(true);
-      const res = await api.get('/public/articles', {
-        params: {
-          page: currentPage,
-          limit: itemsPerPage,
-          category: activeCategory !== 'Semua' ? activeCategory : undefined,
-          search: searchQuery || undefined
-        }
-      });
-      setArticles(res.data.articles || []);
-      setTotalPages(res.data.totalPages || 1);
-    } catch (error) {
-      console.error('Failed to fetch articles:', error);
-      setArticles([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Handle hash scroll (e.g. from homepage "Lihat Semua" button or article detail "Kembali ke Berita")
+  // Handle hash scroll (e.g. from homepage "Lihat Semua" button)
+  // Instantly position at the target so user never sees the hero first
   useEffect(() => {
     if (location.hash) {
       const id = location.hash.replace('#', '');
@@ -109,8 +83,20 @@ const NewsPage: React.FC = () => {
     return () => observer.disconnect();
   }, [activeCategory, searchQuery, currentPage, articles]);
 
-  const featuredArticle = articles[0];
-  const otherArticles = articles.slice(1);
+  const filteredArticles = articles.filter((article) => {
+    const matchesCategory = activeCategory === 'Semua' || article.category === activeCategory;
+    const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      article.summary.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentArticles = filteredArticles.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(filteredArticles.length / itemsPerPage);
+
+  const featuredArticle = currentArticles[0];
+  const otherArticles = currentArticles.slice(1);
 
   const heroProps = {
     headline: ['Berita', 'Terbaru'],
