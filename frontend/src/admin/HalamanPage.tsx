@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 import MediaPicker from '../components/MediaPicker';
 import TiptapEditor from '../components/TiptapEditor';
+import { logActivity } from '../utils/activityLogger';
 
 interface Page {
   id: string;
@@ -151,10 +152,38 @@ export default function HalamanPage() {
     }
   };
 
-  const pageDisplay = INITIAL_PAGES.map(ip => {
-    const found = pages.find(p => p.slug === ip.slug);
-    return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
-  });
+  const handleDeletePage = async (slug: string) => {
+    if (INITIAL_PAGES.find(p => p.slug === slug)) {
+      setToast('Halaman Utama tidak bisa dihapus');
+      return;
+    }
+    
+    if (window.confirm('Hapus halaman ini secara permanen?')) {
+      try {
+        await api.delete(`/pages/${slug}`);
+        logActivity({
+          action: 'Menghapus',
+          actor: 'Administrator',
+          target: 'Halaman',
+          section: slug,
+          page: 'Admin Panel',
+          type: 'admin'
+        });
+        setToast('Halaman Dihapus');
+        fetchPages();
+      } catch (err: any) {
+        setToast('Gagal menghapus halaman');
+      }
+    }
+  };
+
+  const pageDisplay = [
+    ...INITIAL_PAGES.map(ip => {
+      const found = pages.find(p => p.slug === ip.slug);
+      return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
+    }),
+    ...pages.filter(p => !INITIAL_PAGES.find(ip => ip.slug === p.slug))
+  ];
 
   const getGroupedFields = (slug: string) => {
     const meta = PAGE_META[slug];

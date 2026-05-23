@@ -155,12 +155,14 @@ export default function Hero({ data, isHome = false }: HeroProps) {
     },
   };
 
+  // Home: slide in from left; Sub-pages: fade in (centered, no x-shift)
   const titleRowVariants = {
-    hidden: { opacity: 0, x: -15 },
+    hidden: { opacity: 0, x: isHome ? -15 : 0, y: isHome ? 0 : 12 },
     visible: {
       opacity: 1,
       x: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
+      y: 0,
+      transition: { duration: 0.65, ease: "easeOut" },
     },
   };
 
@@ -200,23 +202,30 @@ export default function Hero({ data, isHome = false }: HeroProps) {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        style={{
+        style={isHome ? {
           y: textY,
           opacity,
           rotateX,
           rotateY,
           perspective: 1000
+        } : {
+          y: textY,
+          opacity
         }}
-        className="max-w-7xl mx-auto px-6 md:px-12 w-full relative z-10 pt-12"
+        className={`max-w-7xl mx-auto px-6 md:px-12 w-full relative z-10 ${isHome ? 'pt-12' : ''}`}
       >
-        <div className={`max-w-4xl ${!isHome && 'text-center mx-auto'}`}>
-          {/* Headline - Larger on Home */}
+        <div className={`${!isHome ? 'text-center mx-auto max-w-4xl w-full' : 'max-w-4xl'}`}>
+          {/* Headline */}
           <div className={`space-y-1 ${isHome ? 'mb-8' : 'mb-6'}`}>
             {heroData.headline.map((line, idx) => (
               <motion.h1
                 key={idx}
                 variants={titleRowVariants}
-                className="font-black tracking-tighter leading-tight text-white text-5xl md:text-7xl lg:text-8xl"
+                className={`font-black tracking-tighter leading-tight text-white ${
+                  isHome
+                    ? 'text-5xl md:text-7xl lg:text-8xl'
+                    : 'text-4xl md:text-6xl lg:text-7xl'
+                }`}
               >
                 {line}
               </motion.h1>
@@ -226,7 +235,9 @@ export default function Hero({ data, isHome = false }: HeroProps) {
           {/* Description */}
           <motion.p
             variants={itemVariants}
-            className={`text-slate-300 leading-relaxed font-medium opacity-90 text-lg md:text-xl max-w-2xl ${!isHome && 'mx-auto'}`}
+            className={`text-slate-300 leading-relaxed font-medium opacity-90 text-lg md:text-xl ${
+              isHome ? 'max-w-2xl' : 'max-w-2xl mx-auto'
+            }`}
           >
             {heroData.description}
           </motion.p>

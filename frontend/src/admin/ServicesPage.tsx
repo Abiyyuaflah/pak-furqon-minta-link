@@ -12,6 +12,7 @@ interface Service {
   fullDescription?: string;
   icon: string | null;
   isActive: boolean;
+  description?: string | null;
 }
 
 // Sidebar Menu Icons helper
@@ -153,16 +154,8 @@ export default function ServicesPage() {
               </button>
             </div>
              
-            {/* Service Title */}
-            <h3 className="font-bold text-sm tracking-wide text-slate-800 dark:text-white uppercase mb-2 group-hover:text-emerald-600 transition-colors">
-              {service.title}
-            </h3>
-
-            {/* Service Description */}
-            <div 
-              className="text-xs font-medium leading-relaxed text-slate-400 dark:text-emerald-100/40 line-clamp-3 mb-8"
-              dangerouslySetInnerHTML={{ __html: service.description }}
-            />
+            <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase mb-2 group-hover:text-emerald-600 transition-colors">{service.title}</h3>
+            <p className="text-[10px] font-medium leading-relaxed text-slate-400 dark:text-emerald-100/30 line-clamp-2 mb-6">{service.shortDescription}</p>
              
             {/* Bottom Row status and arrow */}
             <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-50 dark:border-emerald-900/5">
@@ -206,13 +199,8 @@ export default function ServicesPage() {
                   <p className="text-[7px] font-bold text-slate-300 dark:text-emerald-100/20 uppercase tracking-wider">Gunakan nama Material Icon (e.g. 'monitoring') atau pilih file media.</p>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[9px] font-black text-slate-400 dark:text-emerald-100/50 uppercase tracking-widest">Detail Deskripsi</label>
-                  <div className="border border-slate-100 dark:border-emerald-900/20 focus-within:border-emerald-600 transition-all">
-                    <TiptapEditor 
-                      content={formData.fullDescription || ''} 
-                      onChange={val => setFormData({...formData, fullDescription: val})} 
-                    />
-                  </div>
+                  <label className="text-[9px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Deskripsi</label>
+                  <textarea required rows={5} placeholder="..." className="w-full bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 outline-none resize-none focus:border-green-500 dark:focus:border-primary" value={formData.shortDescription} onChange={e => setFormData({...formData, shortDescription: e.target.value})} />
                 </div>
                 <div className="p-6 bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 flex items-center justify-between">
                   <p className="text-[9px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Status Aktif</p>
