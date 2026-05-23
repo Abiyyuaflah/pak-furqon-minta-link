@@ -225,6 +225,15 @@
     </div>
   </div>
 
+  <script>
+    if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') {
+      const loadingScreen = document.getElementById('loading-screen');
+      if (loadingScreen) {
+        loadingScreen.style.display = 'none';
+      }
+    }
+  </script>
+
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

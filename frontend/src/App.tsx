@@ -29,6 +29,13 @@ function App() {
   useEffect(() => {
     const el = document.getElementById('loading-screen');
     if (el) {
+      // If not on homepage, remove immediately
+      if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') {
+        el.remove();
+        return;
+      }
+
+      // On homepage, show for 3 seconds then exit
       setTimeout(() => {
         el.classList.add('is-exiting');
         setTimeout(() => el.remove(), 1000);

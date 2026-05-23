@@ -2,6 +2,11 @@
 
 ## v1.0.5 — Stability & News Module Fixes (2026-05-23)
 
+### Changed
+- **Homepage Loading Screen Restriction**
+  - Restricted the WDU cinematic loading icon to appear only on the main homepage (`/`).
+  - Implemented immediate hiding of the loading screen on all other routes (login, articles, etc.) via `index.html` script and `App.tsx` logic to improve navigation speed.
+
 ### Fixed
 - **Frontend Code Cleanup**
   - Resolved multiple "Identifier has already been declared" errors caused by duplicate imports and variable declarations in `App.tsx`, `HalamanPage.tsx`, `AdminLayout.tsx`, and `NewsPage.tsx`.
