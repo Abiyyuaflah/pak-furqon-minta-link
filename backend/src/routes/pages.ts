@@ -5,8 +5,12 @@ import { verifyAdmin } from '../middleware/auth';
 const router = Router();
 
 router.get('/', verifyAdmin, async (req, res) => {
-  const pages = await prisma.page.findMany({ orderBy: { slug: 'asc' } });
-  res.json(pages);
+  try {
+    const pages = await prisma.page.findMany({ orderBy: { slug: 'asc' } });
+    res.json(pages);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 // Public endpoint - get all published pages (for navigation)
@@ -30,23 +34,27 @@ router.get('/public', async (req, res) => {
 
 // Public endpoint - no auth required, only returns published pages
 router.get('/public/:slug', async (req, res) => {
-  const slug = req.params.slug;
-  let page = await prisma.page.findUnique({ 
-    where: { slug: slug } 
-  });
-
-  // Fallback: try with leading slash if not found
-  if (!page) {
-    page = await prisma.page.findUnique({
-      where: { slug: `/${slug}` }
+  try {
+    const slug = req.params.slug;
+    let page = await prisma.page.findUnique({ 
+      where: { slug: slug } 
     });
+
+    // Fallback: try with leading slash if not found
+    if (!page) {
+      page = await prisma.page.findUnique({
+        where: { slug: `/${slug}` }
+      });
+    }
+    
+    if (!page || !page.isPublished) {
+      return res.json({ slug, sections: {}, isPublished: false });
+    }
+    
+    res.json(page);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
-  
-  if (!page || !page.isPublished) {
-    return res.json({ slug, sections: {}, isPublished: false });
-  }
-  
-  res.json(page);
 });
 
 // Public endpoint - update page sections (used by AdminHero sync)
@@ -67,9 +75,13 @@ router.put('/public/:slug', verifyAdmin, async (req, res) => {
 
 // Admin endpoint - requires auth
 router.get('/:slug', verifyAdmin, async (req, res) => {
-  const page = await prisma.page.findUnique({ where: { slug: req.params.slug } });
-  if (!page) return res.status(404).json({ error: 'Page not found' });
-  res.json(page);
+  try {
+    const page = await prisma.page.findUnique({ where: { slug: req.params.slug } });
+    if (!page) return res.status(404).json({ error: 'Page not found' });
+    res.json(page);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 router.post('/', verifyAdmin, async (req, res) => {
@@ -99,33 +111,45 @@ router.post('/', verifyAdmin, async (req, res) => {
     if (error.code === 'P2002') {
       return res.status(409).json({ error: 'Slug already exists' });
     }
-    throw error;
+    res.status(500).json({ error: error.message });
   }
 });
 
 router.put('/:slug', verifyAdmin, async (req, res) => {
-  const { title, metaTitle, metaDesc, sections, isPublished } = req.body;
-  const page = await prisma.page.update({
-    where: { slug: req.params.slug },
-    data: { title, metaTitle, metaDesc, sections, isPublished },
-  });
-  res.json(page);
+  try {
+    const { title, metaTitle, metaDesc, sections, isPublished } = req.body;
+    const page = await prisma.page.update({
+      where: { slug: req.params.slug },
+      data: { title, metaTitle, metaDesc, sections, isPublished },
+    });
+    res.json(page);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 router.delete('/:slug', verifyAdmin, async (req, res) => {
-  await prisma.page.delete({
-    where: { slug: req.params.slug },
-  });
-  res.status(204).send();
+  try {
+    await prisma.page.delete({
+      where: { slug: req.params.slug },
+    });
+    res.status(204).send();
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 router.patch('/:slug/publish', verifyAdmin, async (req, res) => {
-  const { isPublished } = req.body;
-  const page = await prisma.page.update({
-    where: { slug: req.params.slug },
-    data: { isPublished },
-  });
-  res.json(page);
+  try {
+    const { isPublished } = req.body;
+    const page = await prisma.page.update({
+      where: { slug: req.params.slug },
+      data: { isPublished },
+    });
+    res.json(page);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 export default router;

@@ -13,38 +13,40 @@ model User {
   passwordHash String
   name         String
   role         Role     @default(EDITOR)
-  avatarUrl    String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  avatarUrl    String?
 }
 
 model Page {
   id          String   @id @default(cuid())
   slug        String   @unique
   title       String
-  content     String?
   metaTitle   String?
   metaDesc    String?
   isPublished Boolean  @default(false)
-  phone       String?
-  email       String?
-  address     String?
-  mapsUrl     String?
   sections    Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   updatedBy   String?
+  address     String?
+  content     String?
+  email       String?
+  mapsUrl     String?
+  phone       String?
 }
 
 model Service {
   id               String   @id @default(cuid())
-  slug             String   @unique
   title            String
-  shortDescription String
-  fullDescription  String?
   icon             String?
   order            Int      @default(0)
   isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  slug             String   @unique
+  shortDescription String
+  fullDescription  String?
   features         String[]
   benefits         String[]
   process          Json?
@@ -52,8 +54,6 @@ model Service {
   pricing          Json?
   gallery          String[]
   faqs             Json?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
 }
 
 model Project {
@@ -89,8 +89,8 @@ model ContactMessage {
   subject   String?
   message   String
   isRead    Boolean  @default(false)
-  isReplied Boolean  @default(false)
   createdAt DateTime @default(now())
+  isReplied Boolean  @default(false)
 }
 
 model SiteConfig {
@@ -117,11 +117,11 @@ model DocumentationGallery {
   id          String   @id @default(cuid())
   title       String
   url         String
-  description String?
-  category    String?
   isActive    Boolean  @default(true)
   order       Int      @default(0)
   createdAt   DateTime @default(now())
+  category    String?
+  description String?
   updatedAt   DateTime @updatedAt
 }
 

@@ -152,6 +152,12 @@ export default function UsersPage() {
                     <span className="material-symbols-outlined font-bold">account_circle</span>
                   </button>
                   <button 
+                    onClick={() => navigate(`/admin/profile/${user.id}`)}
+                    className="p-2 text-outline hover:text-primary dark:hover:text-emerald-300 transition-all" title="Lihat Profil"
+                  >
+                    <span className="material-symbols-outlined font-bold">account_circle</span>
+                  </button>
+                  <button 
                     onClick={() => handleOpenModal('reset', user)}
                     className="p-2 text-outline hover:text-primary dark:hover:text-emerald-300 transition-all" title="Reset Password"
                   >

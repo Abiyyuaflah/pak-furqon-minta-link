@@ -28,13 +28,19 @@ const PORT = process.env.PORT || 3001;
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
 }));
-const allowedOrigins = process.env.CLIENT_URL?.split(',') || ['http://localhost:5173'];
+const allowedOrigins = process.env.CLIENT_URL?.split(',') || [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000'
+];
 
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
+      console.warn(`CORS blocked for origin: ${origin}`);
       callback(new Error('CORS: Origin not allowed'));
     }
   },
@@ -69,8 +75,14 @@ app.get('/api/v1/health', (req, res) => {
 });
 
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error(err.stack);
-  res.status(500).json({ error: 'Something went wrong!' });
+  console.error('Global Error Handler:', err.message);
+  if (err.stack) console.error(err.stack);
+  
+  const status = err.message.startsWith('CORS:') ? 403 : 500;
+  res.status(status).json({ 
+    error: err.message || 'Something went wrong!',
+    path: req.path
+  });
 });
 
 const server = app.listen(PORT, () => {

@@ -11,6 +11,7 @@ interface Service {
   fullDescription?: string;
   icon: string | null;
   isActive: boolean;
+  description?: string | null;
 }
 
 // Sidebar Menu Icons helper
@@ -29,7 +30,7 @@ export default function ServicesPage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [formData, setFormData] = useState<Partial<Service>>({
-    title: '', shortDescription: '', icon: 'analytics', isActive: true
+    title: '', shortDescription: '', description: '', icon: 'analytics', isActive: true
   });
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -80,9 +81,25 @@ export default function ServicesPage() {
       if (editingService) {
         await api.put(`/services/${editingService.id}`, formData);
         setToast('Disimpan');
+        logActivity({
+          action: 'Mengubah',
+          actor: 'Administrator',
+          target: formData.title || 'Layanan',
+          section: 'Layanan Kami',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       } else {
         await api.post('/services', formData);
         setToast('Berhasil');
+        logActivity({
+          action: 'Membuat',
+          actor: 'Administrator',
+          target: formData.title || 'Layanan Baru',
+          section: 'Layanan Kami',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
       }
       fetchServices();
       closeDrawer();
@@ -96,8 +113,17 @@ export default function ServicesPage() {
   const handleDelete = async (id: string) => {
     if (window.confirm('Hapus layanan?')) {
       try {
+        const targetName = services.find(s => s.id === id)?.title || 'Layanan';
         await api.delete(`/services/${id}`);
         setToast('Dihapus');
+        logActivity({
+          action: 'Menghapus',
+          actor: 'Administrator',
+          target: targetName,
+          section: 'Layanan Kami',
+          page: 'Admin Panel',
+          type: 'admin'
+        });
         fetchServices();
       } catch (error) {
         console.error('Failed to delete service:', error);
