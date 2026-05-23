@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 import MediaPicker from '../components/MediaPicker';
 import TiptapEditor from '../components/TiptapEditor';
+import { logActivity } from '../utils/activityLogger';
 
 interface Page {
   id: string;
@@ -148,6 +149,18 @@ export default function HalamanPage() {
       setToast('Gagal');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleDeletePage = async (slug: string) => {
+    if (window.confirm('Hapus halaman ini?')) {
+      try {
+        await api.delete(`/pages/${slug}`);
+        setToast('Dihapus');
+        fetchPages();
+      } catch (err: any) {
+        setToast('Gagal');
+      }
     }
   };
 

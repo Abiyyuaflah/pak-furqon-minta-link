@@ -63,13 +63,14 @@ const NewsPage: React.FC = () => {
   const fetchArticles = async () => {
     try {
       setIsLoading(true);
-      const params = new URLSearchParams();
-      params.append('page', String(currentPage));
-      params.append('limit', String(itemsPerPage));
-      if (activeCategory !== 'Semua') params.append('category', activeCategory);
-      if (searchQuery) params.append('search', searchQuery);
-
-      const res = await api.get(`/public/articles?${params}`);
+      const res = await api.get('/public/articles', {
+        params: {
+          page: currentPage,
+          limit: itemsPerPage,
+          category: activeCategory !== 'Semua' ? activeCategory : undefined,
+          search: searchQuery || undefined
+        }
+      });
       setArticles(res.data.articles || []);
       setTotalPages(res.data.totalPages || 1);
     } catch (error) {
@@ -80,21 +81,20 @@ const NewsPage: React.FC = () => {
     }
   };
 
-  // Handle hash scroll (e.g. from homepage "Lihat Semua" button)
-  // Instantly position at the target so user never sees the hero first
+  // Handle hash scroll (e.g. from homepage "Lihat Semua" button or article detail "Kembali ke Berita")
   useEffect(() => {
     if (location.hash) {
       const id = location.hash.replace('#', '');
       const navbarHeight = 80;
 
-      // Instant jump before paint
+      // Instant jump to target section
       const element = document.getElementById(id);
       if (element) {
         const pos = element.getBoundingClientRect().top + window.scrollY - navbarHeight;
         window.scrollTo(0, pos);
       }
     }
-  }, [location.hash]);
+  }, [location.hash, isLoading]);
 
   useEffect(() => {
     const reveals = document.querySelectorAll('.reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-down');

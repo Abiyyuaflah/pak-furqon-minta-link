@@ -101,7 +101,7 @@ const ArticlePage: React.FC = () => {
         <div className="text-center">
           <span className="material-symbols-outlined text-6xl text-gray-300 mb-4">article</span>
           <h1 className="text-2xl font-bold text-gray-600">Artikel tidak ditemukan</h1>
-          <Link to="/berita" className="mt-4 inline-block text-[#1a3d1c] hover:underline">
+          <Link to="/berita#berita-section" className="mt-4 inline-block text-[#1a3d1c] hover:underline">
             Kembali ke halaman berita
           </Link>
         </div>
@@ -282,7 +282,7 @@ const ArticlePage: React.FC = () => {
 
         <div className="flex justify-center pb-16 reveal-up">
           <Link
-            to="/berita"
+            to="/berita#berita-section"
             className="inline-flex items-center gap-2 px-6 py-3 bg-[#1a3d1c] text-white text-sm font-bold rounded-full hover:bg-[#2a5d2c] transition-all hover:scale-105"
           >
             <span className="material-symbols-outlined text-base">arrow_back</span>

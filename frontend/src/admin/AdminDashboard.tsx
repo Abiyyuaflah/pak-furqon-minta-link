@@ -500,8 +500,8 @@ const colorMap: Record<string, { bg: string; text: string }> = {
               </div>
 
               {/* X-Axis Labels */}
-              <div className="absolute bottom-0 left-12 right-0 flex justify-between px-2 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40 pt-2 border-t-2 border-outline-variant/10">
-                 <span className="translate-y-2">Mon</span><span className="translate-y-2">Tue</span><span className="translate-y-2">Wed</span><span className="translate-y-2">Thu</span><span className="translate-y-2">Fri</span><span className="translate-y-2">Sat</span><span className="translate-y-2">Sun</span><span className="translate-y-2 text-primary">Now</span>
+              <div className="absolute bottom-0 left-16 right-0 flex justify-between px-2 text-xs font-black uppercase tracking-widest text-slate-900 dark:text-slate-50 pt-3 border-t-2 border-slate-200 dark:border-emerald-800/40">
+                 <span className="translate-y-1">Mon</span><span className="translate-y-1">Tue</span><span className="translate-y-1">Wed</span><span className="translate-y-1">Thu</span><span className="translate-y-1">Fri</span><span className="translate-y-1">Sat</span><span className="translate-y-1">Sun</span><span className="translate-y-1 text-primary font-black scale-110">Now</span>
                </div>
              </div>
            </motion.div>

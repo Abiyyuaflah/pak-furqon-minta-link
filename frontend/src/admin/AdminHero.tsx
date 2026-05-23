@@ -95,7 +95,7 @@ export default function AdminHero() {
   const [showDraftModal, setShowDraftModal] = useState(false);
 
   // Hero Tab State
-  const [activeHeroTab, setActiveHeroTab] = useState<'home' | 'about' | 'experience' | 'services' | 'contact'>('home');
+  const [activeHeroTab, setActiveHeroTab] = useState<'home' | 'about' | 'experience' | 'services'>('home');
 
   // Published state per page
   const [publishedPages, setPublishedPages] = useState<Record<string, boolean>>({
@@ -103,7 +103,6 @@ export default function AdminHero() {
     about: true,
     experience: true,
     services: true,
-    contact: true,
   });
 
   const { refreshPages } = usePages();
@@ -117,7 +116,6 @@ export default function AdminHero() {
         about: true,
         experience: true,
         services: true,
-        contact: true,
       };
 
       dbPages.forEach((p: any) => {
@@ -125,7 +123,6 @@ export default function AdminHero() {
         if (p.slug === 'tentang-kami') initialStates.about = p.isPublished;
         if (p.slug === 'portfolio') initialStates.experience = p.isPublished;
         if (p.slug === 'layanan') initialStates.services = p.isPublished;
-        if (p.slug === 'kontak') initialStates.contact = p.isPublished;
       });
       setPublishedPages(initialStates);
     }).catch(console.error);
@@ -139,8 +136,7 @@ export default function AdminHero() {
         home: 'home',
         about: 'tentang-kami',
         experience: 'portfolio',
-        services: 'layanan',
-        contact: 'kontak'
+        services: 'layanan'
       };
       const targetSlug = slugMap[key];
 
@@ -169,7 +165,7 @@ export default function AdminHero() {
 
   const handlePreview = (key: string) => {
     if (publishedPages[key]) {
-      const urlMap: Record<string, string> = { home: '/', about: '/tentang-kami', experience: '/portfolio', services: '/layanan', contact: '/kontak' };
+      const urlMap: Record<string, string> = { home: '/', about: '/tentang-kami', experience: '/portfolio', services: '/layanan' };
       window.open(urlMap[key] || '/', '_blank');
     } else {
       setShowDraftModal(true);
@@ -179,7 +175,7 @@ export default function AdminHero() {
   const handlePublishAndPreview = () => {
     handleTogglePublish(activeHeroTab);
     setShowDraftModal(false);
-    const urlMap: Record<string, string> = { home: '/', about: '/tentang-kami', experience: '/portfolio', services: '/layanan', contact: '/kontak' };
+    const urlMap: Record<string, string> = { home: '/', about: '/tentang-kami', experience: '/portfolio', services: '/layanan' };
     setTimeout(() => window.open(urlMap[activeHeroTab] || '/', '_blank'), 300);
   };
 
@@ -334,7 +330,7 @@ export default function AdminHero() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
 
       // Sync hero data to Page sections so public pages see the changes
-      const slugMap: Record<string, string> = { home: 'home', about: 'tentang-kami', experience: 'portfolio', services: 'layanan', contact: 'kontak' };
+      const slugMap: Record<string, string> = { home: 'home', about: 'tentang-kami', experience: 'portfolio', services: 'layanan' };
       for (const [tab, slug] of Object.entries(slugMap)) {
         const hero = settings?.heroes?.[tab];
         if (!hero) continue;
@@ -350,7 +346,7 @@ export default function AdminHero() {
       }
 
       showToast('success', 'Hero settings saved to database!');
-      const tabLabels: Record<string, string> = { home: 'Home', about: 'About Us', experience: 'Experience', services: 'Services', contact: 'Contact' };
+      const tabLabels: Record<string, string> = { home: 'Home', about: 'About Us', experience: 'Experience', services: 'Services' };
       logActivity({
         action: 'Saving',
         actor: user?.name || user?.email || 'Admin',
@@ -460,7 +456,6 @@ export default function AdminHero() {
               { key: 'about', label: 'About', icon: 'info' },
               { key: 'experience', label: 'Experience', icon: 'history' },
               { key: 'services', label: 'Services', icon: 'handshake' },
-              { key: 'contact', label: 'Contact', icon: 'call' },
             ].map((tab) => (
               <button
                 key={tab.key}

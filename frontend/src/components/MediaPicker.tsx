@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
-
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
+
+const BACKEND_URL = (import.meta as any).env?.VITE_API_URL
+  ? (import.meta as any).env.VITE_API_URL.replace('/api/v1', '')
+  : 'http://localhost:3001';
+
+const getMediaUrl = (url: string) =>
+  url.startsWith('http') ? url : `${BACKEND_URL}${url}`;
 
 interface MediaFile {
   id: string;
@@ -113,13 +119,13 @@ export default function MediaPicker({ isOpen, onClose, onSelect }: MediaPickerPr
                       key={file.id}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      onClick={() => onSelect(file.url)}
+                      onClick={() => onSelect(getMediaUrl(file.url))}
                       className="group cursor-pointer"
                     >
                       <div className="aspect-square bg-surface-container-low dark:bg-emerald-900/10 rounded-2xl overflow-hidden border-2 border-transparent group-hover:border-primary transition-all relative">
                         {file.mimeType.includes('image') ? (
                           <img 
-                            src={file.url} 
+                            src={getMediaUrl(file.url)} 
                             alt={file.filename} 
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
                           />

@@ -5,7 +5,7 @@ import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
 import ServicesPage from './pages/ServicesPage';
 import ExperiencePage from './pages/ExperiencePage';
-import ContactPage from './pages/ContactPage';
+
 import NewsPage from './pages/NewsPage';
 import ArticlePage from './pages/ArticlePage';
 import DynamicPage from './pages/DynamicPage';
@@ -47,7 +47,7 @@ function App() {
           <Route path="/pengalaman" element={<ExperiencePage />} />
           <Route path="/berita" element={<NewsPage />} />
           <Route path="/berita/:slug" element={<ArticlePage />} />
-          <Route path="/kontak" element={<ContactPage />} />
+
           <Route path="/:slug" element={<DynamicPage />} />
         </Route>
         <Route path="/admin/login" element={<AdminLogin />} />
@@ -61,6 +61,7 @@ function App() {
           <Route path="media" element={<MediaPage />} />
           <Route path="messages" element={<MessagesPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="profile/:id" element={<ProfilePage />} />
           <Route path="services" element={<ServicesPageAdmin />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="news" element={<NewsPageAdmin />} />

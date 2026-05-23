@@ -3,6 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { galleryService, Gallery } from '../services/gallery';
 import MediaPicker from '../components/MediaPicker';
 
+const BACKEND_URL = (import.meta as any).env?.VITE_API_URL
+  ? (import.meta as any).env.VITE_API_URL.replace('/api/v1', '')
+  : 'http://localhost:3001';
+
+const getMediaUrl = (url: string) =>
+  url.startsWith('http') ? url : `${BACKEND_URL}${url}`;
+
 export default function GalleryPage() {
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -183,7 +190,7 @@ export default function GalleryPage() {
 
 
             <img 
-              src={item.imageUrl} 
+              src={getMediaUrl(item.imageUrl)} 
               alt={item.title}
               className="w-full h-48 object-cover"
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
