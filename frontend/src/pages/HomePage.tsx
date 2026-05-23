@@ -7,7 +7,6 @@ import Counter from '../components/Counter';
 import api from '../services/api';
 import { Client } from '../services/client';
 import { galleryService, Gallery } from '../services/gallery';
-import { DUMMY_ARTICLES } from './NewsPage';
 
 const BACKEND_URL = (import.meta as any).env?.VITE_API_URL
   ? (import.meta as any).env.VITE_API_URL.replace('/api/v1', '')
@@ -35,6 +34,7 @@ const HomePage = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const [currentNewsIndex, setCurrentNewsIndex] = useState(0);
+  const [newsArticles, setNewsArticles] = useState<any[]>([]);
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [zoomedImage, setZoomedImage] = useState<number | null>(null);
   const [zoomDirection, setZoomDirection] = useState(0);
@@ -74,6 +74,13 @@ const HomePage = () => {
           if (JSON.stringify(prev) === JSON.stringify(res.data)) return prev;
           return res.data;
         });
+      })
+      .catch(() => { });
+    
+    // Fetch latest articles
+    api.get('/public/articles?limit=6')
+      .then((res: any) => {
+        setNewsArticles(res.data.articles || []);
       })
       .catch(() => { });
   }, []);
@@ -241,8 +248,6 @@ const HomePage = () => {
       year: 'numeric'
     });
   };
-
-  const newsArticles = DUMMY_ARTICLES;
 
   // Initialize news slider position
   useEffect(() => {

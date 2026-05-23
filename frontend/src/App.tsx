@@ -23,6 +23,7 @@ import MessagesPage from './admin/MessagesPage';
 import ProfilePage from './admin/ProfilePage';
 import ServicesPageAdmin from './admin/ServicesPage';
 import UsersPage from './admin/UsersPage';
+import NewsPageAdmin from './admin/NewsPageAdmin';
 
 function App() {
   useEffect(() => {
@@ -63,6 +64,7 @@ function App() {
           <Route path="profile/:id" element={<ProfilePage />} />
           <Route path="services" element={<ServicesPageAdmin />} />
           <Route path="users" element={<UsersPage />} />
+          <Route path="news" element={<NewsPageAdmin />} />
         </Route>
       </Routes>
     </>

@@ -260,8 +260,9 @@ export default function ProfilePage() {
           <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 border border-slate-100 dark:border-zinc-800 shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300">
             <h3 className="text-[9px] font-black text-slate-400 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-2 mb-4">
               <MaterialIcon name="lock" className="text-emerald-600 text-sm" />
-              {isSelf ? 'Ganti Password Saya' : `Atur Ulang Password ${targetUser?.name}`}
+              Ubah Password
             </label>
+
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -319,7 +320,6 @@ export default function ProfilePage() {
               )}
             </button>
           </div>
-        </motion.div>
 
       </div>
 

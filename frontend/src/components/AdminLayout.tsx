@@ -80,6 +80,7 @@ export default function AdminLayout() {
     { name: 'Klien', path: '/admin/clients', icon: 'business' },
     { name: 'Galeri', path: '/admin/gallery', icon: 'photo_library' },
     { name: 'Media', path: '/admin/media', icon: 'perm_media' },
+    { name: 'Berita', path: '/admin/news', icon: 'newspaper' },
     { name: 'Pesan', path: '/admin/messages', icon: 'mail', badge: unreadCount },
     { name: 'Pengguna', path: '/admin/users', icon: 'group', role: 'SUPER_ADMIN' },
     { name: 'Setelan', path: '/admin/config', icon: 'settings', role: 'SUPER_ADMIN' },
