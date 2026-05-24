@@ -153,12 +153,11 @@ const ExperiencePage: React.FC = () => {
 
                     </div>
                 </section>
-                {/* Commitment Section (Refined) */}
-                <section className="w-full overflow-hidden">
+                
+                {/* <section className="w-full overflow-hidden">
 
                     <div className="relative w-full grid md:grid-cols-2 items-center">
 
-                        {/* TEXT */}
                         <div className="max-w-7xl mx-auto px-6 md:px-8 z-10 pr-0 md:pr-16">
                             <div
                                 className="text-lg text-slate-600 leading-relaxed font-medium space-y-4"
@@ -166,7 +165,6 @@ const ExperiencePage: React.FC = () => {
                             />
                         </div>
 
-                        {/* IMAGE FIX */}
                         <div className="relative w-full h-[400px] md:h-[500px] lg:h-[600px] flex justify-end">
 
                             <div className="relative w-[120%] md:w-[140%] h-full">
@@ -177,7 +175,6 @@ const ExperiencePage: React.FC = () => {
                                     className="h-full w-auto object-contain grayscale"
                                 />
 
-                                {/* gradient blur kiri */}
                                 <div className="absolute inset-0 bg-gradient-to-l from-transparent via-white/60 to-white"></div>
 
                             </div>
@@ -185,7 +182,7 @@ const ExperiencePage: React.FC = () => {
                         </div>
 
                     </div>
-                </section>
+                </section> */}
             </main>
 
 
