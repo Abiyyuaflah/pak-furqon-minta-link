@@ -1,5 +1,19 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.6 — UI Enhancements & Layout Improvements (2026-05-24)
+
+### Changed
+- **Homepage Layout Refactoring**
+  - Converted "Services" and "Latest News" horizontal sliders into static grids for better visibility and faster content access.
+  - Implemented auto-scrolling for "Clients" and "Gallery" sections to enhance aesthetics and interactivity.
+  - Removed manual navigation buttons from auto-scrolling sections for a cleaner, modern look.
+- **Global Styles**
+  - Added `hide-scrollbar` utility class to suppress scrollbars while maintaining native scrolling functionality across the application.
+
+### Fixed
+- **Homepage Code Integrity**
+  - Resolved code duplication and structural issues in `HomePage.tsx` introduced during UI refactoring.
+
 ## v1.0.5 — Stability & News Module Fixes (2026-05-23)
 
 ### Changed
