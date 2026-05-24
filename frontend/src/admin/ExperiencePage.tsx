@@ -15,7 +15,6 @@ interface Project {
   isHighlight: boolean;
   isActive: boolean;
   category: string;
-  isActive?: boolean;
 }
 
 // Material Icon Helper

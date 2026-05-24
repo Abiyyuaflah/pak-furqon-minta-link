@@ -124,7 +124,16 @@ export default function AdminLayout() {
     },
   ];
 
-  const navItems = [
+  interface NavItem {
+    name: string;
+    path: string;
+    icon: string;
+    badge?: number;
+    role?: string;
+    matchPaths?: string[];
+  }
+
+  const navItems: NavItem[] = [
     { name: 'Ringkasan', path: '/admin', icon: 'dashboard' },
     { name: 'Halaman', path: '/admin/pages', icon: 'description' },
     { name: 'Layanan', path: '/admin/services', icon: 'handshake' },
@@ -140,7 +149,7 @@ export default function AdminLayout() {
 
   const filteredNavItems = navItems.filter(item => !item.role || item.role === user?.role);
 
-  const isNavActive = (item: typeof navItems[0]) => {
+  const isNavActive = (item: NavItem) => {
     if (item.matchPaths?.includes(location.pathname)) return true;
     if (location.pathname === item.path) return true;
     if (item.path !== '/admin' && location.pathname.startsWith(item.path)) return true;

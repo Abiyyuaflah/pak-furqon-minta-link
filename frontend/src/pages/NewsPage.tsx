@@ -136,7 +136,7 @@ const NewsPage: React.FC = () => {
   const filteredArticles = articles.filter((article) => {
     const matchesCategory = activeCategory === 'Semua' || article.category === activeCategory;
     const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      article.summary.toLowerCase().includes(searchQuery.toLowerCase());
+      (article.summary?.toLowerCase() || '').includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 

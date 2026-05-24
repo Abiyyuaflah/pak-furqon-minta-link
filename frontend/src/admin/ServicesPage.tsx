@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 import MediaPicker from '../components/MediaPicker';
 import TiptapEditor from '../components/TiptapEditor';
+import { logActivity } from '../utils/activityLogger';
 
 interface Service {
   id: string;
