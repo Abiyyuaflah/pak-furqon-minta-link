@@ -2,11 +2,50 @@ import { useState, useEffect } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import axios from 'axios';
 import { motion, useScroll, useSpring } from 'framer-motion';
+import api from '../services/api';
+
+type NavLinkItem = {
+  name: string;
+  path: string;
+  isExternal?: boolean;
+};
+
+type PublicPage = {
+  slug: string;
+  title: string;
+  isPublished: boolean;
+};
+
+const corePageLabels: Record<string, string> = {
+  home: 'Beranda',
+  'tentang-kami': 'Tentang Kami',
+  layanan: 'Layanan',
+  pengalaman: 'Pengalaman',
+  kontak: 'Kontak',
+};
+
+const corePageOrder = ['home', 'tentang-kami', 'layanan', 'pengalaman'];
+
+const fallbackPageLinks: NavLinkItem[] = corePageOrder.map((slug) => ({
+  name: corePageLabels[slug],
+  path: slug === 'home' ? '/' : `/${slug}`,
+}));
+
+const staticLinks: NavLinkItem[] = [
+  { name: 'Berita', path: '/berita' },
+  { name: 'SIS-WDU', path: 'https://sis.wahanadata.co.id/login', isExternal: true },
+];
+
+const contactLink: NavLinkItem = {
+  name: corePageLabels.kontak,
+  path: '/kontak',
+};
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [profilePdf, setProfilePdf] = useState('#');
+  const [pageLinks, setPageLinks] = useState<NavLinkItem[]>(fallbackPageLinks);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -32,14 +71,30 @@ const Navbar = () => {
     }).catch(() => { });
   }, []);
 
-  const navLinks = [
-    { name: 'Beranda', path: '/' },
-    { name: 'Tentang Kami', path: '/tentang-kami' },
-    { name: 'Layanan', path: '/layanan' },
-    { name: 'Pengalaman', path: '/pengalaman' },
-    { name: 'Berita', path: '/berita' },
-    { name: 'SIS-WDU', path: 'https://sis.wahanadata.co.id/login', isExternal: true },
-  ];
+  useEffect(() => {
+    api.get<PublicPage[]>('/pages/public')
+      .then((res) => {
+        const publishedPages = res.data.filter((page) => page.isPublished);
+        const knownPages = corePageOrder
+          .map((slug) => publishedPages.find((page) => page.slug === slug))
+          .filter((page): page is PublicPage => Boolean(page));
+        const customPages = publishedPages
+          .filter((page) => ![...corePageOrder, 'kontak'].includes(page.slug))
+          .sort((a, b) => a.title.localeCompare(b.title));
+
+        const links = [...knownPages, ...customPages].map((page) => ({
+          name: corePageLabels[page.slug] || page.title,
+          path: page.slug === 'home' ? '/' : `/${page.slug}`,
+        }));
+
+        setPageLinks(links.length ? links : fallbackPageLinks);
+      })
+      .catch(() => {
+        setPageLinks(fallbackPageLinks);
+      });
+  }, []);
+
+  const navLinks = [...pageLinks, ...staticLinks, contactLink];
 
   return (
     <nav className={`fixed top-0 w-full z-[100] transition-all duration-300 ${isScrolled
@@ -68,7 +123,7 @@ const Navbar = () => {
           </Link>
 
           {/* MENU DESKTOP */}
-          <div className="hidden md:flex items-center gap-5 lg:gap-7">
+          <div className="hidden lg:flex items-center gap-4 xl:gap-5">
             {navLinks.map((link) => (
               link.isExternal ? (
                 <a
@@ -103,7 +158,7 @@ const Navbar = () => {
         <div className="flex items-center">
 
           {/* CTA BUTTON */}
-          <div className="hidden lg:block ml-4">
+          <div className="hidden xl:block ml-4">
             <a
               href={profilePdf}
               target="_blank"
@@ -121,7 +176,7 @@ const Navbar = () => {
 
           {/* MOBILE BUTTON */}
           <button
-            className="md:hidden text-slate-700 ml-4"
+            className="lg:hidden text-slate-700 ml-4"
             onClick={() => setIsOpen(!isOpen)}
           >
             <span className="material-symbols-outlined text-3xl">
@@ -134,7 +189,7 @@ const Navbar = () => {
 
       {/* MOBILE MENU */}
       {isOpen && (
-        <div className="md:hidden bg-white border-t border-slate-100 absolute w-full shadow-xl animate-in slide-in-from-top duration-300">
+        <div className="lg:hidden bg-white border-t border-slate-100 absolute w-full shadow-xl animate-in slide-in-from-top duration-300">
           <div className="flex flex-col p-6 space-y-3">
 
             {navLinks.map((link) => (
