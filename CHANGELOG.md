@@ -5,7 +5,7 @@
 ### Added
 - **Admin UI/UX Overhaul**
   - Modernized design language with Rounded 3xl components and Emerald theme.
-  - Unified aesthetic across all administrative modules to match public CMS pages.
+  - Unified aesthetic across all modules, including **Profil Saya**, **Halaman**, **Layanan**, and **Pesan**.
   - Replaced default person avatar with dynamic name initials for a cleaner look.
 - **Menu Consolidation**
   - Merged **Clients** into **Portofolio & Klien** using a tabbed interface.
