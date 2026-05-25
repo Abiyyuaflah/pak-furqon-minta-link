@@ -284,7 +284,9 @@ export default function AdminLayout() {
                 <div className="text-right hidden sm:block">
                   <p className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest">{user?.name || 'Admin'}</p>
                 </div>
-                <img className="w-8 h-8 object-cover border border-slate-100 dark:border-emerald-900" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100" alt="Avatar" />
+                <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white text-xs font-black border border-emerald-500 shadow-sm">
+                   {user?.name?.charAt(0).toUpperCase() || 'A'}
+                </div>
               </button>
 
               <AnimatePresence>
