@@ -35,6 +35,7 @@ const HomePage = () => {
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const [currentNewsIndex, setCurrentNewsIndex] = useState(0);
   const [newsArticles, setNewsArticles] = useState<any[]>([]);
+  const [isNewsLoading, setIsNewsLoading] = useState(true);
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [zoomedImage, setZoomedImage] = useState<number | null>(null);
   const [zoomDirection, setZoomDirection] = useState(0);
@@ -78,11 +79,17 @@ const HomePage = () => {
       .catch(() => { });
 
     // Fetch latest articles
-    api.get('/public/articles?limit=6')
+    setIsNewsLoading(true);
+    api.get('/articles/public?limit=6')
       .then((res: any) => {
         setNewsArticles(res.data.articles || []);
       })
-      .catch(() => { });
+      .catch(() => {
+        setNewsArticles([]);
+      })
+      .finally(() => {
+        setIsNewsLoading(false);
+      });
   }, []);
 
   // Helper: get CMS value or fallback
@@ -516,40 +523,50 @@ const HomePage = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 reveal-up">
-            {newsArticles.slice(0, 6).map((article, index) => (
-              <Link
-                to={`/berita/${article.slug}`}
-                key={index}
-                className="group/card"
-              >
-                <article className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 h-full border border-slate-100">
-                  <div className="relative aspect-[16/10] overflow-hidden">
-                    <img
-                      src={article.featuredImage}
-                      alt={article.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110"
-                    />
-                    <div className="absolute top-4 left-4">
-                      <span className="px-3 py-1.5 bg-[#1a3d1c] text-white text-xs font-bold rounded-full uppercase tracking-wider">
-                        {article.category}
-                      </span>
+            {isNewsLoading ? (
+              <div className="col-span-full text-center py-16 text-slate-500 font-medium">
+                Memuat berita terbaru...
+              </div>
+            ) : newsArticles.length > 0 ? (
+              newsArticles.slice(0, 6).map((article, index) => (
+                <Link
+                  to={`/berita/${article.slug}`}
+                  key={article.id || index}
+                  className="group/card"
+                >
+                  <article className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 h-full border border-slate-100">
+                    <div className="relative aspect-[16/10] overflow-hidden">
+                      <img
+                        src={article.featuredImage || ''}
+                        alt={article.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110"
+                      />
+                      <div className="absolute top-4 left-4">
+                        <span className="px-3 py-1.5 bg-[#1a3d1c] text-white text-xs font-bold rounded-full uppercase tracking-wider">
+                          {article.category || 'Berita'}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-lg font-bold text-slate-900 line-clamp-2 group-hover/card:text-[#1a3d1c] transition-colors mb-3">
-                      {article.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 line-clamp-2 mb-4">
-                      {article.summary}
-                    </p>
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                      <span className="material-symbols-outlined text-base">calendar_today</span>
-                      {formatDate(article.publishedAt)}
+                    <div className="p-6">
+                      <h3 className="text-lg font-bold text-slate-900 line-clamp-2 group-hover/card:text-[#1a3d1c] transition-colors mb-3">
+                        {article.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 line-clamp-2 mb-4">
+                        {article.summary}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                        <span className="material-symbols-outlined text-base">calendar_today</span>
+                        {article.publishedAt ? formatDate(article.publishedAt) : '-'}
+                      </div>
                     </div>
-                  </div>
-                </article>
-              </Link>
-            ))}
+                  </article>
+                </Link>
+              ))
+            ) : (
+              <div className="col-span-full text-center py-16 text-slate-500 font-medium">
+                Belum ada berita yang ditampilkan.
+              </div>
+            )}
           </div>
 
           <div className="md:hidden text-center mt-8 reveal-up">
