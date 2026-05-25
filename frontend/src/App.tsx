@@ -14,10 +14,8 @@ import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './components/AdminLayout';
 import ScrollToTop from './components/ScrollToTop';
 import Dashboard from './admin/Dashboard';
-import ClientsPage from './admin/ClientsPage';
 import ConfigPage from './admin/ConfigPage';
 import ExperiencePageAdmin from './admin/ExperiencePage';
-import GalleryPage from './admin/GalleryPage';
 import HalamanPage from './admin/HalamanPage';
 import MediaPage from './admin/MediaPage';
 import MessagesPage from './admin/MessagesPage';
@@ -62,10 +60,8 @@ function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Dashboard />} />
-          <Route path="clients" element={<ClientsPage />} />
           <Route path="config" element={<ConfigPage />} />
           <Route path="experience" element={<ExperiencePageAdmin />} />
-          <Route path="gallery" element={<GalleryPage />} />
           <Route path="pages" element={<HalamanPage />} />
           <Route path="media" element={<MediaPage />} />
           <Route path="messages" element={<MessagesPage />} />

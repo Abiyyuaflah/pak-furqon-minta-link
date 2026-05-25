@@ -17,7 +17,6 @@ interface Page {
   updatedAt: string;
 }
 
-// Sidebar Menu Icons helper
 const MaterialIcon = ({ name, active = false, className = "" }: { name: string, active?: boolean, className?: string }) => (
   <span
     className={`material-symbols-outlined ${className}`}
@@ -178,17 +177,6 @@ export default function HalamanPage() {
     setEditingPage(page);
   };
 
-  const handleDeletePage = async (slug: string) => {
-    if (!confirm(`Hapus halaman "${slug}"?`)) return;
-    try {
-      await api.delete(`/pages/${slug}`);
-      setToast('Dihapus');
-      fetchPages();
-    } catch {
-      setToast('Gagal menghapus');
-    }
-  };
-
   const handleSave = async () => {
     if (!editingPage) return;
     setIsSaving(true);
@@ -199,12 +187,12 @@ export default function HalamanPage() {
       await api.put(`/pages/${editingPage.slug}`, {
         title: editingPage.title, metaTitle: formData._metaTitle, metaDesc: formData._metaDesc, sections, isPublished: formData._isPublished,
       });
-      setToast('Disimpan');
+      setToast('✅ Perubahan Disimpan');
       setEditingPage(null);
       navigate('/admin/pages');
       fetchPages();
     } catch (err: any) {
-      setToast('Gagal');
+      setToast('❌ Gagal Menyimpan');
     } finally {
       setIsSaving(false);
     }
@@ -226,97 +214,118 @@ export default function HalamanPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-900/10 p-8 rounded-2xl emerald-glow border border-outline-variant/10 shadow-sm">
-        <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Halaman</h1>
-        <button onClick={() => setToast('Segera hadir')} className="bg-emerald-600 text-white px-5 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:scale-105">Baru</button>
+    <div className="p-8 md:p-12 space-y-8 max-w-[1600px] mx-auto pb-20 font-body">
+      {/* Page Header */}
+      <div className="flex justify-between items-center bg-white dark:bg-[#064e3b]/20 p-8 rounded-[2rem] border border-slate-200 dark:border-emerald-900/20 shadow-sm">
+        <div>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Manajemen Halaman</h1>
+          <p className="text-xs text-slate-500 dark:text-emerald-100/50 font-bold mt-1 uppercase tracking-widest">Atur Konten Statis Website Anda</p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10">
+      {/* Pages Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         {isLoading ? (
           <div className="col-span-full py-20 text-center opacity-20"><MaterialIcon name="refresh" className="animate-spin text-4xl" /></div>
         ) : (
           pageDisplay.map((page, idx) => (
             <motion.div
               key={page.slug}
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: idx * 0.05 }}
-              className="bg-white dark:bg-emerald-950/20 p-8 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors"
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
+              className="bg-white dark:bg-[#064e3b]/10 p-8 rounded-[2rem] border border-slate-200 dark:border-emerald-900/20 flex flex-col group cursor-pointer hover:border-emerald-500/50 transition-all shadow-sm"
               onClick={() => openEditor(page)}
             >
               <div className="flex justify-between items-start mb-10">
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${page.isPublished ? 'border-emerald-100 dark:border-emerald-900/40 text-emerald-600 dark:!text-emerald-300 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-100 dark:border-slate-700 text-slate-400 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50'}`}>
-                  <MaterialIcon name={page.slug === 'home' ? 'home' : page.slug === 'tentang-kami' ? 'info' : page.slug === 'layanan' ? 'handshake' : page.slug === 'pengalaman' ? 'work' : page.slug === 'kontak' ? 'contact_mail' : 'description'} className="text-xl" />
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border ${page.isPublished ? 'border-emerald-100 dark:border-emerald-900/40 text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-100 dark:border-slate-700 text-slate-400 bg-slate-50 dark:bg-slate-800/50'}`}>
+                  <MaterialIcon name={page.slug === 'home' ? 'home' : page.slug === 'tentang-kami' ? 'info' : page.slug === 'layanan' ? 'handshake' : page.slug === 'pengalaman' ? 'work' : page.slug === 'kontak' ? 'contact_mail' : 'description'} className="text-2xl" />
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className={`text-[7px] font-black uppercase tracking-widest border px-1.5 py-0.5 ${page.isPublished ? 'text-emerald-500 dark:!text-emerald-300 border-emerald-500/20 dark:border-emerald-300/20' : 'text-slate-300 dark:text-slate-400 border-slate-200 dark:border-slate-700'}`}>{page.isPublished ? 'LIVE' : 'DRAFT'}</div>
-                  {!INITIAL_PAGES.find(ip => ip.slug === page.slug) && (
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); handleDeletePage(page.slug); }} 
-                      className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-slate-300 hover:text-rose-600 transition-all"
-                    >
-                      <MaterialIcon name="delete" className="text-sm" />
-                    </button>
-                  )}
-                </div>
+                <div className={`text-[8px] font-black uppercase tracking-[0.2em] border px-2 py-1 rounded-lg ${page.isPublished ? 'text-emerald-500 border-emerald-500/20 bg-emerald-500/5' : 'text-slate-300 border-slate-200 bg-slate-50'}`}>{page.isPublished ? 'PUBLISHED' : 'DRAFT'}</div>
               </div>
-              <h3 className="text-xs font-black text-slate-900 dark:text-white tracking-widest uppercase group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">{page.title}</h3>
-              <p className="text-[9px] font-mono text-slate-500 dark:text-emerald-100/30 mt-2">/{page.slug}</p>
-              <div className="mt-10 pt-4 flex justify-between items-center opacity-60 group-hover:opacity-100 transition-opacity">
-                <span className="text-[8px] font-bold text-slate-500 dark:text-emerald-100/40 uppercase tracking-widest">{timeAgo(page.updatedAt)}</span>
-                <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600 dark:!text-emerald-300" />
+              <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-widest uppercase group-hover:text-emerald-600 transition-colors">{page.title}</h3>
+              <p className="text-[9px] font-mono text-slate-400 dark:text-emerald-100/30 mt-2">/{page.slug}</p>
+              
+              <div className="mt-10 pt-6 border-t border-slate-50 dark:border-emerald-900/10 flex justify-between items-center opacity-40 group-hover:opacity-100 transition-opacity">
+                <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{timeAgo(page.updatedAt)}</span>
+                <MaterialIcon name="arrow_forward" className="text-sm text-emerald-600" />
               </div>
             </motion.div>
           ))
         )}
       </div>
 
+      {/* Editor Drawer */}
       <AnimatePresence>
         {editingPage && (
           <div className="fixed inset-0 z-50 flex justify-end">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditingPage(null)} className="absolute inset-0 bg-black/60 backdrop-blur-md" />
-            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="bg-white dark:bg-zinc-900 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
-              <div className="px-8 py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditingPage(null)} className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" />
+            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} className="bg-white dark:bg-[#022c22] w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
+              <div className="px-8 py-6 border-b border-slate-100 dark:border-emerald-900/20 flex items-center justify-between bg-white/80 dark:bg-[#022c22]/80 backdrop-blur-xl sticky top-0 z-20">
                 <div>
-                  <h2 className="text-md font-black text-slate-900 dark:text-white tracking-widest uppercase">{editingPage.title}</h2>
-                  <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">Konfigurasi Konten</p>
+                  <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight uppercase">{editingPage.title}</h2>
+                  <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mt-1">Konfigurasi Konten</p>
                 </div>
-                <button onClick={() => { setEditingPage(null); navigate('/admin/pages'); }} className="w-10 h-10 border border-slate-100 dark:border-zinc-800 flex items-center justify-center text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-all"><MaterialIcon name="close" /></button>
+                <button onClick={() => setEditingPage(null)} className="w-10 h-10 rounded-2xl border border-slate-100 dark:border-emerald-900/20 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-all"><MaterialIcon name="close" /></button>
               </div>
-              <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
-                <div className="bg-gray-50 dark:bg-zinc-950 p-8 rounded-2xl border border-gray-100 dark:border-zinc-800">
-                   <h3 className="text-[10px] font-black text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-6">Optimasi Meta</h3>
+
+              <div className="flex-1 overflow-y-auto p-8 space-y-12 custom-scrollbar">
+                {/* SEO Section */}
+                <div className="bg-slate-50 dark:bg-emerald-900/5 p-8 rounded-[2rem] border border-slate-100 dark:border-emerald-900/10">
+                   <h3 className="text-[10px] font-black text-slate-400 dark:text-emerald-100/30 uppercase tracking-[0.2em] mb-6 flex items-center gap-2"><MaterialIcon name="search" className="text-sm" /> Optimasi SEO</h3>
                    <div className="space-y-4">
-                     <input value={formData._metaTitle || ''} onChange={e => setFormData(p => ({ ...p, _metaTitle: e.target.value }))} className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white" placeholder="Meta Title" />
-                     <textarea value={formData._metaDesc || ''} onChange={e => setFormData(p => ({ ...p, _metaDesc: e.target.value }))} className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white resize-none" rows={3} placeholder="Meta Description" />
+                     <div className="space-y-1">
+                        <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Meta Title</label>
+                        <input value={formData._metaTitle || ''} onChange={e => setFormData(p => ({ ...p, _metaTitle: e.target.value }))} className="w-full px-6 py-4 rounded-2xl outline-none bg-white dark:bg-[#022c22] border border-slate-200 dark:border-emerald-900/20 focus:border-emerald-500 text-sm font-bold text-slate-900 dark:text-white transition-all" placeholder="Judul untuk Google Search..." />
+                     </div>
+                     <div className="space-y-1">
+                        <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Meta Description</label>
+                        <textarea value={formData._metaDesc || ''} onChange={e => setFormData(p => ({ ...p, _metaDesc: e.target.value }))} className="w-full px-6 py-4 rounded-2xl outline-none bg-white dark:bg-[#022c22] border border-slate-200 dark:border-emerald-900/20 focus:border-emerald-500 text-sm font-bold text-slate-900 dark:text-white transition-all resize-none" rows={3} placeholder="Ringkasan halaman untuk Google..." />
+                     </div>
                    </div>
                 </div>
+
+                {/* Content Sections */}
                 {Object.entries(getGroupedFields(editingPage.slug)).map(([groupName, fields]) => (
-                  <div key={groupName} className="space-y-6">
-                    <h3 className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] border-b border-emerald-100 dark:border-zinc-700 pb-2">{groupName}</h3>
-                    {fields.map(field => (
-                      <div key={field.key} className="space-y-1">
-                        <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">{field.label}</label>
-                        {field.type === 'textarea' ? (
-                          <div className="border border-gray-100 dark:border-zinc-800 focus-within:border-green-500 dark:focus-within:border-primary rounded-xl overflow-hidden transition-all">
-                            <TiptapEditor content={formData[field.key] || ''} onChange={val => setFormData(p => ({ ...p, [field.key]: val }))} />
-                          </div>
-                        ) : (
-                          field.type === 'image' ? (
-                            <div className="relative flex gap-2">
-                              <input value={formData[field.key] || ''} onChange={e => setFormData(p => ({ ...p, [field.key]: e.target.value }))} className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white" placeholder={field.placeholder} />
-                              <button type="button" onClick={() => { setActiveField(field.key); setIsPickerOpen(true); }} className="p-3 bg-green-50 dark:bg-zinc-700 text-green-700 dark:text-white rounded-xl hover:bg-green-700 dark:hover:bg-primary hover:text-white transition-all shadow-sm"><MaterialIcon name="image" className="text-lg" /></button>
+                  <div key={groupName} className="space-y-8">
+                    <h3 className="text-[11px] font-black text-emerald-600 uppercase tracking-[0.2em] flex items-center gap-3">
+                      <span className="w-1.5 h-1.5 bg-emerald-600 rounded-full" />
+                      {groupName}
+                    </h3>
+                    <div className="space-y-6 pl-4 border-l-2 border-slate-50 dark:border-emerald-900/10">
+                      {fields.map(field => (
+                        <div key={field.key} className="space-y-2">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-emerald-100/30">{field.label}</label>
+                          {field.type === 'textarea' ? (
+                            <div className="rounded-2xl border border-slate-200 dark:border-emerald-900/20 overflow-hidden bg-white dark:bg-[#022c22]">
+                              <TiptapEditor content={formData[field.key] || ''} onChange={val => setFormData(p => ({ ...p, [field.key]: val }))} />
                             </div>
                           ) : (
-                            <input value={formData[field.key] || ''} onChange={e => setFormData(p => ({ ...p, [field.key]: e.target.value }))} className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white" placeholder={field.placeholder} />
-                          )
-                        )}
-                      </div>
-                    ))}
+                            field.type === 'image' ? (
+                              <div className="flex gap-2">
+                                <input value={formData[field.key] || ''} onChange={e => setFormData(p => ({ ...p, [field.key]: e.target.value }))} className="flex-1 px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white" placeholder={field.placeholder} />
+                                <button onClick={() => { setActiveField(field.key); setIsPickerOpen(true); }} className="px-6 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-2xl border border-emerald-100 dark:border-emerald-900/30"><MaterialIcon name="image" /></button>
+                              </div>
+                            ) : (
+                              <input value={formData[field.key] || ''} onChange={e => setFormData(p => ({ ...p, [field.key]: e.target.value }))} className="w-full px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white focus:border-emerald-500 transition-all" placeholder={field.placeholder} />
+                            )
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
+
+                {/* Publish Switch */}
+                <label className="flex items-center gap-4 cursor-pointer pt-4">
+                  <input type="checkbox" checked={formData._isPublished} onChange={e => setFormData(p => ({ ...p, _isPublished: e.target.checked }))} className="w-6 h-6 rounded-xl accent-emerald-600" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Tampilkan halaman ke publik</span>
+                </label>
               </div>
-              <div className="p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex gap-3">
-                <button onClick={handleSave} disabled={isSaving} className="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 transition-all hover:bg-green-400 dark:hover:bg-emerald-600 dark:hover:brightness-[1.3] hover:scale-105">Simpan Perubahan</button>
+
+              <div className="p-8 border-t border-slate-100 dark:border-emerald-900/20 bg-white dark:bg-[#022c22]">
+                <button onClick={handleSave} disabled={isSaving} className="w-full py-5 bg-emerald-600 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-emerald-600/20 hover:bg-emerald-700 active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                   {isSaving ? <MaterialIcon name="refresh" className="animate-spin" /> : <MaterialIcon name="save" />}
+                   {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
+                </button>
               </div>
             </motion.div>
           </div>
@@ -324,6 +333,14 @@ export default function HalamanPage() {
       </AnimatePresence>
 
       <MediaPicker isOpen={isPickerOpen} onClose={() => setIsPickerOpen(false)} onSelect={(url) => { if (activeField) { setFormData(p => ({ ...p, [activeField]: url })); setIsPickerOpen(false); } }} />
+      
+      <AnimatePresence>
+        {toast && (
+          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[120] bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl border border-white/10 font-black text-[10px] uppercase tracking-widest">
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

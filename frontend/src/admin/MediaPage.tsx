@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
+import { galleryService, Gallery } from '../services/gallery';
+import MediaPicker from '../components/MediaPicker';
 
 const BACKEND_URL = (import.meta as any).env?.VITE_API_URL
   ? (import.meta as any).env.VITE_API_URL.replace('/api/v1', '')
@@ -18,8 +20,14 @@ interface MediaFile {
   createdAt: string;
 }
 
+const MaterialIcon = ({ name, className = "" }: { name: string, className?: string }) => (
+  <span className={`material-symbols-outlined ${className}`}>{name}</span>
+);
+
 export default function MediaPage() {
+  const [activeTab, setActiveTab] = useState<'library' | 'gallery'>('library');
   const [media, setMedia] = useState<MediaFile[]>([]);
+  const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -28,18 +36,31 @@ export default function MediaPage() {
   const [isBulkMode, setIsBulkMode] = useState(false);
   const [selectedFile, setSelectedFile] = useState<MediaFile | null>(null);
 
-  const fetchMedia = async () => {
+  // Gallery specific states
+  const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
+  const [editingGallery, setEditingGallery] = useState<Gallery | null>(null);
+  const [galleryFormData, setGalleryFormData] = useState<Partial<Gallery>>({
+    title: '', imageUrl: '', category: '', description: '', isActive: true
+  });
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+
+  const fetchData = async () => {
+    setIsLoading(true);
     try {
-      const res = await api.get('/media');
-      setMedia(res.data);
+      const [mediaRes, galleryRes] = await Promise.all([
+        api.get('/media'),
+        galleryService.getAll()
+      ]);
+      setMedia(mediaRes.data);
+      setGalleries(galleryRes.data);
     } catch {
-      setToast('Gagal memuat media');
+      setToast('Gagal memuat data');
     } finally {
       setIsLoading(false);
     }
   };
 
-  useEffect(() => { fetchMedia(); }, []);
+  useEffect(() => { fetchData(); }, []);
 
   useEffect(() => {
     if (toast) {
@@ -48,6 +69,7 @@ export default function MediaPage() {
     }
   }, [toast]);
 
+  // Media Handlers
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -58,56 +80,84 @@ export default function MediaPage() {
       await api.post('/media/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
-      setToast('File berhasil diunggah!');
-      fetchMedia();
+      setToast('✅ File Berhasil Diunggah');
+      fetchData();
     } catch {
-      setToast('Gagal mengunggah file');
+      setToast('❌ Gagal Mengunggah File');
     } finally {
       setIsUploading(false);
       if (event.target) event.target.value = '';
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDeleteMedia = async (id: string) => {
     if (!confirm('Hapus file ini permanen?')) return;
     try {
       await api.delete(`/media/${id}`);
-      setToast('File dihapus');
+      setToast('🗑️ File Dihapus');
       if (selectedFile?.id === id) setSelectedFile(null);
-      fetchMedia();
+      fetchData();
     } catch {
-      setToast('Gagal menghapus file');
+      setToast('❌ Gagal Menghapus File');
     }
   };
 
-  const handleBulkDelete = async () => {
-    if (!confirm(`Hapus ${selectedIds.length} file terpilih?`)) return;
-    try {
-      await Promise.all(selectedIds.map(id => api.delete(`/media/${id}`)));
-      setToast(`${selectedIds.length} file berhasil dihapus`);
-      setSelectedIds([]);
-      setIsBulkMode(false);
-      fetchMedia();
-    } catch {
-      setToast('Beberapa file gagal dihapus');
-    }
-  };
-
-  const toggleSelect = (id: string) => {
-    setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
-  };
-
-  const handleSelectAll = () => {
-    if (selectedIds.length === filteredMedia.length) {
-      setSelectedIds([]);
+  // Gallery Handlers
+  const openGalleryModal = (gallery: Gallery | null = null) => {
+    if (gallery) {
+      setEditingGallery(gallery);
+      setGalleryFormData(gallery);
     } else {
-      setSelectedIds(filteredMedia.map(f => f.id));
+      setEditingGallery(null);
+      setGalleryFormData({ title: '', imageUrl: '', category: '', description: '', isActive: true });
+    }
+    setIsGalleryModalOpen(true);
+  };
+
+  const handleGallerySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingGallery) {
+        await galleryService.update(editingGallery.id, galleryFormData);
+        setToast('✅ Galeri Diperbarui');
+      } else {
+        await galleryService.create(galleryFormData as { title: string; imageUrl: string });
+        setToast('✅ Galeri Baru Ditambahkan');
+      }
+      fetchData();
+      setIsGalleryModalOpen(false);
+    } catch {
+      setToast('❌ Gagal Menyimpan Galeri');
     }
   };
 
-  const copyToClipboard = (url: string) => {
-    navigator.clipboard.writeText(url);
-    setToast('URL disalin ke clipboard!');
+  const handleDeleteGallery = async (id: string) => {
+    if (!confirm('Hapus dari carousel HomePage?')) return;
+    try {
+      await galleryService.delete(id);
+      setToast('🗑️ Galeri Dihapus');
+      fetchData();
+    } catch {
+      setToast('❌ Gagal Menghapus');
+    }
+  };
+
+  const handleReorder = async (id: string, direction: 'up' | 'down') => {
+    const idx = galleries.findIndex(g => g.id === id);
+    if (idx === -1) return;
+    if (direction === 'up' && idx === 0) return;
+    if (direction === 'down' && idx === galleries.length - 1) return;
+
+    const newGalleries = [...galleries];
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    [newGalleries[idx], newGalleries[targetIdx]] = [newGalleries[targetIdx], newGalleries[idx]];
+    
+    setGalleries(newGalleries);
+    try {
+      await galleryService.reorder(newGalleries.map((g, i) => ({ id: g.id, order: i + 1 })));
+    } catch {
+      fetchData();
+    }
   };
 
   const formatSize = (bytes: number) => {
@@ -118,12 +168,6 @@ export default function MediaPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('id-ID', {
-      day: 'numeric', month: 'short', year: 'numeric'
-    });
-  };
-
   const filteredMedia = media.filter(file => {
     if (filter === 'ALL') return true;
     if (filter === 'IMAGE') return file.mimeType.includes('image');
@@ -131,136 +175,120 @@ export default function MediaPage() {
     return true;
   });
 
-  const filterTabs = [
-    { id: 'ALL' as const, label: 'Semua', icon: 'grid_view' },
-    { id: 'IMAGE' as const, label: 'Gambar', icon: 'image' },
-    { id: 'DOC' as const, label: 'Dokumen', icon: 'description' },
-  ];
-
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-20">
-      {/* Minimalist Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-md p-6 rounded-[2rem] border border-gray-100 dark:border-zinc-800 shadow-sm sticky top-4 z-30">
+    <div className="p-8 md:p-12 space-y-8 max-w-[1600px] mx-auto pb-20 font-body">
+      {/* Page Header */}
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white dark:bg-[#064e3b]/20 p-8 rounded-3xl border border-slate-200 dark:border-emerald-900/20 shadow-sm">
         <div>
-          <h1 className="text-xl font-black text-emerald-900 dark:text-white flex items-center gap-2">
-            <span className="material-symbols-outlined text-emerald-600">photo_library</span>
-            Media Library
-          </h1>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Media & Galeri</h1>
+          <p className="text-xs text-slate-500 dark:text-emerald-100/50 font-bold mt-1 uppercase tracking-widest">Manajemen Aset dan Carousel Beranda</p>
         </div>
         
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          {isBulkMode ? (
-            <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-900/20 p-1.5 rounded-2xl border border-emerald-100 dark:border-emerald-800/50">
-              <span className="text-[10px] font-black text-emerald-700 dark:text-primary px-3 uppercase tracking-widest">{selectedIds.length} Item</span>
-              <button 
-                onClick={handleSelectAll}
-                className="text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-primary px-4 py-2 hover:bg-emerald-100 dark:hover:bg-primary/10 rounded-xl transition-all"
-              >
-                {selectedIds.length === filteredMedia.length ? 'Batal Semua' : 'Pilih Semua'}
-              </button>
-              <button 
-                onClick={handleBulkDelete}
-                disabled={selectedIds.length === 0}
-                className="bg-red-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-600 transition-all disabled:opacity-50 shadow-lg shadow-red-500/20"
-              >
-                Hapus
-              </button>
-              <button onClick={() => { setIsBulkMode(false); setSelectedIds([]); }} className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors">
-                <span className="material-symbols-outlined text-lg">close</span>
-              </button>
-            </div>
+        <div className="flex items-center gap-2 bg-slate-100 dark:bg-emerald-900/20 p-1.5 rounded-2xl">
+          <button 
+            onClick={() => setActiveTab('library')}
+            className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'library' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20' : 'text-slate-400 dark:text-emerald-100/30 hover:text-emerald-600'}`}
+          >
+            Library
+          </button>
+          <button 
+            onClick={() => setActiveTab('gallery')}
+            className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'gallery' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20' : 'text-slate-400 dark:text-emerald-100/30 hover:text-emerald-600'}`}
+          >
+            Carousel Beranda
+          </button>
+        </div>
+      </div>
+
+      {/* Control Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="flex items-center gap-2">
+          {activeTab === 'library' && (
+            <>
+              {['ALL', 'IMAGE', 'DOC'].map(f => (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f as any)}
+                  className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${filter === f ? 'bg-slate-900 dark:bg-emerald-700 text-white' : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-emerald-900/10'}`}
+                >
+                  {f === 'ALL' ? 'Semua' : f === 'IMAGE' ? 'Gambar' : 'Dokumen'}
+                </button>
+              ))}
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          {activeTab === 'library' ? (
+            <label className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-2xl font-black text-[10px] flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/10 active:scale-95 transition-all cursor-pointer uppercase tracking-widest">
+              <MaterialIcon name="upload" className="text-lg" />
+              Upload File
+              <input type="file" className="hidden" onChange={handleFileUpload} disabled={isUploading} />
+            </label>
           ) : (
-            <div className="flex items-center gap-2">
-              <button 
-                onClick={() => setIsBulkMode(true)}
-                className="text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-emerald-600 dark:text-zinc-400 dark:hover:text-primary transition-colors px-4 py-2.5 rounded-xl hover:bg-emerald-50 dark:hover:bg-primary/5"
-              >
-                Pilih
-              </button>
-              <label className="bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-black text-[10px] flex items-center gap-2 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all cursor-pointer uppercase">
-                <span className="material-symbols-outlined text-sm">add</span>
-                Upload
-                <input type="file" className="hidden" onChange={handleFileUpload} disabled={isUploading} />
-              </label>
-            </div>
+            <button
+              onClick={() => openGalleryModal()}
+              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-2xl font-black text-[10px] flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/10 active:scale-95 transition-all uppercase tracking-widest"
+            >
+              <MaterialIcon name="add_photo_alternate" className="text-lg" />
+              Tambah Carousel
+            </button>
           )}
         </div>
       </div>
 
-      {/* Filter Tabs - Compact */}
-      <div className="flex items-center justify-between gap-2 px-2">
-        <div className="flex items-center gap-2">
-          {filterTabs.map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => setFilter(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                filter === tab.id 
-                  ? 'bg-emerald-900 dark:bg-primary text-white shadow-md' 
-                  : 'text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800'
-              }`}
-            >
-              <span className="material-symbols-outlined text-sm">{tab.icon}</span>
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest hidden sm:inline">{filteredMedia.length} Item</span>
-      </div>
-
-      {/* Media Grid */}
       {isLoading ? (
-        <div className="col-span-full py-32 text-center text-zinc-500 font-bold uppercase tracking-widest text-xs animate-pulse">Memuat Media Library...</div>
-      ) : filteredMedia.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-32 border-2 border-dashed border-gray-200 dark:border-zinc-800 rounded-3xl">
-          <span className="material-symbols-outlined text-6xl text-gray-200 dark:text-zinc-800 mb-4">folder_off</span>
-          <p className="text-sm font-black text-gray-400 dark:text-zinc-600 uppercase tracking-widest">Belum ada file</p>
-          <p className="text-xs text-gray-400 dark:text-zinc-600 mt-1">Upload file pertama Anda menggunakan tombol di atas.</p>
+        <div className="py-20 text-center opacity-20">
+          <MaterialIcon name="refresh" className="animate-spin text-4xl" />
         </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+      ) : activeTab === 'library' ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
           {filteredMedia.map((file, i) => (
             <motion.div
               key={file.id}
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.02 }}
-              onClick={() => isBulkMode ? toggleSelect(file.id) : setSelectedFile(file)}
-              className={`group relative aspect-square rounded-2xl overflow-hidden transition-all duration-500 cursor-pointer ${
-                selectedIds.includes(file.id) ? 'ring-4 ring-primary ring-inset' : 
-                selectedFile?.id === file.id ? 'ring-4 ring-emerald-500 ring-inset' :
-                'hover:shadow-2xl hover:scale-[1.02]'
-              }`}
+              onClick={() => setSelectedFile(file)}
+              className="group relative aspect-square rounded-2xl overflow-hidden bg-white dark:bg-[#064e3b]/10 border border-slate-200 dark:border-emerald-900/20 cursor-pointer hover:border-emerald-500 transition-all"
             >
-              {/* Image Preview - Pure Visual */}
-              <div className="w-full h-full bg-gray-50 dark:bg-zinc-950 flex items-center justify-center">
-                {file.mimeType.includes('image') ? (
-                  <img src={getMediaUrl(file.url)} alt={file.filename} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="flex flex-col items-center gap-1">
-                    <span className="material-symbols-outlined text-4xl text-emerald-600 dark:text-primary">description</span>
-                    <span className="text-[8px] font-black uppercase text-gray-400 dark:text-zinc-500">{file.filename.split('.').pop()}</span>
-                  </div>
-                )}
-
-                {/* Selection Indicator - Subtle Overlay */}
-                <div className={`absolute top-3 left-3 w-5 h-5 rounded-full border-2 transition-all flex items-center justify-center ${
-                  selectedIds.includes(file.id) ? 'bg-primary border-primary' : 'bg-black/20 border-white/50 opacity-0 group-hover:opacity-100'
-                }`}>
-                  {selectedIds.includes(file.id) && <span className="material-symbols-outlined text-white text-[12px] font-black">check</span>}
+              {file.mimeType.includes('image') ? (
+                <img src={getMediaUrl(file.url)} alt={file.filename} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2">
+                  <MaterialIcon name="description" className="text-3xl text-emerald-600" />
+                  <span className="text-[8px] font-black uppercase text-slate-400">{file.filename.split('.').pop()}</span>
                 </div>
-
-                {/* Info Overlay - Visible on Hover */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-4">
-                  <p className="text-[10px] font-bold text-white truncate mb-1">{file.filename}</p>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[8px] font-medium text-gray-300 uppercase tracking-widest">{formatSize(file.size)}</span>
-                    <div className="flex gap-1">
-                       <button onClick={(e) => { e.stopPropagation(); copyToClipboard(getMediaUrl(file.url)); }} className="p-1.5 bg-white/20 hover:bg-white/40 rounded-lg text-white transition-all">
-                        <span className="material-symbols-outlined text-sm">content_copy</span>
-                      </button>
-                    </div>
-                  </div>
+              )}
+              <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                 <button onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(getMediaUrl(file.url)); setToast('URL Disalin!'); }} className="w-8 h-8 bg-white/20 hover:bg-white/40 rounded-lg text-white transition-all">
+                    <MaterialIcon name="content_copy" className="text-sm" />
+                 </button>
+                 <button onClick={(e) => { e.stopPropagation(); handleDeleteMedia(file.id); }} className="w-8 h-8 bg-rose-500/20 hover:bg-rose-500 rounded-lg text-white transition-all">
+                    <MaterialIcon name="delete" className="text-sm" />
+                 </button>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {galleries.map((item, i) => (
+            <motion.div 
+              key={item.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="group relative rounded-3xl overflow-hidden aspect-video bg-white dark:bg-[#064e3b]/10 border border-slate-200 dark:border-emerald-900/20"
+            >
+              <img src={getMediaUrl(item.imageUrl)} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent p-6 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-all">
+                <p className="text-[10px] font-black text-white uppercase tracking-widest">{item.title || 'Tanpa Judul'}</p>
+                <div className="flex gap-2 mt-3">
+                  <button onClick={() => openGalleryModal(item)} className="px-4 py-2 bg-white/20 hover:bg-white text-white hover:text-slate-900 rounded-xl text-[9px] font-black uppercase transition-all">Edit</button>
+                  <button onClick={() => handleDeleteGallery(item.id)} className="px-4 py-2 bg-rose-500/20 hover:bg-rose-500 text-white rounded-xl text-[9px] font-black uppercase transition-all">Hapus</button>
+                  <div className="flex-1" />
+                  <button onClick={() => handleReorder(item.id, 'up')} className="w-8 h-8 bg-white/10 rounded-lg text-white"><MaterialIcon name="arrow_upward" className="text-sm" /></button>
+                  <button onClick={() => handleReorder(item.id, 'down')} className="w-8 h-8 bg-white/10 rounded-lg text-white"><MaterialIcon name="arrow_downward" className="text-sm" /></button>
                 </div>
               </div>
             </motion.div>
@@ -268,105 +296,78 @@ export default function MediaPage() {
         </div>
       )}
 
-      {/* Detail Panel Modal - Minimalist */}
+      {/* File Detail Modal */}
       <AnimatePresence>
-        {selectedFile && !isBulkMode && (
+        {selectedFile && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedFile(null)}
-              className="absolute inset-0 bg-slate-900/40 backdrop-blur-md"
-            />
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="bg-white dark:bg-zinc-900 w-full max-w-lg relative z-10 rounded-[2.5rem] shadow-2xl overflow-hidden border border-gray-100 dark:border-zinc-800 flex flex-col"
-            >
-              {/* Image Preview - Full Width */}
-              <div className="w-full aspect-video bg-gray-50 dark:bg-zinc-950 flex items-center justify-center relative group">
-                {selectedFile.mimeType.includes('image') ? (
-                  <img src={getMediaUrl(selectedFile.url)} alt="" className="w-full h-full object-contain" />
-                ) : (
-                  <span className="material-symbols-outlined text-6xl text-emerald-600 dark:text-primary">description</span>
-                )}
-                <button 
-                  onClick={() => setSelectedFile(null)}
-                  className="absolute top-4 right-4 w-10 h-10 bg-black/20 hover:bg-black/40 text-white rounded-full backdrop-blur-md transition-all flex items-center justify-center"
-                >
-                  <span className="material-symbols-outlined">close</span>
-                </button>
-              </div>
-
-              <div className="p-4 lg:p-8 space-y-6">
-                <div>
-                  <h3 className="text-lg font-black text-emerald-900 dark:text-white truncate" title={selectedFile.filename}>
-                    {selectedFile.filename}
-                  </h3>
-                  <div className="flex gap-4 mt-2">
-                    <div className="flex flex-col">
-                      <span className="text-[8px] font-black uppercase text-gray-400 tracking-widest">Ukuran</span>
-                      <span className="text-xs font-bold text-gray-600 dark:text-zinc-400">{formatSize(selectedFile.size)}</span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[8px] font-black uppercase text-gray-400 tracking-widest">Tipe</span>
-                      <span className="text-xs font-bold text-gray-600 dark:text-zinc-400 uppercase">{selectedFile.mimeType.split('/')[1]}</span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[8px] font-black uppercase text-gray-400 tracking-widest">Ditambah</span>
-                      <span className="text-xs font-bold text-gray-600 dark:text-zinc-400">{formatDate(selectedFile.createdAt)}</span>
-                    </div>
-                  </div>
+             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedFile(null)} className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" />
+             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-white dark:bg-[#022c22] w-full max-w-lg relative z-10 rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/5 p-8">
+                <div className="w-full aspect-video rounded-2xl bg-slate-50 dark:bg-emerald-900/10 mb-6 flex items-center justify-center overflow-hidden">
+                   {selectedFile.mimeType.includes('image') ? (
+                     <img src={getMediaUrl(selectedFile.url)} alt="" className="w-full h-full object-contain" />
+                   ) : (
+                     <MaterialIcon name="description" className="text-6xl text-emerald-600" />
+                   )}
                 </div>
-
-                {/* URL Field - Compact */}
-                <div className="space-y-1">
-                  <label className="text-[8px] font-black uppercase text-gray-400 tracking-widest ml-1">URL File</label>
-                  <div className="flex gap-2">
-                    <input 
-                      readOnly 
-                      value={getMediaUrl(selectedFile.url)} 
-                      className="flex-1 px-4 py-2.5 rounded-xl text-[10px] font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 text-gray-500 outline-none"
-                    />
-                    <button 
-                      onClick={() => copyToClipboard(getMediaUrl(selectedFile.url))}
-                      className="px-4 py-2.5 bg-emerald-50 dark:bg-primary/10 text-emerald-600 dark:text-primary rounded-xl hover:bg-primary hover:text-white transition-all shadow-sm"
-                    >
-                      <span className="material-symbols-outlined text-sm">content_copy</span>
-                    </button>
-                  </div>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white truncate mb-4">{selectedFile.filename}</h3>
+                <div className="grid grid-cols-2 gap-4 mb-8">
+                   <div className="p-4 bg-slate-50 dark:bg-emerald-900/10 rounded-2xl">
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Ukuran</p>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">{formatSize(selectedFile.size)}</p>
+                   </div>
+                   <div className="p-4 bg-slate-50 dark:bg-emerald-900/10 rounded-2xl">
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Tipe</p>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white uppercase">{selectedFile.mimeType.split('/')[1]}</p>
+                   </div>
                 </div>
-
-                <div className="flex gap-3 pt-4">
-                  <button 
-                    onClick={() => window.open(getMediaUrl(selectedFile.url), '_blank')}
-                    className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-gray-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-emerald-50 dark:hover:bg-primary/10 hover:text-emerald-600 dark:hover:text-primary transition-all"
-                  >
-                    <span className="material-symbols-outlined text-sm">open_in_new</span>
-                    Buka File
-                  </button>
-                  <button 
-                    onClick={() => { handleDelete(selectedFile.id); }}
-                    className="flex items-center justify-center gap-2 px-6 py-3 border border-red-100 dark:border-red-900/30 text-red-500 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-red-500 hover:text-white hover:border-red-500 transition-all"
-                  >
-                    <span className="material-symbols-outlined text-sm">delete</span>
-                    Hapus
-                  </button>
+                <div className="flex gap-3">
+                   <button onClick={() => { navigator.clipboard.writeText(getMediaUrl(selectedFile.url)); setToast('URL Disalin!'); }} className="flex-1 py-4 bg-slate-900 dark:bg-emerald-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl">Salin URL</button>
+                   <button onClick={() => handleDeleteMedia(selectedFile.id)} className="px-6 py-4 bg-rose-500 text-white rounded-2xl"><MaterialIcon name="delete" /></button>
                 </div>
-              </div>
-            </motion.div>
+             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Toast */}
+      {/* Gallery Modal */}
+      <AnimatePresence>
+        {isGalleryModalOpen && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsGalleryModalOpen(false)} className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" />
+             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-white dark:bg-[#022c22] w-full max-w-lg relative z-10 rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/5 p-10">
+                <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-8 text-center">{editingGallery ? 'Edit Carousel' : 'Tambah Carousel'}</h3>
+                <form onSubmit={handleGallerySubmit} className="space-y-6">
+                   <div className="space-y-2">
+                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Judul</label>
+                      <input className="w-full px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white" value={galleryFormData.title || ''} onChange={e => setGalleryFormData({...galleryFormData, title: e.target.value})} />
+                   </div>
+                   <div className="space-y-2">
+                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Gambar URL</label>
+                      <div className="flex gap-2">
+                        <input required className="flex-1 px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white" value={galleryFormData.imageUrl || ''} onChange={e => setGalleryFormData({...galleryFormData, imageUrl: e.target.value})} />
+                        <button type="button" onClick={() => setIsPickerOpen(true)} className="px-6 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-2xl border border-emerald-100 dark:border-emerald-900/30"><MaterialIcon name="image" /></button>
+                      </div>
+                   </div>
+                   <div className="pt-6 flex gap-3">
+                      <button type="button" onClick={() => setIsGalleryModalOpen(false)} className="flex-1 py-4 text-xs font-black uppercase tracking-widest text-slate-400">Batal</button>
+                      <button type="submit" className="flex-1 py-4 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-emerald-600/20">Simpan</button>
+                   </div>
+                </form>
+             </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <MediaPicker 
+        isOpen={isPickerOpen}
+        onClose={() => setIsPickerOpen(false)}
+        onSelect={(url) => { setGalleryFormData(g => ({ ...g, imageUrl: url })); setIsPickerOpen(false); }}
+      />
+
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-emerald-400/20">
-            <span className="material-symbols-outlined text-emerald-400">check_circle</span>
-            <span className="font-bold text-sm">{toast}</span>
+          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[120] bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl border border-white/10 font-black text-[10px] uppercase tracking-widest">
+            {toast}
           </motion.div>
         )}
       </AnimatePresence>

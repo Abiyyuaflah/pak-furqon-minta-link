@@ -58,6 +58,10 @@ const AnimatedCounter = ({ value, suffix = '' }: { value: number; suffix?: strin
   return <span ref={ref}>{count}{suffix}</span>;
 };
 
+const MaterialIcon = ({ name, className = "" }: { name: string, className?: string }) => (
+  <span className={`material-symbols-outlined ${className}`}>{name}</span>
+);
+
 export default function Dashboard() {
   const { isAuthenticated } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats>({
@@ -104,7 +108,7 @@ export default function Dashboard() {
       const mediaCount = storedMedia ? JSON.parse(storedMedia).length : 6;
 
       setStats({
-        totalPartners: partners.length || 17,
+        totalPartners: partners.length || 0,
         activeServices: Array.isArray(services) ? services.filter((s: any) => s.isActive).length : 0,
         unreadMessages: Array.isArray(messages) ? messages.filter((m: any) => !m.isRead).length : 0,
         mediaAssets: mediaCount,
@@ -154,7 +158,7 @@ export default function Dashboard() {
   ];
 
   const colorMap: Record<string, { bg: string; text: string; iconBg: string }> = {
-    emerald: { bg: 'bg-emerald-50 dark:bg-emerald-900/20', text: 'text-emerald-600 dark:text-emerald-300', iconBg: 'bg-emerald-500/10 dark:bg-emerald-400/10' },
+    emerald: { bg: 'bg-emerald-50 dark:bg-[#064e3b]/20', text: 'text-emerald-600 dark:text-emerald-400', iconBg: 'bg-emerald-500/10 dark:bg-emerald-400/10' },
     blue: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-600 dark:text-blue-300', iconBg: 'bg-blue-500/10 dark:bg-blue-400/10' },
     orange: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-600 dark:text-orange-300', iconBg: 'bg-orange-500/10 dark:bg-orange-400/10' },
   };
@@ -166,25 +170,34 @@ export default function Dashboard() {
   const firstReadIdx = useMemo(() => messagesSorted.findIndex(m => m.isRead), [messagesSorted]);
 
   return (
-    <div className="pb-12 space-y-8 font-body">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="p-8 md:p-12 space-y-12 max-w-[1600px] mx-auto pb-20 font-body">
+      {/* Welcome Header */}
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white dark:bg-[#064e3b]/20 p-10 rounded-[2.5rem] border border-slate-200 dark:border-emerald-900/20 shadow-sm overflow-hidden relative">
+        <div className="relative z-10">
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Ringkasan Sistem</h1>
+          <p className="text-sm text-slate-500 dark:text-emerald-100/50 font-bold mt-2 uppercase tracking-[0.2em]">Selamat datang kembali di Panel Admin Wahana Data Utama</p>
+        </div>
+        <div className="absolute right-0 top-0 w-64 h-64 bg-emerald-600/5 rounded-full -mr-20 -mt-20 blur-3xl" />
+      </div>
+
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((card, idx) => {
           const c = colorMap[card.color] || colorMap.emerald;
           return (
             <motion.div
               key={card.label}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.05 }}
-              className="bg-white dark:bg-emerald-950/40 p-6 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm"
+              className="bg-white dark:bg-[#064e3b]/10 p-8 rounded-[2rem] border border-slate-200 dark:border-emerald-900/20 shadow-sm group hover:border-emerald-500/50 transition-all"
             >
-              <div className="flex justify-between items-start mb-4">
-                <div                 className={`w-10 h-10 rounded-xl ${c.iconBg} flex items-center justify-center ${c.text}`}>
-                  <span className="material-symbols-outlined text-lg font-bold">{card.icon}</span>
+              <div className="flex justify-between items-start mb-6">
+                <div className={`w-12 h-12 rounded-2xl ${c.iconBg} flex items-center justify-center ${c.text}`}>
+                  <MaterialIcon name={card.icon} className="text-2xl font-bold" />
                 </div>
               </div>
-              <p className="text-slate-400 dark:text-emerald-100/30 text-[10px] font-black uppercase tracking-widest mb-1">{card.label}</p>
-              <h3 className="text-3xl font-black tracking-tighter text-slate-900 dark:text-white">
+              <p className="text-slate-400 dark:text-emerald-100/30 text-[10px] font-black uppercase tracking-widest mb-2">{card.label}</p>
+              <h3 className="text-4xl font-black tracking-tighter text-slate-900 dark:text-white group-hover:scale-105 transition-transform origin-left">
                 {loading ? '...' : <AnimatedCounter value={card.value} />}
               </h3>
             </motion.div>
@@ -192,37 +205,44 @@ export default function Dashboard() {
         })}
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/40 p-4 lg:p-8 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm">
-          <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-8">Aktivitas Sistem</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 bg-white dark:bg-[#064e3b]/10 p-10 rounded-[2.5rem] border border-slate-200 dark:border-emerald-900/20 shadow-sm relative overflow-hidden">
+          <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-10 flex items-center gap-3">
+             <MaterialIcon name="show_chart" className="text-emerald-600" />
+             Aktivitas Sistem
+          </h2>
           <div className="h-64 w-full relative">
-            <div className="absolute inset-0 flex flex-col justify-between py-2 text-sm font-black text-slate-900 dark:text-slate-50 tracking-tight z-0">
+            <div className="absolute inset-0 flex flex-col justify-between py-2 text-[10px] font-black text-slate-300 dark:text-emerald-100/20 tracking-[0.2em] z-0">
               {[20, 10, 0].map(val => (
                 <div key={val} className="flex items-center gap-4">
-                  <span className="w-6 text-right">{val}</span>
-                  <div className="h-0.5 w-full border-t-2 border-slate-300 dark:border-zinc-600/50"></div>
+                  <span className="w-8 text-right">{val}</span>
+                  <div className="h-px w-full border-t border-slate-100 dark:border-emerald-900/20"></div>
                 </div>
               ))}
             </div>
             <div className="absolute inset-0 ml-12 mb-8 flex items-end z-10">
               <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 250" preserveAspectRatio="none">
-                <path d="M0,225 C150,200 300,180 450,140 C600,100 750,80 900,120 L1000,50" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
+                <path d="M0,225 C150,200 300,180 450,140 C600,100 750,80 900,120 L1000,50" fill="none" stroke="#10b981" strokeWidth="4" strokeLinecap="round" className="drop-shadow-lg" />
               </svg>
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-emerald-950/20 p-6 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
-          <h2 className="text-sm font-black text-slate-900 dark:text-white tracking-tight mb-6">Log Terbaru</h2>
-          <div className="space-y-3 flex-1 overflow-y-auto">
-            {activityLogs.slice(0, 5).map((log) => (
-              <div key={log.id} className="flex gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-all border border-transparent">
-                <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${getActivityColor(log.type)}`}>
-                  <span className="material-symbols-outlined text-sm font-bold">{getActivityIcon(log.type)}</span>
+        <div className="bg-white dark:bg-[#064e3b]/10 p-8 rounded-[2.5rem] border border-slate-200 dark:border-emerald-900/20 shadow-sm flex flex-col">
+          <h2 className="text-xs font-black text-slate-900 dark:text-white tracking-widest uppercase mb-8 flex items-center gap-3">
+            <MaterialIcon name="history" className="text-emerald-600" />
+            Log Terbaru
+          </h2>
+          <div className="space-y-4 flex-1 overflow-y-auto custom-scrollbar pr-2">
+            {activityLogs.slice(0, 6).map((log) => (
+              <div key={log.id} className="flex gap-4 p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-emerald-900/20 transition-all">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getActivityColor(log.type)}`}>
+                  <MaterialIcon name={getActivityIcon(log.type)} className="text-lg font-bold" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-extrabold text-slate-900 dark:text-white truncate">{log.actor}</p>
-                  <p className="text-[9px] text-slate-500 dark:text-emerald-100/30 font-medium mt-0.5">{log.action}</p>
+                  <p className="text-xs font-black text-slate-900 dark:text-white truncate">{log.actor}</p>
+                  <p className="text-[10px] text-slate-400 dark:text-emerald-100/30 font-bold uppercase tracking-widest mt-0.5">{log.action} {log.target}</p>
+                  <p className="text-[8px] text-slate-300 mt-1 font-bold">{timeAgo(log.timestamp)}</p>
                 </div>
               </div>
             ))}
@@ -230,38 +250,42 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-emerald-950/20 rounded-2xl border border-slate-100 dark:border-emerald-900/20 shadow-sm flex flex-col">
-          <div className="p-4 lg:p-6 flex justify-between items-center bg-slate-50/20 dark:bg-emerald-900/5">
-             <h2 className="text-md font-black text-slate-900 dark:text-white tracking-tight">Pesan</h2>
-             <Link to="/admin/messages" className="px-4 py-2 bg-emerald-600 text-white dark:bg-emerald-700 text-xs font-extrabold uppercase tracking-wider rounded-lg hover:bg-emerald-700 dark:hover:bg-emerald-600 transition-all shadow-sm">Semua</Link>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 bg-white dark:bg-[#064e3b]/10 rounded-[2.5rem] border border-slate-200 dark:border-emerald-900/20 shadow-sm flex flex-col overflow-hidden">
+          <div className="p-8 flex justify-between items-center border-b border-slate-50 dark:border-emerald-900/10 bg-slate-50/50 dark:bg-[#064e3b]/20">
+             <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
+                <MaterialIcon name="chat" className="text-emerald-600" />
+                Pesan Terkini
+             </h2>
+             <Link to="/admin/messages" className="px-6 py-3 bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20">Semua</Link>
           </div>
-          <div className="overflow-x-auto"><table className="w-full">
+          <div className="overflow-x-auto">
+            <table className="w-full">
             <tbody className="divide-y divide-slate-50 dark:divide-emerald-900/10">
               {messagesSorted.map((msg, i) => (
                 <Fragment key={msg.id}>
                   {i === firstReadIdx && firstReadIdx > 0 && (
-                    <tr className="border-t-2 border-emerald-100 dark:border-zinc-700">
-                      <td colSpan={3} className="text-[8px] font-black uppercase tracking-widest text-emerald-400 dark:text-zinc-500 px-6 py-2">— Sudah Dibaca —</td>
+                    <tr className="bg-slate-50/50 dark:bg-emerald-900/5">
+                      <td colSpan={3} className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-300 dark:text-emerald-100/20 px-8 py-3 text-center">— Sudah Dibaca —</td>
                     </tr>
                   )}
-                <tr className="transition-all duration-200 cursor-pointer border-l-4 border-transparent hover:border-emerald-500 dark:hover:border-emerald-400 hover:bg-slate-100 dark:hover:bg-zinc-800/60 hover:shadow-sm" onClick={() => setSelectedMessage(msg)}>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[9px] font-black shadow-sm ${!msg.isRead ? 'bg-emerald-600 text-white dark:bg-emerald-600' : 'bg-slate-50 text-slate-300 dark:bg-zinc-600 dark:text-white'}`}>
+                <tr className="transition-all duration-200 cursor-pointer group hover:bg-slate-50 dark:hover:bg-emerald-900/20" onClick={() => setSelectedMessage(msg)}>
+                  <td className="px-8 py-6">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-xs font-black shadow-sm ${!msg.isRead ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-400 dark:bg-emerald-900/30'}`}>
                         {msg.name?.charAt(0) || '?'}
                       </div>
                       <div>
-                        <p className="text-xs font-black text-slate-900 dark:text-white">{msg.name}</p>
-                        <p className="text-[9px] text-slate-300 dark:text-zinc-400 font-bold">{msg.email}</p>
+                        <p className={`text-sm font-black ${!msg.isRead ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-emerald-100/30'}`}>{msg.name}</p>
+                        <p className="text-[10px] text-slate-400 font-bold">{msg.email}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 hidden sm:table-cell">
-                     <p className="text-xs font-bold text-slate-600 dark:text-zinc-400 truncate max-w-[200px]">{msg.subject || '-'}</p>
+                  <td className="px-8 py-6 hidden sm:table-cell">
+                     <p className="text-xs font-bold text-slate-500 dark:text-emerald-100/40 truncate max-w-[250px]">{msg.subject || '-'}</p>
                   </td>
-                  <td className="px-6 py-4 text-right">
-                     <span className="material-symbols-outlined text-sm text-slate-200">chevron_right</span>
+                  <td className="px-8 py-6 text-right">
+                     <MaterialIcon name="chevron_right" className="text-slate-200 group-hover:text-emerald-600 transition-colors" />
                   </td>
                 </tr>
                 </Fragment>
@@ -270,65 +294,71 @@ export default function Dashboard() {
           </table></div>
         </div>
 
-        <div className="bg-emerald-600 p-6 rounded-2xl text-white flex flex-col shadow-xl relative overflow-hidden">
+        <div className="bg-emerald-600 p-10 rounded-[2.5rem] text-white flex flex-col shadow-2xl relative overflow-hidden group">
           <div className="relative z-10 flex flex-col h-full">
-            <h2 className="text-lg font-black tracking-tight mb-6">Aksi</h2>
-            <div className="space-y-2">
+            <h2 className="text-xl font-black tracking-tight mb-10 flex items-center gap-3">
+               <MaterialIcon name="bolt" />
+               Aksi Cepat
+            </h2>
+            <div className="space-y-3">
               {[
-                { title: 'Halaman', path: '/admin/pages', icon: 'description' },
-                { title: 'Layanan', path: '/admin/services', icon: 'handshake' },
-                { title: 'Portofolio', path: '/admin/experience', icon: 'work' },
+                { title: 'Manajemen Halaman', path: '/admin/pages', icon: 'description' },
+                { title: 'Layanan Kami', path: '/admin/services', icon: 'handshake' },
+                { title: 'Portofolio & Klien', path: '/admin/experience', icon: 'work' },
+                { title: 'Media & Galeri', path: '/admin/media', icon: 'perm_media' },
               ].map(action => (
-                <button key={action.title} onClick={() => navigate(action.path)} className="w-full flex items-center justify-between border border-white/10 p-3 rounded-xl transition-all hover:bg-white/5">
-                  <span className="font-extrabold text-xs tracking-tight uppercase">{action.title}</span>
-                  <span className="material-symbols-outlined text-md">{action.icon}</span>
+                <button key={action.title} onClick={() => navigate(action.path)} className="w-full flex items-center justify-between border border-white/10 p-5 rounded-[1.5rem] transition-all hover:bg-white/10 hover:translate-x-2">
+                  <span className="font-black text-[10px] tracking-[0.1em] uppercase">{action.title}</span>
+                  <MaterialIcon name={action.icon} className="text-xl" />
                 </button>
               ))}
             </div>
           </div>
+          <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-white/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700" />
         </div>
       </div>
 
       <AnimatePresence>
         {selectedMessage && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMessage(null)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
-            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="bg-surface-container-lowest dark:bg-emerald-950 w-full max-w-2xl relative z-10 rounded-[2rem] shadow-2xl overflow-hidden border border-emerald-500/10 flex flex-col max-h-[90vh]">
-              <div className="p-4 lg:p-8 pb-4 border-b border-surface-container-high flex justify-between items-start">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMessage(null)} className="absolute inset-0 bg-slate-950/60 backdrop-blur-md" />
+            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="bg-white dark:bg-[#022c22] w-full max-w-2xl relative z-10 rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/5 flex flex-col max-h-[90vh]">
+              <div className="p-10 pb-6 border-b border-slate-50 dark:border-emerald-900/10 flex justify-between items-start">
                 <div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight mb-2">{selectedMessage.subject || 'No Subject'}</h3>
+                  <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-2 leading-tight">{selectedMessage.subject || 'Pesan Tanpa Subjek'}</h3>
                   <div className="flex items-center gap-3">
-                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg uppercase tracking-widest">{selectedMessage.name}</span>
+                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 rounded-xl uppercase tracking-widest">{selectedMessage.name}</span>
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{timeAgo(selectedMessage.createdAt)}</span>
                   </div>
                 </div>
-                <button onClick={() => setSelectedMessage(null)} className="p-2 hover:bg-slate-50 text-slate-300"><span className="material-symbols-outlined">close</span></button>
+                <button onClick={() => setSelectedMessage(null)} className="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-emerald-900/30 flex items-center justify-center text-slate-400 hover:text-slate-900 transition-colors"><MaterialIcon name="close" /></button>
               </div>
-              <div className="p-4 lg:p-8 overflow-y-auto flex-1">
-                <div className="bg-surface-container-low/50 dark:bg-emerald-900/10 p-6 rounded-2xl border border-surface-container-high dark:border-emerald-900/20 mb-6">
-                  <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap font-medium">
+              <div className="p-10 overflow-y-auto flex-1 custom-scrollbar">
+                <div className="bg-slate-50 dark:bg-emerald-900/10 p-8 rounded-[2rem] border border-slate-100 dark:border-emerald-900/20 mb-8">
+                  <p className="text-sm text-slate-700 dark:text-emerald-100/70 leading-relaxed whitespace-pre-wrap font-medium">
                     {selectedMessage.message}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-4 bg-surface-container-lowest dark:bg-emerald-900 border border-secondary-container rounded-xl">
-                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Email Pengirim</p>
+                  <div className="p-6 bg-white dark:bg-[#022c22] border border-slate-100 dark:border-emerald-900/20 rounded-2xl">
+                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Email Pengirim</p>
                     <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.email}</p>
                   </div>
-                  <div className="p-4 bg-white dark:bg-emerald-900 border border-secondary-container rounded-xl">
-                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Nomor Telepon</p>
+                  <div className="p-6 bg-white dark:bg-[#022c22] border border-slate-100 dark:border-emerald-900/20 rounded-2xl">
+                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Nomor Telepon</p>
                     <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.phone || 'Tidak tersedia'}</p>
                   </div>
                 </div>
               </div>
-              <div className="p-4 lg:p-8 pt-4 bg-surface-container-low/30 dark:bg-emerald-900/10 border-t border-surface-container-high dark:border-emerald-900/20 flex flex-col sm:flex-row gap-4">
-                <button onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-95">
-                  <span className="material-symbols-outlined">chat</span>
-                  Balas via WhatsApp
+              <div className="p-10 pt-4 bg-slate-50/50 dark:bg-[#064e3b]/20 border-t border-slate-50 dark:border-emerald-900/10 flex flex-col sm:flex-row gap-4">
+                <button onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#128C7E] text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-95">
+                  <MaterialIcon name="chat" />
+                  Balas WhatsApp
                 </button>
-                <button onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-95">
-                  <span className="material-symbols-outlined">mail</span>
-                  Balas via Email
+                <button onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-3 bg-slate-900 dark:bg-emerald-700 text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-slate-900/20 transition-all hover:scale-[1.02] active:scale-95">
+                  <MaterialIcon name="mail" />
+                  Balas Email
                 </button>
               </div>
             </motion.div>
@@ -336,12 +366,16 @@ export default function Dashboard() {
         )}
       </AnimatePresence>
 
-      <QuickAction onNewProject={() => navigate('/admin/experience')} onNewService={() => navigate('/admin/services')} onUploadMedia={() => navigate('/admin/media')} />
+      <QuickAction 
+        onNewProject={() => navigate('/admin/experience')} 
+        onNewService={() => navigate('/admin/services')} 
+        onUploadMedia={() => navigate('/admin/media')} 
+      />
 
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[110] bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10 font-extrabold text-xs">
-            <span className="material-symbols-outlined text-emerald-400 font-bold text-sm">check_circle</span>
+          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[110] bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl border border-white/10 font-black text-[10px] uppercase tracking-widest flex items-center gap-3">
+            <MaterialIcon name="check_circle" className="text-emerald-400" />
             {toast}
           </motion.div>
         )}

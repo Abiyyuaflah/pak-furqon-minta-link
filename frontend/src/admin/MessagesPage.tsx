@@ -18,6 +18,16 @@ interface Message {
   isRead: boolean;
 }
 
+const timeAgo = (date: string) => {
+  const seconds = Math.floor((new Date().getTime() - new Date(date).getTime()) / 1000);
+  if (seconds < 60) return 'Baru saja';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m lalu`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}j lalu`;
+  return new Date(date).toLocaleDateString('id-ID');
+};
+
 export default function MessagesPage() {
   const { isAuthenticated } = useAuthStore();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -44,9 +54,7 @@ export default function MessagesPage() {
       const res = await api.get('/contact/messages');
       setMessages(res.data);
     } catch (err: any) {
-      console.error('Error fetching messages:', err);
-      const errorMsg = err.response?.data?.error || err.message || 'Unknown error';
-      setToast(`Gagal memuat: ${errorMsg}`);
+      setToast('❌ Gagal memuat pesan');
     } finally {
       setIsLoading(false);
     }
@@ -57,7 +65,7 @@ export default function MessagesPage() {
       await api.patch(`/contact/messages/${id}/read`, { isRead: !currentStatus });
       fetchMessages();
     } catch (err) {
-      setToast('Gagal update status pesan');
+      setToast('❌ Gagal update status');
     }
   };
 
@@ -66,8 +74,9 @@ export default function MessagesPage() {
     try {
       await api.patch('/contact/messages/read-all');
       fetchMessages();
+      setToast('✅ Semua pesan ditandai dibaca');
     } catch (err) {
-      setToast('Gagal menandai semua pesan sebagai dibaca');
+      setToast('❌ Gagal');
     }
   };
 
@@ -76,335 +85,147 @@ export default function MessagesPage() {
     try {
       await api.delete(`/contact/messages/${id}`);
       fetchMessages();
-      setToast('Pesan berhasil dihapus');
+      setToast('🗑️ Pesan berhasil dihapus');
     } catch (err) {
-      setToast('Gagal menghapus pesan');
+      setToast('❌ Gagal');
     }
   };
 
   const handleReplyWA = (phone: string | null, name: string) => {
-    if (!phone) {
-      setToast('Nomor telepon tidak tersedia.');
-      return;
-    }
-    // Clean phone number: remove non-digits
+    if (!phone) { setToast('Nomor tidak tersedia'); return; }
     const cleanPhone = phone.replace(/\D/g, '');
-    // Ensure it starts with country code (e.g., 62 for Indonesia)
-    let finalPhone = cleanPhone;
-    if (finalPhone.startsWith('0')) {
-      finalPhone = '62' + finalPhone.substring(1);
-    } else if (!finalPhone.startsWith('62') && finalPhone.length > 0) {
-      finalPhone = '62' + finalPhone;
-    }
-
-    const text = encodeURIComponent(`Halo ${name}, terima kasih telah menghubungi Wahana Data Utama. Menanggapi pesan Anda mengenai...`);
+    let finalPhone = cleanPhone.startsWith('0') ? '62' + cleanPhone.substring(1) : (cleanPhone.startsWith('62') ? cleanPhone : '62' + cleanPhone);
+    const text = encodeURIComponent(`Halo ${name}, terima kasih telah menghubungi Wahana Data Utama...`);
     window.open(`https://wa.me/${finalPhone}?text=${text}`, '_blank');
   };
 
   const handleReplyEmail = (email: string, subject: string, name: string) => {
     const mailSubject = encodeURIComponent(`Re: ${subject} - Wahana Data Utama`);
     const body = encodeURIComponent(`Halo ${name},\n\nTerima kasih telah menghubungi kami.\n\n`);
-    const mailtoUrl = `mailto:${email}?subject=${mailSubject}&body=${body}`;
-
-    // Create hidden link and click it (most robust method for mailto)
-    const link = document.createElement('a');
-    link.href = mailtoUrl;
-    link.click();
+    window.location.href = `mailto:${email}?subject=${mailSubject}&body=${body}`;
   };
 
   const filteredMessages = messages.filter(m => filter === 'ALL' ? true : !m.isRead);
-  const unreadMessages = filteredMessages.filter(m => !m.isRead);
-  const readMessages = filteredMessages.filter(m => m.isRead);
 
   return (
-    <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto pb-12">
+    <div className="p-8 md:p-12 space-y-8 max-w-[1600px] mx-auto pb-20 font-body">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-emerald-900/10 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white dark:bg-[#064e3b]/20 p-8 rounded-[2rem] border border-slate-200 dark:border-emerald-900/20 shadow-sm">
         <div>
-          <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white">Pesan Masuk</h1>
-          <p className="text-sm text-outline font-medium mt-1">Kelola semua komunikasi masuk dari sistem manajemen konten Anda.</p>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Kotak Masuk</h1>
+          <p className="text-xs text-slate-500 dark:text-emerald-100/50 font-bold mt-1 uppercase tracking-widest">Kelola Hubungan dengan Calon Klien</p>
         </div>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={handleMarkAllAsRead}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-none font-black text-[10px] flex items-center gap-2 shadow-lg shadow-emerald-900/20 active:scale-95 transition-all uppercase tracking-widest"
+        
+        <div className="flex items-center gap-3 bg-slate-100 dark:bg-emerald-900/20 p-1.5 rounded-2xl">
+          <button 
+            onClick={() => setFilter('ALL')}
+            className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'ALL' ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-400 dark:text-emerald-100/30'}`}
           >
-            <MaterialIcon name="mark_email_read" className="text-base" />
-            Tandai Dibaca
+            Semua
+          </button>
+          <button 
+            onClick={() => setFilter('UNREAD')}
+            className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'UNREAD' ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-400 dark:text-emerald-100/30'}`}
+          >
+            Belum Dibaca
           </button>
         </div>
       </div>
 
-      {/* Bento Style Table Wrapper */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-surface-container-lowest dark:bg-zinc-950/20 rounded-[2rem] border border-gray-100 dark:border-zinc-800 overflow-hidden font-body"
-      >
-        {/* Filter Bar */}
-        <div className="p-4 lg:p-6 flex flex-wrap items-center justify-between gap-4 bg-gray-50 dark:bg-zinc-900/10">
-          <div className="flex items-center gap-4">
-            <div className="flex bg-white dark:bg-zinc-950 rounded-lg p-1 border border-gray-100 dark:border-zinc-800">
-              <button
-                onClick={() => setFilter('ALL')}
-                className={`px-4 py-1.5 rounded-md text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'ALL' ? 'bg-emerald-600 text-white' : 'text-gray-500 dark:text-zinc-500 hover:text-emerald-600'}`}
-              >
-                Semua
-              </button>
-              <button
-                onClick={() => setFilter('UNREAD')}
-                className={`px-4 py-1.5 rounded-md text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'UNREAD' ? 'bg-emerald-600 text-white' : 'text-gray-500 dark:text-zinc-500 hover:text-emerald-600'}`}
-              >
-                Baru
-              </button>
-            </div>
-          </div>
-          <div className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest">
-            Total {messages.length} Pesan Masuk
-          </div>
-        </div>
-
-        {/* Table Content */}
-        <div className="overflow-x-auto">
-          {isLoading ? (
-            <div className="p-20 text-center text-outline font-extrabold animate-pulse">MEMUAT PESAN...</div>
-          ) : (
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50 dark:bg-zinc-800/20 border-b border-gray-100 dark:border-zinc-800 text-gray-500 dark:text-zinc-400 font-extrabold">
-                  <th className="px-4 lg:px-8 py-4 lg:py-5 text-[10px] uppercase tracking-widest">Pengirim</th>
-                  <th className="px-3 lg:px-6 py-4 lg:py-5 text-[10px] uppercase tracking-widest hidden sm:table-cell">Subjek</th>
-                  <th className="px-3 lg:px-6 py-4 lg:py-5 text-[10px] uppercase tracking-widest text-center hidden md:table-cell">Waktu</th>
-                  <th className="px-3 lg:px-6 py-4 lg:py-5 text-[10px] uppercase tracking-widest text-center">Status</th>
-                  <th className="px-4 lg:px-8 py-4 lg:py-5 text-[10px] uppercase tracking-widest text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-zinc-800">
-                {unreadMessages.map((msg) => (
-                    <tr
-                      key={msg.id}
-                      onClick={() => {
-                        setSelectedMessage(msg);
-                        if (!msg.isRead) handleToggleRead(msg.id, false);
-                      }}
-                      className="bg-emerald-100 dark:bg-emerald-900/20 hover:bg-emerald-200 dark:hover:bg-emerald-900/30 transition-colors group cursor-pointer relative overflow-hidden"
-                    >
-                      <td className="px-4 lg:px-8 py-4 lg:py-5">
-                        <div className="absolute left-0 top-0 w-1 h-full bg-emerald-500" />
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm bg-primary text-white dark:text-zinc-300 ring-2 ring-white dark:ring-zinc-700 shadow-sm">
-                            {msg.name?.charAt(0) || '?'}
-                          </div>
-                          <div>
-                            <p className="text-sm font-extrabold text-gray-900 dark:text-white">{msg.name || 'Tanpa Nama'}</p>
-                            <p className="text-[10px] text-slate-400 font-bold tracking-tight hidden sm:block">{msg.email}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-3 lg:px-6 py-4 lg:py-5 hidden sm:table-cell">
-                        <p className="text-sm font-extrabold truncate max-w-[120px] lg:max-w-xs text-gray-900 dark:text-white">{msg.subject}</p>
-                        <p className="text-xs text-slate-400 truncate max-w-[120px] lg:max-w-xs font-medium">{msg.message}</p>
-                      </td>
-                      <td className="px-3 lg:px-6 py-4 lg:py-5 text-center hidden md:table-cell">
-                        <span className="text-xs font-extrabold text-gray-500 dark:text-zinc-400">
-                          {new Date(msg.createdAt).toLocaleDateString('id-ID')}
-                        </span>
-                      </td>
-                      <td className="px-3 lg:px-6 py-4 lg:py-5 text-center">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-[8px] lg:text-[10px] font-extrabold uppercase tracking-wider ${!msg.isRead ? 'bg-primary text-white' : 'bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400'}`}>
-                          {!msg.isRead ? 'Baru' : 'Dibaca'}
-                        </span>
-                      </td>
-                      <td className="px-4 lg:px-8 py-4 lg:py-5 text-right">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            onClick={(e) => { e.stopPropagation(); handleDelete(msg.id); }}
-                            className="p-2 hover:bg-error-container/50 rounded-lg text-error transition-all opacity-0 group-hover:opacity-100"
-                            title="Hapus"
-                          >
-                            <MaterialIcon name="delete" className="text-xl font-bold" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-
-                  {readMessages.length > 0 && unreadMessages.length > 0 && (
-                    <tr className="border-none">
-                      <td colSpan={5} className="px-4 lg:px-8 py-4">
-                        <div className="flex items-center gap-4">
-                          <div className="h-px flex-1 bg-gray-200 dark:bg-zinc-700"></div>
-                          <span className="text-[8px] font-black uppercase tracking-widest text-gray-400 dark:text-zinc-500">Pesan Lama</span>
-                          <div className="h-px flex-1 bg-gray-200 dark:bg-zinc-700"></div>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-
-                  {readMessages.map((msg) => (
-                    <tr
-                      key={msg.id}
-                      onClick={() => setSelectedMessage(msg)}
-                      className="hover:bg-gray-50 dark:hover:bg-zinc-800/10 transition-colors group cursor-pointer"
-                    >
-                      <td className="px-4 lg:px-8 py-4 lg:py-5">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm bg-gray-200 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400 ring-2 ring-white dark:ring-zinc-700 shadow-sm">
-                            {msg.name?.charAt(0) || '?'}
-                          </div>
-                          <div>
-                            <p className="text-sm font-extrabold text-gray-900 dark:text-white">{msg.name || 'Tanpa Nama'}</p>
-                            <p className="text-[10px] text-slate-400 font-bold tracking-tight hidden sm:block">{msg.email}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-3 lg:px-6 py-4 lg:py-5 hidden sm:table-cell">
-                        <p className="text-sm font-extrabold truncate max-w-[120px] lg:max-w-xs text-gray-900 dark:text-white">{msg.subject}</p>
-                        <p className="text-xs text-slate-400 truncate max-w-[120px] lg:max-w-xs font-medium">{msg.message}</p>
-                      </td>
-                      <td className="px-3 lg:px-6 py-4 lg:py-5 text-center hidden md:table-cell">
-                        <span className="text-xs font-extrabold text-gray-500 dark:text-zinc-400">
-                          {new Date(msg.createdAt).toLocaleDateString('id-ID')}
-                        </span>
-                      </td>
-                      <td className="px-3 lg:px-6 py-4 lg:py-5 text-center">
-                        <span className="inline-flex items-center px-2 py-1 rounded-full text-[8px] lg:text-[10px] font-extrabold uppercase tracking-wider bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400">
-                          Dibaca
-                        </span>
-                      </td>
-                      <td className="px-4 lg:px-8 py-4 lg:py-5 text-right">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            onClick={(e) => { e.stopPropagation(); handleDelete(msg.id); }}
-                            className="p-2 hover:bg-error-container/50 rounded-lg text-error transition-all opacity-0 group-hover:opacity-100"
-                            title="Hapus"
-                          >
-                            <MaterialIcon name="delete" className="text-xl font-bold" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-
-        {/* Pagination Control */}
-        <div className="px-4 lg:px-8 py-4 lg:py-6 flex flex-wrap items-center justify-between gap-4 bg-gray-50 dark:bg-zinc-900/10 border-t border-gray-100 dark:border-zinc-800">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-gray-500 dark:text-zinc-400">Tampilkan</span>
-            <select className="bg-white dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-extrabold outline-none dark:text-white">
-              <option>10</option>
-              <option>25</option>
-              <option>50</option>
-            </select>
-            <span className="text-xs font-bold text-gray-500 dark:text-zinc-400">baris</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button className="w-10 h-10 flex items-center justify-center rounded-xl border border-secondary-container text-slate-400 hover:text-primary hover:border-primary transition-all disabled:opacity-30" disabled>
-              <MaterialIcon name="chevron_left" />
-            </button>
-            <button className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary text-white font-extrabold text-sm shadow-md">1</button>
-            <button className="w-10 h-10 flex items-center justify-center rounded-xl border border-secondary-container text-slate-400 hover:text-primary hover:border-primary transition-all disabled:opacity-30" disabled>
-              <MaterialIcon name="chevron_right" />
-            </button>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Contextual Note (Bento Sub-element) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="col-span-2 bg-gray-50 dark:bg-zinc-900/10 p-6 rounded-[1.5rem] flex items-center gap-6 border border-gray-100 dark:border-zinc-800">
-          <div className="w-16 h-16 bg-white dark:bg-zinc-950 rounded-full flex-shrink-0 flex items-center justify-center shadow-md">
-            <MaterialIcon name="auto_awesome" className="text-primary dark:text-emerald-300 text-3xl" />
-          </div>
-          <div>
-            <h4 className="text-lg font-extrabold text-gray-900 dark:text-white mb-1">Penyaringan Cerdas Aktif</h4>
-            <p className="text-sm text-gray-500 dark:text-zinc-400 font-bold">
-              Sistem secara otomatis mengkategorikan pesan berdasarkan urgensi dan departemen terkait untuk mempercepat alur kerja Anda.
-            </p>
-          </div>
-        </div>
-        <div className="bg-gray-50 dark:bg-zinc-900/10 p-6 rounded-[1.5rem] flex flex-col justify-center border border-gray-100 dark:border-zinc-800">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gray-500 dark:text-zinc-400 mb-2">Kapasitas Kotak Masuk</p>
-          <div className="w-full bg-white dark:bg-zinc-950 rounded-full h-2 mb-3 overflow-hidden shadow-inner">
-            <div className="bg-primary dark:bg-emerald-400 h-full rounded-full" style={{ width: '65%' }}></div>
-          </div>
-          <p className="text-xs font-bold text-gray-900 dark:text-white">3.2 GB <span className="text-gray-400 dark:text-zinc-500">dari 5 GB digunakan</span></p>
-        </div>
+      <div className="flex justify-end">
+         <button onClick={handleMarkAllAsRead} className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center gap-2 hover:translate-x-1 transition-transform">
+            Tandai Semua Dibaca <MaterialIcon name="done_all" className="text-sm" />
+         </button>
       </div>
 
-      {/* Message Detail Modal */}
+      {isLoading ? (
+        <div className="py-20 text-center opacity-20">
+          <MaterialIcon name="refresh" className="animate-spin text-4xl" />
+        </div>
+      ) : (
+        <div className="bg-white dark:bg-[#064e3b]/10 rounded-[2.5rem] border border-slate-200 dark:border-emerald-900/20 shadow-sm overflow-hidden">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="bg-slate-50/50 dark:bg-emerald-900/10 border-b border-slate-100 dark:border-emerald-900/20 text-slate-400 dark:text-emerald-100/30">
+                <th className="px-8 py-5 text-[9px] font-black uppercase tracking-[0.2em]">Pengirim</th>
+                <th className="px-8 py-5 text-[9px] font-black uppercase tracking-[0.2em] hidden md:table-cell">Pesan & Subjek</th>
+                <th className="px-8 py-5 text-[9px] font-black uppercase tracking-[0.2em] text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50 dark:divide-emerald-900/10">
+              {filteredMessages.map((msg) => (
+                <tr key={msg.id} onClick={() => { setSelectedMessage(msg); if (!msg.isRead) handleToggleRead(msg.id, false); }} className={`group transition-all cursor-pointer ${!msg.isRead ? 'bg-emerald-50/50 dark:bg-emerald-900/5' : 'hover:bg-slate-50/50 dark:hover:bg-emerald-900/10'}`}>
+                  <td className="px-8 py-6">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-12 h-12 rounded-[1.25rem] flex items-center justify-center text-sm font-black shadow-sm ${!msg.isRead ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-400 dark:bg-emerald-900/30'}`}>
+                        {msg.name?.charAt(0) || '?'}
+                      </div>
+                      <div>
+                        <p className={`text-sm font-black ${!msg.isRead ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>{msg.name}</p>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{timeAgo(msg.createdAt)}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-8 py-6 hidden md:table-cell">
+                    <p className={`text-xs font-black truncate max-w-sm ${!msg.isRead ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>{msg.subject || 'Tanpa Subjek'}</p>
+                    <p className="text-[10px] text-slate-400 mt-1 line-clamp-1">{msg.message}</p>
+                  </td>
+                  <td className="px-8 py-6 text-right">
+                    <div className="flex justify-end items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                       <button onClick={(e) => { e.stopPropagation(); handleDelete(msg.id); }} className="w-10 h-10 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all"><MaterialIcon name="delete" className="text-lg" /></button>
+                       <MaterialIcon name="chevron_right" className="text-slate-300" />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {filteredMessages.length === 0 && (
+            <div className="py-20 text-center text-slate-300 dark:text-emerald-100/10 uppercase tracking-widest text-[10px] font-black">Kotak masuk kosong</div>
+          )}
+        </div>
+      )}
+
+      {/* Message Modal */}
       <AnimatePresence>
         {selectedMessage && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedMessage(null)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-md"
-            />
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="bg-white dark:bg-zinc-900 w-full max-w-2xl relative z-10 rounded-2xl shadow-2xl overflow-hidden border border-white/5 flex flex-col max-h-[90vh]"
-            >
-              {/* Modal Header */}
-              <div className="px-4 lg:px-8 py-4 lg:py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMessage(null)} className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" />
+            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="bg-white dark:bg-[#022c22] w-full max-w-2xl relative z-10 rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/5 flex flex-col max-h-[90vh]">
+              <div className="p-10 pb-6 border-b border-slate-50 dark:border-emerald-900/10 flex justify-between items-start bg-white/80 dark:bg-[#022c22]/80 backdrop-blur-xl">
                 <div>
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-widest uppercase">{selectedMessage.subject}</h3>
-                  <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">{selectedMessage.name || 'Anonim'} · {new Date(selectedMessage.createdAt).toLocaleString('id-ID')}</p>
-                </div>
-                <button
-                  onClick={() => setSelectedMessage(null)}
-                  className="w-10 h-10 border border-slate-100 dark:border-zinc-800 flex items-center justify-center text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-all"
-                >
-                  <MaterialIcon name="close" />
-                </button>
-              </div>
-
-              {/* Modal Body */}
-              <div className="flex-1 overflow-y-auto p-4 lg:p-8 space-y-8 custom-scrollbar">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Pesan</label>
-                  <div className="px-4 py-3 rounded-xl text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 text-gray-900 dark:text-white">
-                    <p className="whitespace-pre-wrap">{selectedMessage.message}</p>
+                  <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-2">{selectedMessage.subject || 'Tanpa Subjek'}</h3>
+                  <div className="flex items-center gap-3">
+                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 rounded-xl uppercase tracking-widest">{selectedMessage.name}</span>
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{timeAgo(selectedMessage.createdAt)}</span>
                   </div>
                 </div>
-
+                <button onClick={() => setSelectedMessage(null)} className="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-emerald-900/30 flex items-center justify-center text-slate-400 hover:text-slate-900 transition-colors"><MaterialIcon name="close" /></button>
+              </div>
+              <div className="p-10 overflow-y-auto flex-1 custom-scrollbar">
+                <div className="bg-slate-50 dark:bg-emerald-900/10 p-8 rounded-[2rem] border border-slate-100 dark:border-emerald-900/20 mb-8">
+                  <p className="text-sm text-slate-700 dark:text-emerald-100/70 leading-relaxed whitespace-pre-wrap font-medium">
+                    {selectedMessage.message}
+                  </p>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Email Pengirim</label>
-                    <div className="px-4 py-3 rounded-xl text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 text-gray-900 dark:text-white">
-                      {selectedMessage.email}
-                    </div>
+                  <div className="p-6 bg-white dark:bg-[#022c22] border border-slate-100 dark:border-emerald-900/20 rounded-2xl">
+                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Email Pengirim</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.email}</p>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Nomor Telepon</label>
-                    <div className="px-4 py-3 rounded-xl text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 text-gray-900 dark:text-white">
-                      {selectedMessage.phone || 'Tidak tersedia'}
-                    </div>
+                  <div className="p-6 bg-white dark:bg-[#022c22] border border-slate-100 dark:border-emerald-900/20 rounded-2xl">
+                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Nomor Telepon</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedMessage.phone || '-'}</p>
                   </div>
                 </div>
               </div>
-
-              {/* Modal Footer (Action Bar) */}
-              <div className="p-4 lg:p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-col sm:flex-row gap-4">
-                <button
-                  onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)}
-                  className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg transition-all active:scale-[0.98]"
-                >
-                  <MaterialIcon name="chat" className="text-sm" />
-                  Balas WA
+              <div className="p-10 pt-4 bg-slate-50/50 dark:bg-[#064e3b]/20 border-t border-slate-50 dark:border-emerald-900/10 flex flex-col sm:flex-row gap-4">
+                <button onClick={() => handleReplyWA(selectedMessage.phone, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#128C7E] text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-95">
+                  <MaterialIcon name="chat" />
+                  Balas WhatsApp
                 </button>
-                <button
-                  onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)}
-                  className="flex-1 flex items-center justify-center gap-2 bg-primary text-zinc-950 hover:bg-green-500 dark:hover:bg-emerald-400 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-xl transition-all active:scale-[0.98]"
-                >
-                  <MaterialIcon name="mail" className="text-sm" />
+                <button onClick={() => handleReplyEmail(selectedMessage.email, selectedMessage.subject, selectedMessage.name)} className="flex-1 flex items-center justify-center gap-3 bg-slate-900 dark:bg-emerald-700 text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-slate-900/20 transition-all hover:scale-[1.02] active:scale-95">
+                  <MaterialIcon name="mail" />
                   Balas Email
                 </button>
               </div>
@@ -415,9 +236,8 @@ export default function MessagesPage() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-none shadow-2xl flex items-center gap-3 border border-emerald-400/20">
-            <MaterialIcon name="check_circle" className="text-emerald-400" />
-            <span className="font-bold text-xs uppercase tracking-widest">{toast}</span>
+          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[120] bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl border border-white/10 font-black text-[10px] uppercase tracking-widest">
+            {toast}
           </motion.div>
         )}
       </AnimatePresence>

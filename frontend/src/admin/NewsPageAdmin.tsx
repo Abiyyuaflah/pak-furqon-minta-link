@@ -42,11 +42,6 @@ function generateSlug(title: string): string {
     .trim();
 }
 
-const formatDate = (dateString: string) => {
-  const date = new Date(dateString);
-  return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-};
-
 export default function NewsPageAdmin() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -135,17 +130,8 @@ export default function NewsPageAdmin() {
     } else {
       setEditingArticle(null);
       setFormData({
-        slug: '',
-        title: '',
-        summary: '',
-        content: '',
-        featuredImage: '',
-        category: '',
-        author: '',
-        tags: '',
-        publishedAt: new Date().toISOString().split('T')[0],
-        isFeatured: false,
-        isPublished: true,
+        slug: '', title: '', summary: '', content: '', featuredImage: '', category: '', author: '', tags: '',
+        publishedAt: new Date().toISOString().split('T')[0], isFeatured: false, isPublished: true,
       });
     }
     setIsDrawerOpen(true);
@@ -156,51 +142,24 @@ export default function NewsPageAdmin() {
     setEditingArticle(null);
   };
 
-  const handleTitleChange = (title: string) => {
-    setFormData(prev => ({
-      ...prev,
-      title,
-      slug: prev.slug || generateSlug(title),
-    }));
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-
-    const data = {
-      ...formData,
-      tags: formData.tags.split(',').map(t => t.trim()).filter(Boolean),
-    };
-
+    const data = { ...formData, tags: formData.tags.split(',').map(t => t.trim()).filter(Boolean) };
     try {
       if (editingArticle) {
         await api.put(`/articles/${editingArticle.id}`, data);
         setToast('✅ Perubahan Disimpan');
-        logActivity({
-          action: 'Mengubah',
-          actor: 'Administrator',
-          target: formData.title,
-          section: 'Berita',
-          page: 'Admin Panel',
-          type: 'admin'
-        });
+        logActivity({ action: 'Mengubah', actor: 'Administrator', target: formData.title, section: 'Berita', page: 'Admin Panel', type: 'admin' });
       } else {
         await api.post('/articles', data);
         setToast('✅ Berita Berhasil Ditambahkan');
-        logActivity({
-          action: 'Membuat',
-          actor: 'Administrator',
-          target: formData.title,
-          section: 'Berita',
-          page: 'Admin Panel',
-          type: 'admin'
-        });
+        logActivity({ action: 'Membuat', actor: 'Administrator', target: formData.title, section: 'Berita', page: 'Admin Panel', type: 'admin' });
       }
       fetchArticles();
       closeDrawer();
     } catch (error: any) {
-      setToast(`❌ ${error.response?.data?.error || 'Gagal menyimpan'}`);
+      setToast('❌ Gagal Menyimpan');
     } finally {
       setIsSaving(false);
     }
@@ -210,36 +169,11 @@ export default function NewsPageAdmin() {
     if (!confirm('Hapus berita ini?')) return;
     try {
       await api.delete(`/articles/${id}`);
-      setToast('✅ Berita Dihapus');
-      logActivity({
-        action: 'Menghapus',
-        actor: 'Administrator',
-        target: title,
-        section: 'Berita',
-        page: 'Admin Panel',
-        type: 'admin'
-      });
+      setToast('🗑️ Berita Dihapus');
+      logActivity({ action: 'Menghapus', actor: 'Administrator', target: title, section: 'Berita', page: 'Admin Panel', type: 'admin' });
       fetchArticles();
     } catch (error) {
-      setToast('❌ Gagal menghapus');
-    }
-  };
-
-  const toggleFeatured = async (article: Article) => {
-    try {
-      await api.patch(`/articles/${article.id}/featured`, { isFeatured: !article.isFeatured });
-      fetchArticles();
-    } catch (error) {
-      setToast('❌ Gagal mengubah status');
-    }
-  };
-
-  const togglePublish = async (article: Article) => {
-    try {
-      await api.patch(`/articles/${article.id}/publish`, { isPublished: !article.isPublished });
-      fetchArticles();
-    } catch (error) {
-      setToast('❌ Gagal mengubah status');
+      setToast('❌ Gagal Menghapus');
     }
   };
 
@@ -250,305 +184,176 @@ export default function NewsPageAdmin() {
       await api.post('/categories', { name });
       setToast('✅ Kategori Ditambahkan');
       fetchCategories();
-    } catch (error: any) {
-      setToast(`❌ ${error.response?.data?.error || 'Gagal menambahkan kategori'}`);
+    } catch {
+      setToast('❌ Gagal');
     }
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-20 font-body">
-      <div className="flex justify-between items-center bg-white dark:bg-emerald-950/20 p-6 rounded-xl border border-slate-100 dark:border-emerald-900/10 shadow-sm">
-        <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-widest uppercase">Berita</h1>
+    <div className="p-8 md:p-12 space-y-8 max-w-[1600px] mx-auto pb-20 font-body">
+      {/* Page Header */}
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white dark:bg-[#064e3b]/20 p-8 rounded-[2rem] border border-slate-200 dark:border-emerald-900/20 shadow-sm">
+        <div>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Manajemen Berita</h1>
+          <p className="text-xs text-slate-500 dark:text-emerald-100/50 font-bold mt-1 uppercase tracking-widest">Atur Artikel, Kabar, dan Kategori</p>
+        </div>
+        
         <button
           onClick={() => openDrawer()}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-none font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all flex items-center gap-2 shadow-lg shadow-emerald-900/10"
+          className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-2xl font-black text-[10px] flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/10 active:scale-95 transition-all uppercase tracking-widest"
         >
-          <MaterialIcon name="add" className="text-sm" />
-          Tambah Baru
+          <MaterialIcon name="add_circle" className="text-lg" />
+          Tulis Berita
         </button>
       </div>
 
-      <div className="bg-white dark:bg-emerald-950/20 rounded-xl border border-slate-100 dark:border-emerald-900/10 shadow-sm">
-        <div className="p-4 border-b border-slate-100 dark:border-emerald-900/10 flex flex-col md:flex-row gap-4">
-          <div className="relative flex-1">
-            <MaterialIcon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-emerald-100/30" />
-            <input
-              type="text"
-              placeholder="Cari berita..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-emerald-900/20 rounded-lg focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none bg-white dark:bg-emerald-900/10 text-slate-900 dark:text-white"
-            />
-          </div>
-          <div className="flex gap-2">
-            <select
+      {/* Control Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="relative w-full sm:w-96">
+          <MaterialIcon name="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Cari berita..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-6 py-4 rounded-2xl outline-none bg-white dark:bg-[#064e3b]/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white"
+          />
+        </div>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+           <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="px-4 py-2 border border-slate-200 dark:border-emerald-900/20 rounded-lg focus:border-emerald-500 outline-none bg-white dark:bg-emerald-900/10 text-slate-900 dark:text-white"
+              className="flex-1 sm:flex-none px-6 py-4 rounded-2xl outline-none bg-white dark:bg-[#064e3b]/10 border border-slate-200 dark:border-emerald-900/20 text-[10px] font-black uppercase tracking-widest text-slate-900 dark:text-white"
             >
-              <option value="all" className="dark:bg-emerald-950 dark:text-white">Semua Kategori</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.name} className="dark:bg-emerald-950 dark:text-white">{cat.name}</option>
-              ))}
+              <option value="all">Semua Kategori</option>
+              {categories.map((cat) => <option key={cat.id} value={cat.name}>{cat.name}</option>)}
             </select>
-            <button
-              onClick={handleAddCategory}
-              className="px-4 py-2 border border-slate-200 dark:border-emerald-900/20 rounded-lg hover:bg-slate-50 dark:hover:bg-emerald-900/10 text-slate-600 dark:text-emerald-100/60"
-            >
-              + Kategori
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-slate-100 dark:border-emerald-900/10">
-          {isLoading ? (
-            <div className="col-span-full py-20 text-center opacity-20">
-              <MaterialIcon name="refresh" className="animate-spin text-4xl" />
-            </div>
-          ) : articles.length === 0 ? (
-            <div className="col-span-full py-20 text-center text-slate-400 dark:text-emerald-100/30">
-              <MaterialIcon name="newspaper" className="text-4xl mb-4 opacity-30" />
-              <p className="text-[10px] font-black uppercase tracking-widest">Belum ada berita</p>
-            </div>
-          ) : (
-            articles.map((article, i) => (
-              <motion.div
-                key={article.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: i * 0.03 }}
-                className="bg-white dark:bg-emerald-950/20 p-6 border-r border-b border-slate-100 dark:border-emerald-900/10 flex flex-col group cursor-pointer hover:bg-slate-50 dark:hover:bg-emerald-900/10 transition-colors relative overflow-hidden"
-                onClick={() => openDrawer(article)}
-              >
-                <div className="absolute top-0 left-0 w-1 h-0 bg-emerald-600 group-hover:h-full transition-all duration-300" />
-
-                <div className="flex justify-between items-start mb-4">
-                  {article.featuredImage ? (
-                    <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-100 dark:border-emerald-900/40">
-                      <img src={article.featuredImage} alt="" className="w-full h-full object-cover" />
-                    </div>
-                  ) : (
-                    <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
-                      <MaterialIcon name="article" className="text-xl text-emerald-600 dark:!text-emerald-300" />
-                    </div>
-                  )}
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleDelete(article.id, article.title); }}
-                    className="opacity-0 group-hover:opacity-100 w-8 h-8 flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all rounded-none"
-                  >
-                    <MaterialIcon name="delete" className="text-sm" />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[8px] font-bold rounded-full">
-                    {article.category || '-'}
-                  </span>
-                  <div className="flex items-center gap-1 text-[8px] text-slate-400 dark:text-emerald-100/40">
-                    <MaterialIcon name="visibility" className="text-[10px]" />
-                    {article.views}
-                  </div>
-                </div>
-
-                <h3 className="font-black text-xs tracking-widest text-slate-900 dark:text-white uppercase mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors line-clamp-2">
-                  {article.title}
-                </h3>
-
-                <p className="text-[9px] font-medium text-slate-400 dark:text-emerald-100/30 line-clamp-2 mb-4">
-                  {article.summary || 'Tidak ada ringkasan'}
-                </p>
-
-                <div className="mt-auto pt-3 flex items-center justify-between border-t border-slate-50 dark:border-emerald-900/10 opacity-60 group-hover:opacity-100 transition-opacity">
-                  <div className="flex items-center gap-2 text-[8px] text-slate-400 dark:text-emerald-100/40">
-                    <MaterialIcon name="person" className="text-[10px]" />
-                    <span>{article.author || '-'}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={(e) => { e.stopPropagation(); togglePublish(article); }}
-                      className={`px-1.5 py-0.5 text-[7px] font-black rounded-none uppercase tracking-wider ${article.isPublished ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}`}
-                    >
-                      {article.isPublished ? 'Live' : 'Draft'}
-                    </button>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); toggleFeatured(article); }}
-                      className={`px-1.5 py-0.5 text-[7px] font-black rounded-none uppercase tracking-wider ${article.isFeatured ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'}`}
-                    >
-                      {article.isFeatured ? 'Feat' : '-'}
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            ))
-          )}
+            <button onClick={handleAddCategory} className="p-4 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-2xl border border-emerald-100 dark:border-emerald-800/50"><MaterialIcon name="category" /></button>
         </div>
       </div>
 
+      {isLoading ? (
+        <div className="py-20 text-center opacity-20">
+          <MaterialIcon name="refresh" className="animate-spin text-4xl" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {articles.map((article, i) => (
+            <motion.div
+              key={article.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.03 }}
+              className="bg-white dark:bg-[#064e3b]/10 p-6 rounded-[2.5rem] border border-slate-200 dark:border-emerald-900/20 flex flex-col group cursor-pointer hover:border-emerald-500/50 transition-all relative overflow-hidden shadow-sm"
+              onClick={() => openDrawer(article)}
+            >
+              <div className="w-full h-44 rounded-3xl bg-slate-50 dark:bg-emerald-900/10 mb-6 overflow-hidden relative">
+                 {article.featuredImage ? (
+                   <img src={article.featuredImage} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
+                 ) : (
+                   <div className="w-full h-full flex items-center justify-center"><MaterialIcon name="article" className="text-4xl text-slate-200" /></div>
+                 )}
+                 <div className="absolute top-4 left-4 flex gap-2">
+                    <span className="px-3 py-1 bg-emerald-600 text-white text-[8px] font-black uppercase tracking-widest rounded-lg">{article.category || '-'}</span>
+                    {article.isFeatured && <span className="p-1 bg-amber-400 text-white rounded-lg"><MaterialIcon name="star" className="text-[12px]" /></span>}
+                 </div>
+              </div>
+
+              <h3 className="font-black text-sm tracking-tight text-slate-900 dark:text-white uppercase leading-tight group-hover:text-emerald-600 transition-colors line-clamp-2">{article.title}</h3>
+              <p className="text-[10px] text-slate-400 dark:text-emerald-100/30 mt-2 line-clamp-2 font-medium">{article.summary || 'Tidak ada ringkasan'}</p>
+
+              <div className="mt-8 pt-6 border-t border-slate-50 dark:border-emerald-900/10 flex justify-between items-center opacity-40 group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center gap-2">
+                  <div className={`w-2 h-2 rounded-full ${article.isPublished ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{article.isPublished ? 'Live' : 'Draft'}</span>
+                </div>
+                <div className="flex items-center gap-1 text-[9px] font-black text-slate-400">
+                   <MaterialIcon name="visibility" className="text-xs" />
+                   {article.views}
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+
+      {/* Editor Drawer */}
       <AnimatePresence>
         {isDrawerOpen && (
           <div className="fixed inset-0 z-50 flex justify-end">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeDrawer}
-              className="absolute inset-0 bg-black/60 backdrop-blur-md cursor-pointer"
-            />
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="bg-white dark:bg-zinc-900 w-full max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5"
-            >
-              <div className="px-8 py-6 border-b border-slate-50 dark:border-zinc-800 flex items-center justify-between sticky top-0 z-20 bg-white dark:bg-zinc-900">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeDrawer} className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm cursor-pointer" />
+            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} className="bg-white dark:bg-[#022c22] w-full sm:max-w-2xl relative z-10 shadow-2xl flex flex-col h-full border-l border-white/5">
+              <div className="px-8 py-6 border-b border-slate-100 dark:border-emerald-900/20 flex items-center justify-between bg-white/80 dark:bg-[#022c22]/80 backdrop-blur-xl sticky top-0 z-20">
                 <div>
-                  <h2 className="text-sm font-black text-slate-900 dark:text-white tracking-widest uppercase">
-                    {editingArticle ? 'Edit Berita' : 'Berita Baru'}
-                  </h2>
-                  <p className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] mt-1">Konfigurasi Artikel</p>
+                  <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight uppercase">{editingArticle ? 'Edit Berita' : 'Tulis Berita'}</h2>
+                  <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mt-1">Konfigurasi Konten Artikel</p>
                 </div>
-                <button onClick={closeDrawer} className="w-10 h-10 border border-slate-100 dark:border-zinc-800 flex items-center justify-center text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-all">
+                <button onClick={closeDrawer} className="w-10 h-10 rounded-2xl border border-slate-100 dark:border-emerald-900/20 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-all">
                   <MaterialIcon name="close" />
                 </button>
               </div>
 
               <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Judul</label>
-                  <input
-                    required
-                    placeholder="Judul berita..."
-                    value={formData.title}
-                    onChange={(e) => handleTitleChange(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
-                  />
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-emerald-100/30">Judul Berita</label>
+                  <input required placeholder="Ketik judul..." className="w-full px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 focus:border-emerald-500 text-sm font-bold text-slate-900 dark:text-white" value={formData.title} onChange={e => { setFormData({...formData, title: e.target.value, slug: generateSlug(e.target.value)}); }} />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Slug</label>
-                  <input
-                    required
-                    placeholder="judul-berita"
-                    value={formData.slug}
-                    onChange={(e) => setFormData(prev => ({ ...prev, slug: generateSlug(e.target.value) }))}
-                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white font-mono"
-                  />
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-emerald-100/30">URL Slug (Auto)</label>
+                  <input required placeholder="judul-berita" className="w-full px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-xs font-mono text-slate-400" value={formData.slug} onChange={e => setFormData({...formData, slug: generateSlug(e.target.value)})} />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Ringkasan</label>
-                  <textarea
-                    value={formData.summary}
-                    onChange={(e) => setFormData(prev => ({ ...prev, summary: e.target.value }))}
-                    rows={3}
-                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white resize-none"
-                    placeholder="Ringkasan singkat berita"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Konten</label>
-                  <div className="border border-gray-100 dark:border-zinc-800 focus-within:border-green-500 dark:focus-within:border-primary rounded-xl overflow-hidden transition-all">
-                    <TiptapEditor
-                      content={formData.content}
-                      onChange={(content) => setFormData(prev => ({ ...prev, content }))}
-                    />
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-emerald-100/30">Visual Utama</label>
+                  <div className="flex gap-2">
+                    <input placeholder="URL Gambar..." className="flex-1 px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white" value={formData.featuredImage} onChange={e => setFormData({...formData, featuredImage: e.target.value})} />
+                    <button onClick={() => setIsPickerOpen(true)} className="px-6 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-2xl border border-emerald-100 dark:border-emerald-900/30"><MaterialIcon name="image" /></button>
                   </div>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Gambar Utama</label>
-                  <div className="relative flex gap-2">
-                    <input
-                      value={formData.featuredImage}
-                      onChange={(e) => setFormData(prev => ({ ...prev, featuredImage: e.target.value }))}
-                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
-                      placeholder="URL gambar..."
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setIsPickerOpen(true)}
-                      className="p-3 bg-green-50 dark:bg-zinc-700 text-green-700 dark:text-white rounded-xl hover:bg-green-700 dark:hover:bg-primary hover:text-white transition-all shadow-sm"
-                    >
-                      <MaterialIcon name="image" className="text-lg" />
-                    </button>
-                  </div>
-                  {formData.featuredImage && (
-                    <img src={formData.featuredImage} alt="Preview" className="mt-2 w-32 h-20 object-cover rounded-xl" />
-                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Kategori</label>
-                    <select
-                      value={formData.category}
-                      onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
-                    >
-                      <option value="" className="dark:bg-zinc-900 dark:text-white">Pilih Kategori</option>
-                      {categories.map((cat) => (
-                        <option key={cat.id} value={cat.name} className="dark:bg-zinc-900 dark:text-white">{cat.name}</option>
-                      ))}
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-emerald-100/30">Kategori</label>
+                    <select value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white">
+                       <option value="">Pilih Kategori</option>
+                       {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                     </select>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Author</label>
-                    <input
-                      value={formData.author}
-                      onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
-                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
-                      placeholder="Nama author"
-                    />
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-emerald-100/30">Penulis</label>
+                    <input placeholder="Nama Penulis..." className="w-full px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white" value={formData.author} onChange={e => setFormData({...formData, author: e.target.value})} />
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Tags (pisahkan dengan koma)</label>
-                  <input
-                    value={formData.tags}
-                    onChange={(e) => setFormData(prev => ({ ...prev, tags: e.target.value }))}
-                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
-                    placeholder="tag1, tag2, tag3"
-                  />
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-emerald-100/30">Ringkasan</label>
+                  <textarea placeholder="Ringkasan singkat..." className="w-full px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 focus:border-emerald-500 text-sm font-bold text-slate-900 dark:text-white resize-none" rows={2} value={formData.summary} onChange={e => setFormData({...formData, summary: e.target.value})} />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 text-gray-500 dark:text-zinc-500">Tanggal Publish</label>
-                  <input
-                    type="date"
-                    value={formData.publishedAt}
-                    onChange={(e) => setFormData(prev => ({ ...prev, publishedAt: e.target.value }))}
-                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm font-medium bg-gray-50 dark:bg-zinc-950 border border-gray-100 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 focus:border-green-500 dark:focus:border-primary text-gray-900 dark:text-white"
-                  />
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-emerald-100/30">Konten Artikel</label>
+                  <div className="rounded-2xl border border-slate-200 dark:border-emerald-900/20 overflow-hidden bg-white dark:bg-[#022c22]">
+                    <TiptapEditor content={formData.content} onChange={val => setFormData({...formData, content: val})} />
+                  </div>
                 </div>
 
-                <label className="flex items-center gap-3 py-2 cursor-pointer select-none">
-                  <div className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all ${formData.isFeatured ? 'bg-green-600 dark:bg-primary' : 'bg-gray-100 dark:bg-zinc-950'}`}>
-                    {formData.isFeatured && <MaterialIcon name="check" className="text-white text-[12px]" />}
-                  </div>
-                  <input type="checkbox" className="hidden" checked={formData.isFeatured} onChange={e => setFormData(prev => ({ ...prev, isFeatured: e.target.checked }))} />
-                  <span className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Status Featured</span>
-                </label>
-
-                <label className="flex items-center gap-3 py-2 cursor-pointer select-none">
-                  <div className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all ${formData.isPublished ? 'bg-green-600 dark:bg-primary' : 'bg-gray-100 dark:bg-zinc-950'}`}>
-                    {formData.isPublished && <MaterialIcon name="check" className="text-white text-[12px]" />}
-                  </div>
-                  <input type="checkbox" className="hidden" checked={formData.isPublished} onChange={e => setFormData(prev => ({ ...prev, isPublished: e.target.checked }))} />
-                  <span className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-zinc-500">Status Publikasi</span>
-                </label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input type="checkbox" checked={formData.isPublished} onChange={e => setFormData({...formData, isPublished: e.target.checked})} className="w-5 h-5 rounded-lg accent-emerald-600" />
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Publikasikan</span>
+                  </label>
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input type="checkbox" checked={formData.isFeatured} onChange={e => setFormData({...formData, isFeatured: e.target.checked})} className="w-5 h-5 rounded-lg accent-amber-500" />
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Unggulan</span>
+                  </label>
+                </div>
               </div>
 
-              <div className="p-8 border-t border-slate-50 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-                <button
-                  onClick={handleSubmit}
-                  disabled={isSaving}
-                  className="w-full py-4 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-400 dark:hover:bg-primary dark:hover:brightness-[1.3] transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-xl disabled:opacity-70"
-                >
-                  {isSaving ? <MaterialIcon name="refresh" className="animate-spin text-sm" /> : <MaterialIcon name="save" className="text-sm" />}
-                  {isSaving ? 'Memproses...' : 'Simpan Berita'}
+              <div className="p-8 border-t border-slate-100 dark:border-emerald-900/20 bg-white dark:bg-[#022c22]">
+                <button onClick={handleSubmit} disabled={isSaving} className="w-full py-5 bg-emerald-600 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-widest hover:bg-emerald-700 shadow-xl shadow-emerald-600/20 transition-all flex items-center justify-center gap-3">
+                  {isSaving ? <MaterialIcon name="refresh" className="animate-spin" /> : <MaterialIcon name="save" />}
+                  {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
                 </button>
               </div>
             </motion.div>
@@ -556,25 +361,12 @@ export default function NewsPageAdmin() {
         )}
       </AnimatePresence>
 
-      <MediaPicker
-        isOpen={isPickerOpen}
-        onClose={() => setIsPickerOpen(false)}
-        onSelect={(url) => {
-          setFormData(prev => ({ ...prev, featuredImage: url }));
-          setIsPickerOpen(false);
-        }}
-      />
+      <MediaPicker isOpen={isPickerOpen} onClose={() => setIsPickerOpen(false)} onSelect={(url) => { setFormData(p => ({ ...p, featuredImage: url })); setIsPickerOpen(false); }} />
 
       <AnimatePresence>
         {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-none shadow-2xl flex items-center gap-3 border border-emerald-400/20"
-          >
-            <span className="material-symbols-outlined text-emerald-400">check_circle</span>
-            <span className="font-bold text-sm tracking-widest uppercase text-[10px]">{toast}</span>
+          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[120] bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl border border-white/10 font-black text-[10px] uppercase tracking-widest">
+            {toast}
           </motion.div>
         )}
       </AnimatePresence>
