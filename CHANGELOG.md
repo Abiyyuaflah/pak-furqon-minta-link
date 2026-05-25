@@ -1,5 +1,23 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.7 — Admin Panel Overhaul & UI Consolidation (2026-05-25)
+
+### Added
+- **Admin UI/UX Overhaul**
+  - Modernized design language with Rounded 3xl components and Emerald theme.
+  - Unified aesthetic across all administrative modules to match public CMS pages.
+- **Menu Consolidation**
+  - Merged **Clients** into **Portofolio & Klien** using a tabbed interface.
+  - Merged **Gallery** into **Media & Galeri** to centralize asset and carousel management.
+
+### Fixed
+- **Navigation & Routing**
+  - Fixed "Kontak" navbar visibility on certain public routes.
+  - Resolved "Berita" loading issues caused by incorrect API endpoint mapping.
+- **Code Cleanup**
+  - Removed unused/duplicate files: `AdminDashboard.tsx` and `AdminHero.tsx`.
+  - Optimized sidebar navigation and quick action buttons for the new structure.
+
 ## v1.0.6 — UI Enhancements & Layout Improvements (2026-05-24)
 
 ### Changed
