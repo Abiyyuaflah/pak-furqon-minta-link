@@ -3,7 +3,7 @@ name: Deploy CMS WDU
 on:
   push:
     branches:
-      - master
+      - production
 
 jobs:
   deploy:
@@ -20,9 +20,10 @@ jobs:
           script: |
             cd /var/www/cms-wdu
             
-            # Update code from master branch
-            git fetch origin master
-            git reset --hard origin/master
+            # Update code from production branch
+            git fetch origin production
+            git clean -fd
+            git reset --hard origin/production
             
             # Rebuild and restart containers
             docker compose up -d --build
