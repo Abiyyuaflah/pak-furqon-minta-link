@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
-import MediaPicker from '../components/MediaPicker';
 
 interface ConfigItem {
   key: string;
@@ -22,7 +21,8 @@ export default function ConfigPage() {
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,6 +53,30 @@ export default function ConfigPage() {
 
   const handleUpdate = async (key: string, value: string) => {
     setConfigs(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleUploadPdf = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.type !== 'application/pdf') {
+      setToast('File harus berformat PDF');
+      return;
+    }
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('document', file);
+      const res = await api.post('/upload/document', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setConfigs(prev => ({ ...prev, company_profile_pdf: res.data.url }));
+      setToast('PDF berhasil diupload!');
+    } catch {
+      setToast('Gagal upload PDF');
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
   };
 
   const handleSave = async () => {
@@ -185,42 +209,58 @@ export default function ConfigPage() {
             <div>
               <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Company Profile (PDF)</label>
               <div className="flex gap-2">
-                <input 
-                  className="flex-1 bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
-                  value={configs.company_profile_pdf} 
-                  placeholder="Pilih file PDF dari Media Library"
+                <input
+                  className="flex-1 bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900"
+                  value={configs.company_profile_pdf}
+                  placeholder="Belum ada file PDF"
                   readOnly
                 />
-                <button 
-                  onClick={() => setIsPickerOpen(true)}
-                  className="bg-emerald-100 dark:bg-primary/20 text-emerald-700 dark:text-primary px-4 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-sm hover:bg-primary hover:text-white transition-all"
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  className="hidden"
+                  onChange={handleUploadPdf}
+                />
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="bg-emerald-100 dark:bg-primary/20 text-emerald-700 dark:text-primary px-4 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-sm hover:bg-primary hover:text-white transition-all disabled:opacity-50"
                 >
-                  PILIH
+                  {isUploading ? (
+                    <span className="material-symbols-outlined text-sm animate-spin">refresh</span>
+                  ) : (
+                    'UPLOAD'
+                  )}
                 </button>
               </div>
-              <p className="text-[9px] text-outline mt-1.5 font-medium italic">*Klik tombol di atas untuk mengambil file PDF yang sudah di-upload di Media.</p>
+              <p className="text-[9px] text-outline mt-1.5 font-medium italic">*Upload file PDF Company Profile. Maks 10MB.</p>
               {configs.company_profile_pdf && (
-                 <button 
-                   onClick={() => window.open(configs.company_profile_pdf, '_blank')}
-                   className="mt-2 text-[10px] font-black text-emerald-600 dark:!text-emerald-300 flex items-center gap-1 hover:underline uppercase tracking-widest"
-                 >
-                   <span className="material-symbols-outlined text-sm">visibility</span>
-                   Lihat PDF Saat Ini
-                 </button>
+                <div className="flex items-center gap-3 mt-2">
+                  <a
+                    href={configs.company_profile_pdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[10px] font-black text-emerald-600 dark:!text-emerald-300 flex items-center gap-1 hover:underline uppercase tracking-widest"
+                  >
+                    <span className="material-symbols-outlined text-sm">visibility</span>
+                    Lihat PDF Saat Ini
+                  </a>
+                  <button
+                    onClick={() => {
+                      setConfigs(prev => ({ ...prev, company_profile_pdf: '' }));
+                    }}
+                    className="text-[10px] font-black text-red-500 flex items-center gap-1 hover:underline uppercase tracking-widest"
+                  >
+                    <span className="material-symbols-outlined text-sm">delete</span>
+                    Hapus
+                  </button>
+                </div>
               )}
             </div>
           </div>
         </motion.div>
       </div>
-
-      <MediaPicker 
-        isOpen={isPickerOpen}
-        onClose={() => setIsPickerOpen(false)}
-        onSelect={(url) => {
-          handleUpdate('company_profile_pdf', url);
-          setIsPickerOpen(false);
-        }}
-      />
 
       <AnimatePresence>
         {toast && (
