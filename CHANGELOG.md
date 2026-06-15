@@ -1,5 +1,17 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.9 — Admin Profile Avatar Upload (2026-06-15)
+
+### Added
+- **Frontend: Profile Avatar Upload**
+  - Camera button on Profile Page now triggers file upload for profile picture.
+  - Supports JPEG, PNG, GIF, and WebP formats (max 2MB).
+  - Displays uploaded avatar image with fallback to initial letter.
+  - Added `uploadAvatar()` and `updateAvatar()` methods to `userService`.
+  - Added `updateUser()` action to `authStore` for real-time avatar state sync.
+- **Frontend: AdminLayout Header**
+  - Header profile button now displays uploaded avatar image when available.
+
 ## v1.0.8 — Admin-Public Sync & Critical Bug Fixes (2026-06-15)
 
 ### Fixed
