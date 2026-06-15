@@ -374,9 +374,9 @@ export default function Dashboard() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-10 right-10 z-[110] bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl border border-white/10 font-black text-[10px] uppercase tracking-widest flex items-center gap-3">
-            <MaterialIcon name="check_circle" className="text-emerald-400" />
-            {toast}
+          <motion.div initial={{ opacity: 0, y: 50, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 50, scale: 0.9 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-3 border border-emerald-700">
+            <MaterialIcon name="check_circle" className="text-emerald-400 text-base" />
+            <span className="font-bold text-sm">{toast}</span>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,5 +1,25 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.10 — Admin Panel Styling Normalization (2026-06-15)
+
+### Fixed
+- **CSS Foundation**
+  - Removed conflicting `body { font-family: system-ui }` — Inter font (`font-body`) now loads correctly.
+  - Added `@layer components` for `custom-scrollbar` (thin emerald-themed scrollbar) and `emerald-glow` (hover shadow effect).
+- **Backend CORS**
+  - Fixed trailing `d` character in `CLIENT_URL` environment variable causing CORS rejection.
+
+### Changed
+- **Admin Toast Notifications (All Pages)**
+  - Normalized all toast styles to `bg-emerald-900 rounded-xl shadow-xl border border-emerald-700` across Dashboard, UsersPage, ConfigPage, ProfilePage, ServicesPage, HalamanPage, MediaPage, MessagesPage, ExperiencePage, and NewsPageAdmin.
+- **UsersPage**
+  - Complete styling overhaul: page wrapper `max-w-6xl`, cards `rounded-2xl shadow-sm`, table headers normalized, modal `rounded-[2rem]`, form inputs `bg-slate-50 dark:bg-zinc-800`.
+  - Removed undefined `emerald-glow` class, fixed duplicate profile button.
+- **ConfigPage**
+  - Complete styling overhaul: consistent with UsersPage pattern — cards, form inputs, labels, and buttons normalized.
+- **ProfilePage**
+  - Fixed focus states from `focus:border-green-500 dark:focus:border-primary` to `focus:border-emerald-500`.
+
 ## v1.0.9 — Admin Profile Avatar Upload (2026-06-15)
 
 ### Added

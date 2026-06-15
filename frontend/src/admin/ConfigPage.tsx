@@ -2,6 +2,10 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 
+const MaterialIcon = ({ name, className = "" }: { name: string, className?: string }) => (
+  <span className={`material-symbols-outlined ${className}`} style={{ fontVariationSettings: `'FILL' 1` }}>{name}</span>
+);
+
 interface ConfigItem {
   key: string;
   value: string;
@@ -94,50 +98,50 @@ export default function ConfigPage() {
 
   if (isLoading) {
     return (
-      <div className="p-4 lg:p-8 flex items-center justify-center min-h-[400px]">
-        <div className="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-600 rounded-full animate-spin"></div>
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="w-12 h-12 border-4 border-emerald-500/30 border-t-emerald-600 rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="p-4 lg:p-8 space-y-8">
-      <div className="bg-white dark:bg-emerald-900/10 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10">
+    <div className="space-y-5 max-w-6xl mx-auto pb-20 font-body">
+      <div className="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-100 dark:border-zinc-800 shadow-sm">
         <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Pengaturan Sistem</h1>
-        <p className="text-sm text-outline font-medium mt-1">Konfigurasi utama identitas website PT. Wahana Data Utama.</p>
+        <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1">Konfigurasi utama identitas website PT. Wahana Data Utama.</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="bg-white dark:bg-emerald-950/20 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-100 dark:border-zinc-800 shadow-sm space-y-6"
         >
-          <h2 className="text-lg font-extrabold text-on-surface dark:text-white flex items-center gap-2 border-b border-outline-variant/10 pb-4">
-            <span className="material-symbols-outlined text-primary dark:text-emerald-300/50">language</span>
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 pb-4">
+            <MaterialIcon name="language" className="text-emerald-600 text-xl" />
             General Branding
           </h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Nama Website</label>
+              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Nama Website</label>
               <input 
-                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
+                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
                 value={configs.site_name} 
                 onChange={e => handleUpdate('site_name', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Slogan / Tagline</label>
+              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Slogan / Tagline</label>
               <input 
-                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
+                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
                 value={configs.site_tagline} 
                 onChange={e => handleUpdate('site_tagline', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Teks Copyright Footer</label>
+              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Teks Copyright Footer</label>
               <input 
-                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
+                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
                 value={configs.site_footer_copyright} 
                 onChange={e => handleUpdate('site_footer_copyright', e.target.value)}
               />
@@ -146,60 +150,71 @@ export default function ConfigPage() {
               <button 
                 onClick={handleSave}
                 disabled={isSaving}
-                className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-extrabold shadow-lg shadow-primary/20 disabled:opacity-50"
+                className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg hover:bg-emerald-700 hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:hover:scale-100"
               >
-                {isSaving ? 'MENYIMPAN...' : 'SIMPAN PERUBAHAN'}
+                {isSaving ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                    MENYIMPAN...
+                  </>
+                ) : (
+                  <>
+                    <MaterialIcon name="save" className="text-sm" />
+                    SIMPAN PERUBAHAN
+                  </>
+                )}
               </button>
             </div>
           </div>
         </motion.div>
 
         <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="bg-white dark:bg-emerald-950/20 p-4 lg:p-8 rounded-2xl emerald-glow border border-outline-variant/10 space-y-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          className="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-100 dark:border-zinc-800 shadow-sm space-y-6"
         >
-          <h2 className="text-lg font-extrabold text-on-surface dark:text-white flex items-center gap-2 border-b border-outline-variant/10 pb-4">
-            <span className="material-symbols-outlined text-tertiary dark:text-slate-300/60">contact_mail</span>
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 pb-4">
+            <MaterialIcon name="contact_mail" className="text-emerald-600 text-xl" />
             Kontak & Sosial Media
           </h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Email Perusahaan</label>
+              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Email Perusahaan</label>
               <input 
-                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
+                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
                 value={configs.company_email} 
                 onChange={e => handleUpdate('company_email', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Nomor Telepon</label>
+              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Nomor Telepon</label>
               <input 
-                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
+                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
                 value={configs.company_phone} 
                 onChange={e => handleUpdate('company_phone', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">YouTube URL</label>
+              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">YouTube URL</label>
               <input 
-                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
+                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
                 value={configs.youtube_url} 
                 onChange={e => handleUpdate('youtube_url', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Instagram URL</label>
+              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Instagram URL</label>
               <input 
-                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900" 
+                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
                 value={configs.instagram_url} 
                 onChange={e => handleUpdate('instagram_url', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Alamat Perusahaan</label>
+              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Alamat Perusahaan</label>
               <textarea 
-                className="w-full bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900 resize-none" 
+                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all resize-none" 
                 rows={3}
                 value={configs.company_address} 
                 onChange={e => handleUpdate('company_address', e.target.value)}
@@ -207,10 +222,10 @@ export default function ConfigPage() {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-extrabold text-gray-500 dark:text-zinc-500 uppercase tracking-widest mb-1 ml-1">Company Profile (PDF)</label>
+              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Company Profile (PDF)</label>
               <div className="flex gap-2">
                 <input
-                  className="flex-1 bg-gray-50 dark:bg-zinc-950 dark:text-white border border-gray-100 dark:border-zinc-800 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none focus:bg-white dark:focus:bg-zinc-900"
+                  className="flex-1 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none"
                   value={configs.company_profile_pdf}
                   placeholder="Belum ada file PDF"
                   readOnly
@@ -225,34 +240,34 @@ export default function ConfigPage() {
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
-                  className="bg-emerald-100 dark:bg-primary/20 text-emerald-700 dark:text-primary px-4 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-sm hover:bg-primary hover:text-white transition-all disabled:opacity-50"
+                  className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 px-4 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-all disabled:opacity-50"
                 >
                   {isUploading ? (
-                    <span className="material-symbols-outlined text-sm animate-spin">refresh</span>
+                    <MaterialIcon name="refresh" className="text-sm animate-spin" />
                   ) : (
                     'UPLOAD'
                   )}
                 </button>
               </div>
-              <p className="text-[9px] text-outline mt-1.5 font-medium italic">*Upload file PDF Company Profile. Maks 10MB.</p>
+              <p className="text-[9px] text-slate-400 dark:text-zinc-500 mt-1.5 font-medium italic">*Upload file PDF Company Profile. Maks 10MB.</p>
               {configs.company_profile_pdf && (
                 <div className="flex items-center gap-3 mt-2">
                   <a
                     href={configs.company_profile_pdf}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[10px] font-black text-emerald-600 dark:!text-emerald-300 flex items-center gap-1 hover:underline uppercase tracking-widest"
+                    className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1 hover:underline uppercase tracking-widest"
                   >
-                    <span className="material-symbols-outlined text-sm">visibility</span>
+                    <MaterialIcon name="visibility" className="text-sm" />
                     Lihat PDF Saat Ini
                   </a>
                   <button
                     onClick={() => {
                       setConfigs(prev => ({ ...prev, company_profile_pdf: '' }));
                     }}
-                    className="text-[10px] font-black text-red-500 flex items-center gap-1 hover:underline uppercase tracking-widest"
+                    className="text-[10px] font-black text-rose-500 flex items-center gap-1 hover:underline uppercase tracking-widest"
                   >
-                    <span className="material-symbols-outlined text-sm">delete</span>
+                    <MaterialIcon name="delete" className="text-sm" />
                     Hapus
                   </button>
                 </div>
@@ -264,8 +279,8 @@ export default function ConfigPage() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-emerald-400/20">
-            <span className="material-symbols-outlined text-emerald-400">check_circle</span>
+          <motion.div initial={{ opacity: 0, y: 50, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 50, scale: 0.9 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-3 border border-emerald-700">
+            <MaterialIcon name="check_circle" className="text-emerald-400 text-base" />
             <span className="font-bold text-sm">{toast}</span>
           </motion.div>
         )}
@@ -273,4 +288,3 @@ export default function ConfigPage() {
     </div>
   );
 }
-

@@ -336,8 +336,9 @@ export default function AdminLayout() {
 
         <AnimatePresence>
           {showNotification && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-4 right-4 sm:bottom-10 sm:right-10 z-[100] bg-slate-900 text-white px-6 py-4 border-l-4 border-emerald-500 font-black text-[10px] uppercase tracking-widest shadow-2xl">
-              {showNotification}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-8 right-8 z-[100] bg-emerald-900 text-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-3 border border-emerald-700">
+              <MaterialIcon name="check_circle" className="text-emerald-400 text-base" />
+              <span className="font-bold text-sm">{showNotification}</span>
             </motion.div>
           )}
         </AnimatePresence>
