@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
@@ -11,7 +11,7 @@ const MaterialIcon = ({ name, className = "" }: { name: string, className?: stri
 export default function ProfilePage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user: currentUser } = useAuthStore();
+  const { user: currentUser, updateUser } = useAuthStore();
   const [targetUser, setTargetUser] = useState<User | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -23,6 +23,9 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -32,6 +35,7 @@ export default function ProfilePage() {
           const { data } = await userService.getById(id);
           setTargetUser(data);
           setFormData(prev => ({ ...prev, name: data.name, email: data.email }));
+          setAvatarUrl(data.avatarUrl);
         } else {
           // Default to current user
           setTargetUser(currentUser as User);
@@ -40,6 +44,7 @@ export default function ProfilePage() {
             name: currentUser?.name || '', 
             email: currentUser?.email || '' 
           }));
+          setAvatarUrl(currentUser?.avatarUrl);
         }
       } catch (err) {
         console.error('Failed to fetch user:', err);
@@ -51,6 +56,7 @@ export default function ProfilePage() {
           name: currentUser?.name || '', 
           email: currentUser?.email || '' 
         }));
+        setAvatarUrl(currentUser?.avatarUrl);
       } finally {
         setIsLoading(false);
       }
@@ -104,6 +110,37 @@ export default function ProfilePage() {
     }
   };
 
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !targetUser) return;
+
+    setIsUploadingAvatar(true);
+    try {
+      // 1. Upload file to server
+      const { data: uploadData } = await userService.uploadAvatar(file);
+
+      // 2. Update avatar URL in user record
+      await userService.updateAvatar(targetUser.id, uploadData.url);
+
+      // 3. Update local state
+      setAvatarUrl(uploadData.url);
+
+      // 4. Update auth store if editing self
+      if (targetUser.id === currentUser?.id) {
+        updateUser({ avatarUrl: uploadData.url });
+      }
+
+      setToast('Foto profil berhasil diperbarui!');
+    } catch (err) {
+      console.error('Failed to upload avatar:', err);
+      setToast('Gagal mengunggah foto profil');
+    } finally {
+      setIsUploadingAvatar(false);
+      // Reset file input
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -142,14 +179,35 @@ export default function ProfilePage() {
           <div className="bg-white dark:bg-zinc-900 rounded-2xl p-8 border border-slate-100 dark:border-zinc-800 shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300 h-full flex flex-col items-center text-center">
             <div className="relative mb-5">
               <div className="w-28 h-28 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center border-4 border-emerald-50 dark:border-zinc-700 shadow-lg overflow-hidden">
-                <span className="text-4xl font-black text-emerald-700 dark:text-emerald-400">
-                  {formData.name.charAt(0).toUpperCase()}
-                </span>
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={formData.name} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-4xl font-black text-emerald-700 dark:text-emerald-400">
+                    {formData.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
               </div>
               {isSelf && (
-                <button className="absolute bottom-0 right-0 w-9 h-9 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full flex items-center justify-center shadow-lg transition-all border-2 border-white dark:border-zinc-900">
-                  <MaterialIcon name="photo_camera" className="text-base" />
-                </button>
+                <>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/gif,image/webp"
+                    className="hidden"
+                    onChange={handleAvatarUpload}
+                  />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploadingAvatar}
+                    className="absolute bottom-0 right-0 w-9 h-9 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full flex items-center justify-center shadow-lg transition-all border-2 border-white dark:border-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isUploadingAvatar ? (
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                    ) : (
+                      <MaterialIcon name="photo_camera" className="text-base" />
+                    )}
+                  </button>
+                </>
               )}
             </div>
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">{formData.name}</h2>

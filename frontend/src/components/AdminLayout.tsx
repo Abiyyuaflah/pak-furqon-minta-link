@@ -284,8 +284,12 @@ export default function AdminLayout() {
                 <div className="text-right hidden sm:block">
                   <p className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest">{user?.name || 'Admin'}</p>
                 </div>
-                <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white text-xs font-black border border-emerald-500 shadow-sm">
-                   {user?.name?.charAt(0).toUpperCase() || 'A'}
+                <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white text-xs font-black border border-emerald-500 shadow-sm overflow-hidden">
+                   {user?.avatarUrl ? (
+                     <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
+                   ) : (
+                     user?.name?.charAt(0).toUpperCase() || 'A'
+                   )}
                 </div>
               </button>
 
