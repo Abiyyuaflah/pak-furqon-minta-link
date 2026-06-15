@@ -1,5 +1,29 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.8 — Admin-Public Sync & Critical Bug Fixes (2026-06-15)
+
+### Fixed
+- **Backend: Pages API**
+  - Public `GET /pages/public/:slug` now returns proper `404` when a page is not found, instead of a `200` with empty fake data.
+  - Admin `PUT /pages/:slug` now merges `sections` instead of replacing them, consistent with the public endpoint.
+- **Backend: Users API**
+  - `POST /users/:id/reset-password` now accepts both `password` and `newPassword` as body keys.
+  - Removed invalid `ADMIN` role from user creation validation (only `SUPER_ADMIN` and `EDITOR` allowed).
+- **Backend: Database Seed**
+  - Added 9 missing `SiteConfig` entries (site_name, company_email, company_phone, company_address, footer copyright, social links, etc.) to `prisma/seed.ts`.
+  - Fixed seed error handling to exit with code `1` on failure instead of silently swallowing errors.
+- **Frontend: HalamanPage (Admin)**
+  - Removed phantom page generation when the API returns an empty list — now shows an empty state with instructions to run the seed.
+- **Frontend: NewsPage (Public)**
+  - Removed hardcoded `DUMMY_ARTICLES` fallback that masked real API issues.
+  - Categories are now fetched dynamically from the API instead of being hardcoded.
+- **Frontend: HomePage**
+  - `cms()` helper now uses nullish coalescing (`??`) instead of `||` so empty strings can be intentionally set from the admin panel.
+  - Fixed broken HTML-stripping regex in hero title processing.
+  - Removed redundant `isActive` filter on services (already filtered server-side by `/services/public`).
+- **Frontend: Navbar & Footer**
+  - Replaced raw `axios` calls with the shared `api` instance for consistent base URL and interceptors.
+
 ## v1.0.7 — Admin Panel Overhaul & UI Consolidation (2026-05-25)
 
 ### Added
