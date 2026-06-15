@@ -50,7 +50,8 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 app.use(morgan('dev'));
-app.use(express.json());
+app.use(express.json({ limit: '20mb' }));
+app.use(express.urlencoded({ limit: '20mb', extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3001';

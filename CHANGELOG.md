@@ -23,6 +23,9 @@
   - Removed redundant `isActive` filter on services (already filtered server-side by `/services/public`).
 - **Frontend: Navbar & Footer**
   - Replaced raw `axios` calls with the shared `api` instance for consistent base URL and interceptors.
+- **Server & Infrastructure**
+  - Increased Nginx `client_max_body_size` and Express body-parser limits to 20MB to resolve `413 Request Entity Too Large` during PDF uploads.
+  - Added Nginx proxy routing for `/uploads` in the frontend container to resolve blank page issues when accessing uploaded files.
 
 ## v1.0.7 — Admin Panel Overhaul & UI Consolidation (2026-05-25)
 
