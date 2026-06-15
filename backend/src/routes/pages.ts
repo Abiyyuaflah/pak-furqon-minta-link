@@ -47,8 +47,11 @@ router.get('/public/:slug', async (req, res) => {
       });
     }
     
-    if (!page || !page.isPublished) {
-      return res.json({ slug, sections: {}, isPublished: false });
+    if (!page) {
+      return res.status(404).json({ error: 'Page not found' });
+    }
+    if (!page.isPublished) {
+      return res.status(404).json({ error: 'Page not found', slug });
     }
     
     res.json(page);
@@ -118,9 +121,19 @@ router.post('/', verifyAdmin, async (req, res) => {
 router.put('/:slug', verifyAdmin, async (req, res) => {
   try {
     const { title, metaTitle, metaDesc, sections, isPublished } = req.body;
+    const existing = await prisma.page.findUnique({ where: { slug: req.params.slug } });
+    if (!existing) {
+      return res.status(404).json({ error: 'Page not found' });
+    }
     const page = await prisma.page.update({
       where: { slug: req.params.slug },
-      data: { title, metaTitle, metaDesc, sections, isPublished },
+      data: {
+        title,
+        metaTitle,
+        metaDesc,
+        sections: sections ? { ...(existing.sections as any || {}), ...sections } : existing.sections,
+        isPublished,
+      },
     });
     res.json(page);
   } catch (error: any) {

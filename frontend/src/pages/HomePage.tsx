@@ -57,7 +57,7 @@ const HomePage = () => {
 
     api.get('/services/public')
       .then((res: any) => {
-        setServices(res.data.filter((s: Service) => s.isActive));
+        setServices(res.data);
       })
       .catch(() => { });
 
@@ -93,13 +93,13 @@ const HomePage = () => {
   }, []);
 
   // Helper: get CMS value or fallback
-  const cms = (key: string, fallback: string) => pageContent[key] || fallback;
+  const cms = (key: string, fallback: string) => pageContent[key] ?? fallback;
 
   // Prepare Hero Data from CMS
   const heroProps = useMemo(() => {
     const rawTitle = pageContent['hero_title'] || 'Data Terpadu,\nSolusi Cerdas\nHasil Maksimal';
     // Strip HTML if any (simple regex)
-    const cleanTitle = rawTitle.replace(/<[^>]*>?/gm, '');
+    const cleanTitle = rawTitle.replace(/<[^>]*>/g, '');
 
     return {
       headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),

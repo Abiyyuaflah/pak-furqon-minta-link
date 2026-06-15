@@ -403,8 +403,32 @@ async function main() {
   }
 
   console.log(`Articles created/updated: ${articles.length}`);
+
+  const configs: { key: string; value: string }[] = [
+    { key: 'site_name', value: 'Wahana Data Utama' },
+    { key: 'site_tagline', value: 'Data Terpadu, Solusi Cerdas, Hasil Maksimal' },
+    { key: 'company_email', value: 'wahanadata@yahoo.com' },
+    { key: 'company_phone', value: '(0251) 755 2099' },
+    { key: 'company_address', value: 'Blok AE No. 01, Jl. Terapi Raya, RT 03/19, Menteng\nKec. Bogor Barat, Kota Bogor, Jawa Barat 16111' },
+    { key: 'site_footer_copyright', value: '© 2026 PT. Wahana Data Utama. All rights reserved.' },
+    { key: 'youtube_url', value: 'https://www.youtube.com/@wahanadatautama9110' },
+    { key: 'instagram_url', value: '#' },
+    { key: 'company_profile_pdf', value: '' },
+  ];
+
+  for (const config of configs) {
+    await prisma.siteConfig.upsert({
+      where: { key: config.key },
+      update: { value: config.value },
+      create: config,
+    });
+  }
+  console.log(`Site configs created/updated: ${configs.length}`);
 }
 
 main()
-  .catch(console.error)
+  .catch((e) => {
+    console.error('Seed failed:', e);
+    process.exit(1);
+  })
   .finally(() => prisma.$disconnect());

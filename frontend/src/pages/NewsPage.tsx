@@ -19,52 +19,7 @@ interface Article {
   isFeatured: boolean;
 }
 
-const DEFAULT_CATEGORIES = ['Semua', 'Teknologi', 'Perusahaan', 'Tips', 'Event'];
-
-const DUMMY_ARTICLES: Article[] = [
-  {
-    id: '1',
-    slug: 'wdu-launching-new-cms',
-    title: 'Wahana Data Utama Meluncurkan CMS Baru untuk Efisiensi Data',
-    summary: 'Kami dengan bangga memperkenalkan platform manajemen konten terbaru yang dirancang khusus untuk kebutuhan integrasi data skala besar.',
-    content: '<p>Konten lengkap berita akan muncul di sini...</p>',
-    featuredImage: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800',
-    category: 'Perusahaan',
-    author: 'Admin WDU',
-    tags: ['CMS', 'Data', 'Inovasi'],
-    publishedAt: new Date().toISOString(),
-    views: 1240,
-    isFeatured: true
-  },
-  {
-    id: '2',
-    slug: 'tren-big-data-2026',
-    title: 'Tren Big Data di Tahun 2026: Apa yang Perlu Anda Siapkan?',
-    summary: 'Menjelajahi perkembangan terbaru dalam analitik data dan bagaimana bisnis dapat memanfaatkan informasi untuk pertumbuhan.',
-    content: '<p>Konten lengkap berita akan muncul di sini...</p>',
-    featuredImage: 'https://images.unsplash.com/photo-1551288049-bbbda536339a?w=800',
-    category: 'Teknologi',
-    author: 'Tim Riset',
-    tags: ['Big Data', 'Analitik'],
-    publishedAt: new Date().toISOString(),
-    views: 850,
-    isFeatured: false
-  },
-  {
-    id: '3',
-    slug: 'tips-keamanan-data-bisnis',
-    title: '5 Tips Menjaga Keamanan Data Bisnis Anda',
-    summary: 'Keamanan data adalah prioritas utama. Berikut adalah langkah-langkah praktis untuk melindungi aset digital perusahaan Anda.',
-    content: '<p>Konten lengkap berita akan muncul di sini...</p>',
-    featuredImage: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800',
-    category: 'Tips',
-    author: 'IT Security',
-    tags: ['Keamanan', 'Data'],
-    publishedAt: new Date().toISOString(),
-    views: 2100,
-    isFeatured: false
-  }
-];
+const DEFAULT_CATEGORIES = ['Semua'];
 
 const formatDate = (dateString: string) => {
   const date = new Date(dateString);
@@ -76,7 +31,8 @@ const formatDate = (dateString: string) => {
 };
 
 const NewsPage: React.FC = () => {
-  const [articles, setArticles] = useState<Article[]>(DUMMY_ARTICLES);
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES);
   const [activeCategory, setActiveCategory] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -89,19 +45,29 @@ const NewsPage: React.FC = () => {
       setIsLoading(true);
       try {
         const res = await api.get('/articles/public');
-        if (res.data?.articles?.length > 0) {
-          setArticles(res.data.articles);
-        } else {
-          setArticles(DUMMY_ARTICLES);
-        }
+        setArticles(res.data?.articles || []);
       } catch {
-        console.warn('Failed to fetch articles, using dummy data');
-        setArticles(DUMMY_ARTICLES);
+        console.warn('Failed to fetch articles');
+        setArticles([]);
       } finally {
         setIsLoading(false);
       }
     };
+
+    const fetchCategories = async () => {
+      try {
+        const res = await api.get('/articles/public/categories');
+        const cats = res.data || [];
+        if (cats.length > 0) {
+          setCategories(['Semua', ...cats]);
+        }
+      } catch {
+        console.warn('Failed to fetch categories');
+      }
+    };
+
     fetchArticles();
+    fetchCategories();
   }, []);
 
   // Handle hash scroll (e.g. from homepage "Lihat Semua" button)
@@ -175,7 +141,7 @@ const NewsPage: React.FC = () => {
             </div>
 
             <div className="flex gap-2 flex-wrap justify-center reveal-up">
-              {DEFAULT_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => { setActiveCategory(cat); setCurrentPage(1); }}

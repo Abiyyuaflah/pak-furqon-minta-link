@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import axios from 'axios';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import api from '../services/api';
 
@@ -63,7 +62,7 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    axios.get('/api/v1/config/public').then(res => {
+    api.get('/config/public').then(res => {
       const pdf = res.data.find((item: any) => item.key === 'company_profile_pdf');
       if (pdf && pdf.value) {
         setProfilePdf(pdf.value);

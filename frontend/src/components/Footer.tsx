@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { motion } from 'framer-motion';
+import api from '../services/api';
 
 const footerVariants = {
   hidden: { opacity: 0 },
@@ -27,7 +27,7 @@ const Footer: React.FC = () => {
   });
 
   useEffect(() => {
-    axios.get('/api/v1/config/public').then(res => {
+    api.get('/config/public').then(res => {
       const map = res.data.reduce((acc: any, item: any) => {
         acc[item.key] = item.value;
         return acc;

@@ -157,9 +157,8 @@ export default function HalamanPage() {
       const res = await api.get('/pages');
       setPages(res.data);
     } catch {
-      setPages(INITIAL_PAGES.map((p, i) => ({
-        id: String(i), slug: p.slug, title: p.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString(),
-      } as Page)));
+      console.error('Failed to fetch pages from API');
+      setPages([]);
     } finally {
       setIsLoading(false);
     }
@@ -200,8 +199,8 @@ export default function HalamanPage() {
 
   const pageDisplay = INITIAL_PAGES.map(ip => {
     const found = pages.find(p => p.slug === ip.slug);
-    return found || ({ id: ip.slug, slug: ip.slug, title: ip.label, sections: {}, isPublished: true, updatedAt: new Date().toISOString() } as Page);
-  });
+    return found ? found : null;
+  }).filter(Boolean) as Page[];
 
   const getGroupedFields = (slug: string) => {
     const meta = PAGE_META[slug];
@@ -227,6 +226,12 @@ export default function HalamanPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         {isLoading ? (
           <div className="col-span-full py-20 text-center opacity-20"><MaterialIcon name="refresh" className="animate-spin text-4xl" /></div>
+        ) : pageDisplay.length === 0 ? (
+          <div className="col-span-full py-20 text-center">
+            <MaterialIcon name="article" className="text-5xl text-slate-300 mb-4" />
+            <h3 className="text-lg font-bold text-slate-500">Belum ada halaman di database</h3>
+            <p className="text-sm text-slate-400 mt-2">Jalankan seed database untuk membuat halaman default.</p>
+          </div>
         ) : (
           pageDisplay.map((page, idx) => (
             <motion.div

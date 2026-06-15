@@ -71,7 +71,7 @@ router.post('/', verifySuperAdmin, async (req: any, res: any) => {
   if (!email || !name || !password || !role) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
-  if (!['SUPER_ADMIN', 'ADMIN', 'EDITOR'].includes(role)) {
+  if (!['SUPER_ADMIN', 'EDITOR'].includes(role)) {
     return res.status(400).json({ error: 'Invalid role' });
   }
   try {
@@ -221,12 +221,13 @@ router.delete('/:id', verifySuperAdmin, async (req: any, res: any) => {
 // POST reset password
 router.post('/:id/reset-password', verifySuperAdmin, async (req: any, res: any) => {
   const { id } = req.params;
-  const { newPassword } = req.body;
-  if (!newPassword) {
+  const { newPassword, password } = req.body;
+  const pass = newPassword || password;
+  if (!pass) {
     return res.status(400).json({ error: 'New password is required' });
   }
   try {
-    const passwordHash = await bcrypt.hash(newPassword, 10);
+    const passwordHash = await bcrypt.hash(pass, 10);
     await prisma.user.update({
       where: { id },
       data: { passwordHash },
