@@ -1,5 +1,25 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.14 — Upload Persistence & Dynamic Gallery (2026-06-16)
+
+### Added
+- **Multiple File Uploads**
+  - Admin: Media & Gallery page now supports multiple file selection and upload (up to 20 files at once).
+  - Backend: Updated upload endpoint to handle file arrays and batch database creation.
+- **Dynamic Experience Years**
+  - Experience Page now automatically detects and generates year tabs based on project data in the database.
+  - Added smart merging logic that combines admin-entered projects with legacy fallback data while preventing duplicates.
+
+### Changed
+- **Gallery Persistence & Infrastructure**
+  - Added Docker Volumes for the `uploads/` directory to ensure files persist across container builds and updates.
+  - Updated `.gitignore` to exclude user-uploaded content while maintaining directory structure via `.gitkeep`.
+  - Removed 'Portfolio' from public Navbar navigation (hidden but accessible via slug).
+
+### Fixed
+- **Deployment File Loss**
+  - Resolved issue where gallery uploads disappeared after builds due to `git clean -fd` and lack of volume mounting.
+
 ## v1.0.13 — Homepage Client Logo Carousel Highlight (2026-06-16)
 
 ### Changed
