@@ -54,7 +54,7 @@ const Footer: React.FC = () => {
           <div className="lg:col-span-5 space-y-8">
             <motion.div variants={itemVariants} className="flex items-center gap-4">
               <div>
-                <img src="https://wahanadata.co.id/img/wdu-putih.png" alt="Wahana Data Utama" className="h-16 w-auto" />
+                <img src="img/wdu-putih.png" alt="Wahana Data Utama" className="h-16 w-auto" />
               </div>
             </motion.div>
             <motion.div variants={itemVariants} className="text-emerald-50/80 text-base leading-relaxed whitespace-pre-line pl-1">
