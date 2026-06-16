@@ -91,7 +91,7 @@ export default function UsersPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-20 font-body">
+    <div className="space-y-6 max-w-[1600px] mx-auto pb-20 font-body">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-brand-900/40 p-8 rounded-3xl border border-slate-200 dark:border-brand-800/40 shadow-sm">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Manajemen Admin</h1>
