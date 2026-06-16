@@ -78,7 +78,7 @@ const Navbar = () => {
           .map((slug) => publishedPages.find((page) => page.slug === slug))
           .filter((page): page is PublicPage => Boolean(page));
         const customPages = publishedPages
-          .filter((page) => ![...corePageOrder, 'kontak'].includes(page.slug))
+          .filter((page) => ![...corePageOrder, 'kontak', 'portfolio'].includes(page.slug))
           .sort((a, b) => a.title.localeCompare(b.title));
 
         const links = [...knownPages, ...customPages].map((page) => ({
