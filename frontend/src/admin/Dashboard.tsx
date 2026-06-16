@@ -300,30 +300,7 @@ export default function Dashboard() {
           </table></div>
         </div>
 
-        <div className="bg-brand-600 p-8 lg:p-10 rounded-3xl text-white flex flex-col shadow-xl shadow-brand-600/20 relative overflow-hidden group">
-          <div className="relative z-10 flex flex-col h-full">
-            <h2 className="text-xl font-bold tracking-tight mb-8 flex items-center gap-3">
-               <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-                  <MaterialIcon name="bolt" />
-               </div>
-               Aksi Cepat
-            </h2>
-            <div className="space-y-3">
-              {[
-                { title: 'Manajemen Halaman', path: '/admin/pages', icon: 'description' },
-                { title: 'Layanan Kami', path: '/admin/services', icon: 'handshake' },
-                { title: 'Portofolio & Klien', path: '/admin/experience', icon: 'work' },
-                { title: 'Media & Galeri', path: '/admin/media', icon: 'perm_media' },
-              ].map(action => (
-                <button key={action.title} onClick={() => navigate(action.path)} className="w-full flex items-center justify-between border border-white/10 p-4 lg:p-5 rounded-2xl transition-all hover:bg-white/10 hover:translate-x-1">
-                  <span className="font-semibold text-sm tracking-tight">{action.title}</span>
-                  <MaterialIcon name={action.icon} className="text-xl opacity-80" />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="absolute -bottom-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700" />
-        </div>
+
       </div>
 
       <AnimatePresence>
