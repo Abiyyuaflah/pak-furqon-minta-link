@@ -79,21 +79,37 @@ const ExperiencePage: React.FC = () => {
 
     const activeProjects = projects.filter(p => p.isActive);
 
-    const groupedData = activeProjects.length > 0
-        ? activeProjects.reduce((acc, p) => {
-            if (!acc[p.year]) acc[p.year] = [];
-            acc[p.year].push({ src: p.imageUrl, alt: p.client || p.title });
-            return acc;
-        }, {} as Record<string, { src: string, alt: string }[]>)
-        : FALLBACK_DATA;
+    const apiGroupedData = activeProjects.reduce((acc, p) => {
+        const year = p.year.toString();
+        if (!acc[year]) acc[year] = [];
+        acc[year].push({ src: p.imageUrl, alt: p.client || p.title });
+        return acc;
+    }, {} as Record<string, { src: string, alt: string }[]>);
+
+    // Merge API data with FALLBACK_DATA, preferring API data if year exists
+    const groupedData = { ...FALLBACK_DATA };
+    Object.keys(apiGroupedData).forEach(year => {
+        if (!groupedData[year]) {
+            groupedData[year] = [];
+        }
+        // Prepend API data to fallback data for the same year
+        groupedData[year] = [...apiGroupedData[year], ...(FALLBACK_DATA[year] || [])];
+        
+        // Remove duplicates based on image source
+        const uniqueLogos = Array.from(new Set(groupedData[year].map(a => a.src)))
+            .map(src => {
+                return groupedData[year].find(a => a.src === src)!;
+            });
+        groupedData[year] = uniqueLogos;
+    });
 
     const years = Object.keys(groupedData).sort((a, b) => parseInt(b) - parseInt(a));
 
     useEffect(() => {
-        if (years.length > 0 && !years.includes(activeYear)) {
+        if (years.length > 0 && (!activeYear || !years.includes(activeYear))) {
             setActiveYear(years[0]);
         }
-    }, [years, activeYear]);
+    }, [years]);
 
     useScrollReveal([groupedData, activeYear]);
 
