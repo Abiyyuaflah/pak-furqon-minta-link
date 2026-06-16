@@ -35,6 +35,7 @@ router.post(
     body('path').isString().notEmpty(),
     body('page').isString().notEmpty(),
     body('referrer').optional().isString(),
+    body('sessionId').optional().isString(),
   ],
   async (req: Request, res: Response) => {
     try {
@@ -43,14 +44,15 @@ router.post(
         return res.status(400).json({ errors: errors.array() });
       }
 
-      const { path, page, referrer } = req.body;
+      const { path, page, referrer, sessionId } = req.body;
       const userAgent = req.headers['user-agent'] || '';
       const { os, browser, device } = parseDevice(userAgent);
 
-      await prisma.pageView.create({
+      const pageView = await prisma.pageView.create({
         data: {
           path,
           page,
+          sessionId,
           referrer: referrer || '',
           userAgent,
           os,
@@ -59,13 +61,25 @@ router.post(
         },
       });
 
-      res.status(200).json({ success: true });
+      res.status(200).json({ success: true, id: pageView.id });
     } catch (error: any) {
       console.error('Analytics track error:', error);
       res.status(500).json({ error: 'Failed to track page view' });
     }
   }
 );
+
+router.post('/heartbeat', async (req: Request, res: Response) => {
+  try {
+    const { id } = req.body;
+    if (!id) return res.status(400).json({ error: 'ID required' });
+
+    // Just acknowledge for now
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to process heartbeat' });
+  }
+});
 
 router.get('/stats', async (req: Request, res: Response) => {
   try {
@@ -78,8 +92,11 @@ router.get('/stats', async (req: Request, res: Response) => {
     });
 
     const uniqueVisitors = await prisma.pageView.groupBy({
-      by: ['path'],
-      where: { createdAt: { gte: startDate } },
+      by: ['sessionId'],
+      where: { 
+        createdAt: { gte: startDate },
+        sessionId: { not: null }
+      },
     });
 
     const topPages = await prisma.pageView.groupBy({
@@ -143,8 +160,11 @@ router.get('/realtime', async (req: Request, res: Response) => {
   try {
     const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
     const activeUsers = await prisma.pageView.groupBy({
-      by: ['path'],
-      where: { createdAt: { gte: fiveMinutesAgo } },
+      by: ['sessionId'],
+      where: { 
+        createdAt: { gte: fiveMinutesAgo },
+        sessionId: { not: null }
+      },
     });
 
     const recentPageViews = await prisma.pageView.findMany({

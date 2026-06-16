@@ -138,6 +138,7 @@ model PageView {
   id        String   @id @default(cuid())
   path      String
   page      String
+  sessionId String?
   referrer  String?
   userAgent String?
   country   String?
