@@ -35,13 +35,13 @@ const timeAgo = (date: string) => {
   return new Date(date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
-const PAGE_META: Record<string, { label: string; fields: { key: string; label: string; type: 'text' | 'textarea' | 'image'; placeholder?: string; group: string }[] }> = {
+const PAGE_META: Record<string, { label: string; fields: { key: string; label: string; type: 'text' | 'textarea' | 'image' | 'images'; placeholder?: string; group: string }[] }> = {
   'home': {
     label: 'Beranda',
     fields: [
       { key: 'hero_title', label: 'Judul Utama', type: 'textarea', placeholder: 'Data Terpadu, Solusi Cerdas, Hasil Maksimal', group: 'Bagian Atas (Hero)' },
       { key: 'hero_subtitle', label: 'Deskripsi Hero', type: 'textarea', placeholder: 'Kami menghadirkan ekosistem data...', group: 'Bagian Atas (Hero)' },
-      { key: 'hero_image', label: 'Gambar Background Hero', type: 'image', placeholder: 'URL Gambar', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_image', label: 'Gambar Background Hero (Carousel)', type: 'images', placeholder: 'URL Gambar', group: 'Bagian Atas (Hero)' },
       { key: 'services_title', label: 'Judul Seksi Layanan', type: 'text', placeholder: 'Solusi terbaik untuk Anda!', group: 'Layanan Kami' },
       { key: 'services_subtitle', label: 'Deskripsi Seksi Layanan', type: 'textarea', placeholder: 'Kami merancang layanan...', group: 'Layanan Kami' },
       { key: 'about_title', label: 'Judul Tentang Kami', type: 'text', placeholder: 'Memiliki pengalaman...', group: 'Tentang Kami' },
@@ -180,7 +180,7 @@ export default function HalamanPage() {
     setIsSaving(true);
     try {
       const meta = PAGE_META[editingPage.slug];
-      const sections: Record<string, string> = {};
+      const sections: Record<string, any> = {};
       meta.fields.forEach(f => { sections[f.key] = formData[f.key] || ''; });
       await api.put(`/pages/${editingPage.slug}`, {
         title: editingPage.title, metaTitle: formData._metaTitle, metaDesc: formData._metaDesc, sections, isPublished: formData._isPublished,
@@ -294,11 +294,41 @@ export default function HalamanPage() {
                       <span className="w-1.5 h-1.5 bg-brand-600 rounded-full" />
                       {groupName}
                     </h3>
-                    <div className="space-y-6 pl-4 border-l-2 border-slate-100 dark:border-brand-800/50">
+                    <div className="space-y-6 pl-4 border-l-2 border-slate-50 dark:border-brand-800/40 ml-1">
                       {fields.map(field => (
                         <div key={field.key} className="space-y-2">
                           <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-brand-400">{field.label}</label>
-                          {field.type === 'textarea' ? (
+                          {field.type === 'images' ? (
+                            <div className="space-y-4">
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                {(Array.isArray(formData[field.key]) ? formData[field.key] : (formData[field.key] ? [formData[field.key]] : [])).map((imgUrl: string, idx: number) => (
+                                  <div key={idx} className="relative group aspect-[16/9] rounded-2xl overflow-hidden border-2 border-slate-100 dark:border-brand-800 shadow-sm">
+                                    <img src={imgUrl.startsWith('http') ? imgUrl : (import.meta as any).env.VITE_API_URL?.replace('/api/v1', '') + imgUrl} className="w-full h-full object-cover transition-transform group-hover:scale-110" />
+                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                      <button 
+                                        onClick={() => {
+                                          const current = Array.isArray(formData[field.key]) ? formData[field.key] : [formData[field.key]];
+                                          const next = [...current];
+                                          next.splice(idx, 1);
+                                          setFormData(p => ({ ...p, [field.key]: next }));
+                                        }}
+                                        className="w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center hover:scale-110 transition-all shadow-lg"
+                                      >
+                                        <MaterialIcon name="delete" className="text-xl" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                                <button 
+                                  onClick={() => { setActiveField(field.key); setIsPickerOpen(true); }}
+                                  className="aspect-[16/9] rounded-2xl border-2 border-dashed border-slate-200 dark:border-brand-800 flex flex-col items-center justify-center text-slate-400 hover:text-brand-600 hover:border-brand-600 hover:bg-brand-50 transition-all"
+                                >
+                                  <MaterialIcon name="add_photo_alternate" className="text-3xl" />
+                                  <span className="text-[10px] font-bold mt-1 uppercase tracking-widest">Tambah</span>
+                                </button>
+                              </div>
+                            </div>
+                          ) : field.type === 'textarea' ? (
                             <div className="rounded-2xl border border-slate-200 dark:border-brand-800 shadow-sm overflow-hidden bg-white dark:bg-brand-950/50">
                               <TiptapEditor content={formData[field.key] || ''} onChange={val => setFormData(p => ({ ...p, [field.key]: val }))} />
                             </div>
@@ -336,7 +366,23 @@ export default function HalamanPage() {
         )}
       </AnimatePresence>
 
-      <MediaPicker isOpen={isPickerOpen} onClose={() => setIsPickerOpen(false)} onSelect={(url) => { if (activeField) { setFormData(p => ({ ...p, [activeField]: url })); setIsPickerOpen(false); } }} />
+      <MediaPicker 
+        isOpen={isPickerOpen} 
+        onClose={() => setIsPickerOpen(false)} 
+        onSelect={(url) => { 
+          if (activeField) { 
+            const meta = PAGE_META[editingPage?.slug || ''];
+            const field = meta?.fields.find(f => f.key === activeField);
+            if (field?.type === 'images') {
+              const current = Array.isArray(formData[activeField]) ? formData[activeField] : (formData[activeField] ? [formData[activeField]] : []);
+              setFormData(p => ({ ...p, [activeField]: [...current, url] }));
+            } else {
+              setFormData(p => ({ ...p, [activeField]: url }));
+            }
+            setIsPickerOpen(false); 
+          } 
+        }} 
+      />
       
       <AnimatePresence>
         {toast && (

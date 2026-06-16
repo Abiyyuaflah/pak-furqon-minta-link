@@ -104,7 +104,7 @@ const HomePage = () => {
     return {
       headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
       description: (pageContent['hero_subtitle'] || 'Kami mengubah kompleksitas data menjadi wawasan strategis yang mendorong pertumbuhan bisnis Anda melalui teknologi analisis mutakhir.').replace(/<[^>]*>?/gm, ''),
-      carouselImages: pageContent['hero_image'] ? [pageContent['hero_image']] : undefined
+      carouselImages: Array.isArray(pageContent['hero_image']) ? pageContent['hero_image'].map(img => getMediaUrl(img)) : (pageContent['hero_image'] ? [getMediaUrl(pageContent['hero_image'])] : undefined)
     };
   }, [pageContent]);
 
