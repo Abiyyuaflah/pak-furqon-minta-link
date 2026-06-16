@@ -12,6 +12,8 @@ services:
       - JWT_REFRESH_SECRET=supersecretrefreshkey2026
       - CLIENT_URL=https://wahanadata.co.id,https://www.wahanadata.co.id,http://wahanadata.co.id
       - BASE_URL=https://wahanadata.co.id
+    volumes:
+      - ./backend/uploads:/app/uploads
     networks:
       - sis-wdu_sis-network
 
