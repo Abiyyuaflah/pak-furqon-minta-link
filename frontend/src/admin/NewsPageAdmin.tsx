@@ -358,8 +358,16 @@ export default function NewsPageAdmin() {
                 </div>
               </div>
 
-              <div className="p-8 border-t border-slate-100 dark:border-brand-800/40 bg-slate-50/50 dark:bg-brand-950/30">
-                <button onClick={handleSubmit} disabled={isSaving} className="w-full admin-btn-primary flex items-center justify-center gap-3 py-4 text-base">
+              <div className="p-8 border-t border-slate-100 dark:border-brand-800/40 bg-slate-50/50 dark:bg-brand-950/30 flex gap-4">
+                {editingArticle && (
+                  <button 
+                    onClick={() => { handleDelete(editingArticle.id, editingArticle.title); closeDrawer(); }} 
+                    className="p-4 bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 rounded-2xl border border-rose-100 dark:border-rose-900/40 hover:bg-rose-100 transition-all flex items-center justify-center"
+                  >
+                    <MaterialIcon name="delete" className="text-xl" />
+                  </button>
+                )}
+                <button onClick={handleSubmit} disabled={isSaving} className="flex-1 admin-btn-primary flex items-center justify-center gap-3 py-4 text-base">
                   {isSaving ? <MaterialIcon name="refresh" className="animate-spin text-xl" /> : <MaterialIcon name="save" className="text-xl" />}
                   <span>{isSaving ? 'Menyimpan...' : editingArticle ? 'Simpan Perubahan' : 'Terbitkan Berita'}</span>
                 </button>

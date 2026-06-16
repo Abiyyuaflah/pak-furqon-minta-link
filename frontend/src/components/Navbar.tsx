@@ -20,18 +20,18 @@ const corePageLabels: Record<string, string> = {
   'tentang-kami': 'Tentang Kami',
   layanan: 'Layanan',
   pengalaman: 'Pengalaman',
+  article: 'Berita',
   kontak: 'Kontak',
 };
 
-const corePageOrder = ['home', 'tentang-kami', 'layanan', 'pengalaman'];
+const corePageOrder = ['home', 'tentang-kami', 'layanan', 'pengalaman', 'article'];
 
 const fallbackPageLinks: NavLinkItem[] = corePageOrder.map((slug) => ({
   name: corePageLabels[slug],
-  path: slug === 'home' ? '/' : `/${slug}`,
+  path: slug === 'home' ? '/' : (slug === 'article' ? '/berita' : `/${slug}`),
 }));
 
 const staticLinks: NavLinkItem[] = [
-  { name: 'Berita', path: '/berita' },
   { name: 'SIS-WDU', path: 'https://sis.wahanadata.co.id/login', isExternal: true },
 ];
 
@@ -83,7 +83,7 @@ const Navbar = () => {
 
         const links = [...knownPages, ...customPages].map((page) => ({
           name: corePageLabels[page.slug] || page.title,
-          path: page.slug === 'home' ? '/' : `/${page.slug}`,
+          path: page.slug === 'home' ? '/' : (page.slug === 'article' ? '/berita' : `/${page.slug}`),
         }));
 
         setPageLinks(links.length ? links : fallbackPageLinks);

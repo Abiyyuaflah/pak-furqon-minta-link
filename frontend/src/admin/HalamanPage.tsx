@@ -113,6 +113,14 @@ const PAGE_META: Record<string, { label: string; fields: { key: string; label: s
       { key: 'hero_image', label: 'Gambar Hero', type: 'image', placeholder: 'URL Gambar', group: 'Bagian Atas (Hero)' },
     ]
   },
+  'article': {
+    label: 'Berita',
+    fields: [
+      { key: 'hero_title', label: 'Judul Utama', type: 'text', placeholder: 'Berita & Artikel', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_subtitle', label: 'Deskripsi Hero', type: 'textarea', placeholder: 'Informasi terkini dari Wahana Data Utama...', group: 'Bagian Atas (Hero)' },
+      { key: 'hero_image', label: 'Gambar Hero', type: 'image', placeholder: 'URL Gambar', group: 'Bagian Atas (Hero)' },
+    ]
+  },
 };
 
 const INITIAL_PAGES: { slug: string; label: string }[] = [
@@ -120,6 +128,7 @@ const INITIAL_PAGES: { slug: string; label: string }[] = [
   { slug: 'tentang-kami', label: 'Tentang Kami' },
   { slug: 'layanan', label: 'Layanan' },
   { slug: 'pengalaman', label: 'Pengalaman' },
+  { slug: 'article', label: 'Berita' },
   { slug: 'kontak', label: 'Kontak' },
 ];
 
