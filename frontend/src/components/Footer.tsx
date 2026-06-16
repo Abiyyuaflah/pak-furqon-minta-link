@@ -91,8 +91,6 @@ const Footer: React.FC = () => {
                   <span className="text-sm">{config.company_phone}</span>
                 </motion.div>
               </div>
-              {config.company_profile_pdf && (
-              )}
             </motion.div>
 
             <motion.div variants={itemVariants} className="space-y-5">
