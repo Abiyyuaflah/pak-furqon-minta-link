@@ -37,6 +37,7 @@ const NewsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [pageData, setPageData] = useState<any>(null);
   const itemsPerPage = 12;
   const location = useLocation();
 
@@ -66,8 +67,18 @@ const NewsPage: React.FC = () => {
       }
     };
 
+    const fetchPageData = async () => {
+      try {
+        const res = await api.get('/pages/public/article');
+        setPageData(res.data);
+      } catch {
+        console.warn('Failed to fetch page data');
+      }
+    };
+
     fetchArticles();
     fetchCategories();
+    fetchPageData();
   }, []);
 
   // Handle hash scroll (e.g. from homepage "Lihat Semua" button)
@@ -115,9 +126,9 @@ const NewsPage: React.FC = () => {
   const otherArticles = currentArticles.slice(1);
 
   const heroProps = {
-    headline: ['Berita', 'Terbaru'],
-    description: 'Informasi terkini dari Wahana Data Utama tentang teknologi data, perusahaan, dan berbagai aktivitas terbaru kami.',
-    carouselImages: ['https://wahanadata.co.id/wp-content/uploads/2025/01/1384bbe7-3362-446d-b989-77114335e7ea-scaled.jpg'],
+    headline: pageData?.sections?.hero_title ? pageData.sections.hero_title.split(' ') : ['Berita', 'Terbaru'],
+    description: pageData?.sections?.hero_subtitle || 'Informasi terkini dari Wahana Data Utama tentang teknologi data, perusahaan, dan berbagai aktivitas terbaru kami.',
+    carouselImages: pageData?.sections?.hero_image ? [pageData.sections.hero_image] : ['https://wahanadata.co.id/wp-content/uploads/2025/01/1384bbe7-3362-446d-b989-77114335e7ea-scaled.jpg'],
   };
 
   return (
