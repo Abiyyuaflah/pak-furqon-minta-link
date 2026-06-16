@@ -140,21 +140,21 @@ const AboutPage = () => {
           </div>
           <div className="flex flex-col md:flex-row items-end justify-center gap-0 mb-20">
             <div className="relative group flex-1 flex justify-center md:mb-0 mb-8">
-              <img alt={get('dir1_name', 'Dr. Ir. Erfiani, M.Si')} className="w-full max-w-sm md:max-w-md lg:max-w-lg object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir1_image', 'https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_bu-erfi_scaled-768x631.png')} />
+              <img alt={get('dir1_name', 'Dr. Ir. Erfiani, M.Si')} className="w-full max-w-sm md:max-w-md lg:max-w-lg object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir1_image', 'img/direksi/direksi_bu-erfi_scaled-768x631.png')} />
             </div>
             <div className="relative group flex-1 flex justify-center md:translate-y-12">
-              <img alt={get('dir2_name', 'Ir. Yudi A. Idrus')} className="w-full max-w-sm md:max-w-md lg:max-w-lg object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir2_image', 'https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_pak-yudi-only-768x631.png')} />
+              <img alt={get('dir2_name', 'Ir. Yudi A. Idrus')} className="w-full max-w-sm md:max-w-md lg:max-w-lg object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir2_image', 'img/direksi/direksi_pak-yudi-only-768x631.png')} />
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
             <div className="group relative">
-              <img alt={get('dir3_name', 'M. Adlan Fadillah, S.E')} className="w-full object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir3_image', 'https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_pak-adlan_fixed-1024x735.png')} />
+              <img alt={get('dir3_name', 'M. Adlan Fadillah, S.E')} className="w-full object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir3_image', 'img/direksi/direksi_pak-adlan_fixed-1024x735.png')} />
             </div>
             <div className="group relative">
-              <img alt={get('dir4_name', 'M. Hafiz Abdillah, S.T')} className="w-full object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir4_image', 'https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_bu-hafiz_fixed-1024x735.png')} />
+              <img alt={get('dir4_name', 'M. Hafiz Abdillah, S.T')} className="w-full object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir4_image', 'img/direksi/direksi_bu-hafiz_fixed-1024x735.png')} />
             </div>
             <div className="group relative">
-              <img alt={get('dir5_name', 'Nurul Athia R, S.Bns')} className="w-full object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir5_image', 'https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_mba-nia_fixed-1024x735.png')} />
+              <img alt={get('dir5_name', 'Nurul Athia R, S.Bns')} className="w-full object-contain transition-transform duration-500 group-hover:-translate-y-2" src={get('dir5_image', 'img/direksi/direksi_mba-nia_fixed-1024x735.png')} />
             </div>
           </div>
         </div>
