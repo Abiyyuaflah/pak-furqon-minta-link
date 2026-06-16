@@ -1,5 +1,25 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.11 — Admin UI Rebuild & Image Overhaul (2026-06-16)
+
+### Changed
+- **Admin UI Rebuild**
+  - Rebuilt entire admin panel for more consistent styling and component hierarchy.
+  - Unified spacing, typography, and color tokens across all admin pages.
+  - Improved dark mode support and responsive layout behavior.
+- **Halaman Admin**
+  - Improved section management and page editor UX.
+- **Homepage**
+  - Minor refinements to layout and content display.
+
+### Fixed
+- **Hero Images**
+  - Migrated hero images from external URLs to local assets (`public/img/hero/`).
+  - Fixed broken hero images on homepage and experience page.
+- **Direksi Images**
+  - Localized all director board images to `public/img/direksi/`.
+  - Resolved broken image links in about page.
+
 ## v1.0.10 — Admin Panel Styling Normalization (2026-06-15)
 
 ### Fixed
