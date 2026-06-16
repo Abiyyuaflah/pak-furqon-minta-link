@@ -10,8 +10,8 @@ services:
       - NODE_ENV=production
       - JWT_SECRET=supersecretcmskey2026
       - JWT_REFRESH_SECRET=supersecretrefreshkey2026
-      - CLIENT_URL=https://home.wahanadata.co.id,http://home.wahanadata.co.id
-      - BASE_URL=https://home.wahanadata.co.id
+      - CLIENT_URL=https://wahanadata.co.id,https://www.wahanadata.co.id,http://wahanadata.co.id
+      - BASE_URL=https://wahanadata.co.id
     networks:
       - sis-wdu_sis-network
 
