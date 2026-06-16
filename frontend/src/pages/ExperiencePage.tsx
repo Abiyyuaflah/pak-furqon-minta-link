@@ -21,42 +21,42 @@ const ExperiencePage: React.FC = () => {
 
     const FALLBACK_DATA: Record<string, { src: string, alt: string }[]> = {
         "2024": [
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpom-square-150x150.png", alt: "BPOM" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bkpm-square-150x150.png", alt: "BKPM" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/kominfo-old-square-150x150.png", alt: "Kominfo" }
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bpom-square-150x150.png", alt: "BPOM" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bkpm-square-150x150.png", alt: "BKPM" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/kominfo-old-square-150x150.png", alt: "Kominfo" }
         ],
         "2023": [
             { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/paljaya-300x300.png", alt: "Paljaya" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/kominfo-old-square-150x150.png", alt: "Kominfo" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/stm-yogya-square-150x150.png", alt: "STM Yogya" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/transpakuan-square-resized-150x150.png", alt: "Transpakuan" }
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/kominfo-old-square-150x150.png", alt: "Kominfo" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/stm-yogya-square-150x150.png", alt: "STM Yogya" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/transpakuan-square-resized-150x150.png", alt: "Transpakuan" }
         ],
         "2022": [
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bumn-square-150x150.png", alt: "BUMN" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/kominfo-old-square-150x150.png", alt: "Kominfo" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/jakarta-square-150x150.png", alt: "DKI Jakarta" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/kpk-square-150x150.png", alt: "KPK" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bkpm-square-150x150.png", alt: "BKPM" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/perpusnas-square-150x150.png", alt: "Perpusnas" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/blora-square-150x150.png", alt: "Blora" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/injiniring-square-150x150.png", alt: "Injiniring" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/pakuan-jaya-square-150x150.png", alt: "Pakuan Jaya" }
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bumn-square-150x150.png", alt: "BUMN" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/kominfo-old-square-150x150.png", alt: "Kominfo" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/jakarta-square-150x150.png", alt: "DKI Jakarta" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/kpk-square-150x150.png", alt: "KPK" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bkpm-square-150x150.png", alt: "BKPM" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/perpusnas-square-150x150.png", alt: "Perpusnas" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/blora-square-150x150.png", alt: "Blora" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/injiniring-square-150x150.png", alt: "Injiniring" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/pakuan-jaya-square-150x150.png", alt: "Pakuan Jaya" }
         ],
         "2021": [   
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpom-square-150x150.png", alt: "BPOM" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/kpk-square-150x150.png", alt: "KPK" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/kemendes-square-150x150.png", alt: "Kemendes" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/pakuan-jaya-square-150x150.png", alt: "Pakuan Jaya" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bkpm-square-150x150.png", alt: "BKPM" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/kominfo-old-square-150x150.png", alt: "Kominfo" }
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bpom-square-150x150.png", alt: "BPOM" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/kpk-square-150x150.png", alt: "KPK" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/kemendes-square-150x150.png", alt: "Kemendes" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/pakuan-jaya-square-150x150.png", alt: "Pakuan Jaya" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bkpm-square-150x150.png", alt: "BKPM" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/kominfo-old-square-150x150.png", alt: "Kominfo" }
         ],
         "2020": [
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
-            { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/kemendes-square-150x150.png", alt: "Kemendes" }
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
+            { src: "https://old.wahanadata.co.id/wp-content/uploads/2025/01/kemendes-square-150x150.png", alt: "Kemendes" }
         ]
     };
 
