@@ -45,7 +45,7 @@ const ExperiencePage: React.FC = () => {
             { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/injiniring-square-150x150.png", alt: "Injiniring" },
             { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/pakuan-jaya-square-150x150.png", alt: "Pakuan Jaya" }
         ],
-        "2021": [
+        "2021": [   
             { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpom-square-150x150.png", alt: "BPOM" },
             { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/bpk-square-150x150.png", alt: "BPK" },
             { src: "https://wahanadata.co.id/wp-content/uploads/2025/01/kpk-square-150x150.png", alt: "KPK" },
@@ -73,7 +73,7 @@ const ExperiencePage: React.FC = () => {
         return {
             headline: cleanTitle.split('\n').filter(l => l.trim() !== ''),
             description: (get('hero_body', 'Kami bangga telah bermitra dengan berbagai institusi pemerintah dan swasta dalam mewujudkan transformasi data yang berdampak nyata bagi masyarakat.')).replace(/<[^>]*>?/gm, ''),
-            carouselImages: get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/1384bbe7-3362-446d-b989-77114335e7ea-scaled.jpg') ? [get('hero_image', 'https://wahanadata.co.id/wp-content/uploads/2025/01/1384bbe7-3362-446d-b989-77114335e7ea-scaled.jpg')] : undefined
+            carouselImages: get('hero_image', 'img/hero/hero2.jpg') ? [get('hero_image', 'img/hero/hero2.jpg')] : undefined
         };
     }, [cms]);
 
