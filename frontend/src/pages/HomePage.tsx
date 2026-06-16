@@ -400,7 +400,7 @@ const HomePage = () => {
       {/* 4. Clients Section */}
       <section className="relative py-32 overflow-hidden" id="experience">
         <div className="absolute inset-0 z-0">
-          <img alt="Professional corporate meeting background" className="w-full h-full object-cover" src="https://wahanadata.co.id/wp-content/uploads/2025/01/1384bbe7-3362-446d-b989-77114335e7ea-scaled.jpg" />
+          <img alt="Professional corporate meeting background" className="w-full h-full object-cover" src="/img/hero/hero2.jpg" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70 backdrop-blur-md"></div>
         </div>
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8">
