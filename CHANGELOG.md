@@ -1,5 +1,14 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.13 — Homepage Client Logo Carousel Highlight (2026-06-16)
+
+### Changed
+- **Homepage Clients Section**
+  - Added white background card (`bg-white rounded-2xl shadow-xl`) to client logo carousel container for better visibility against dark section background.
+  - Logo images now start in grayscale and transition to full color on hover (`grayscale hover:grayscale-0`).
+  - Added scale-up hover effect on individual logo items (`hover:scale-110`).
+  - Updated empty state placeholder colors to match white background.
+
 ## v1.0.12 — Admin Analytics Dashboard (2026-06-16)
 
 ### Added

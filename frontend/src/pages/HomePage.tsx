@@ -410,24 +410,24 @@ const HomePage = () => {
             </h2>
             <p className="text-lg text-emerald-50/80">{cms('clients_subtitle', 'Kami bangga menjadi bagian dari kesuksesan berbagai institusi pemerintah dan swasta.')}</p>
           </div>
-          <div className="relative group reveal-up delay-200">
+          <div className="relative group reveal-up delay-200 bg-white rounded-2xl shadow-xl shadow-black/10 py-8 px-6">
             <div
               ref={sliderRef}
-              className="flex overflow-x-auto hide-scrollbar gap-6 pb-4 px-4"
+              className="flex overflow-x-auto hide-scrollbar gap-6"
               id="client-slider"
             >
               {clients.length > 0 ? (
                 [...clients, ...clients, ...clients].map((client, index) => (
-                  <div key={index} className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4">
+                  <div key={index} className="flex-none w-1/2 md:w-1/4 lg:w-1/4 flex items-center justify-center h-32 p-4 transition-transform duration-300 hover:scale-110 cursor-pointer">
                     <img
                       alt={client.name}
-                      className="max-h-20 w-full object-contain"
+                      className="max-h-20 w-full object-contain grayscale hover:grayscale-0 transition-all duration-300"
                       src={client.logo}
                     />
                   </div>
                 ))
               ) : (
-                <div className="w-full text-center py-12 text-white/40 font-medium italic border-2 border-dashed border-white/10 rounded-3xl">
+                <div className="w-full text-center py-12 text-gray-400 font-medium italic border-2 border-dashed border-gray-200 rounded-3xl">
                   Belum ada klien yang ditampilkan. Silakan atur di CMS.
                 </div>
               )}
