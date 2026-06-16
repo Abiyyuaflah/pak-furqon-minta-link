@@ -375,7 +375,7 @@ const HomePage = () => {
       <section className="max-w-7xl mx-auto px-8 py-32 relative overflow-hidden" id="about">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <div className="rounded-xl reveal-left">
-            <img alt="Direktur Utama" className="w-full rounded-xl" src="https://wahanadata.co.id/wp-content/uploads/2025/02/direksi_pak-yudi-only-768x631.png" />
+            <img alt="Direktur Utama" className="w-full rounded-xl" src="img/direksi/direksi_pak-yudi-only-768x631.png" />
           </div>
           <div className="flex flex-col space-y-6 reveal-right">
             <h2 className="text-4xl md:text-5xl font-headline font-extrabold text-on-surface leading-tight tracking-tight [&>p]:m-0">

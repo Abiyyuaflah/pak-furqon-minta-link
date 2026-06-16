@@ -21,9 +21,9 @@ const defaultHero: HeroData = {
     { value: '99%', label: 'Uptime Security' },
   ],
   carouselImages: [
-    "https://wahanadata.co.id/wp-content/uploads/elementor/thumbs/wdu-header-2-scaled-qzz41v3uq1iw5ezxx3694wk5veazbnw3q62nnmrcww.jpg",
-    "https://wahanadata.co.id/wp-content/uploads/elementor/thumbs/bkpm-scaled-r0gn5zclhzniq0rcdzfe7k85fdqhwh6ngb7cl7exi8.jpg",
-    "https://wahanadata.co.id/wp-content/uploads/2025/01/34695135-c70d-4d76-92d5-10c39eb5390f.jpg"
+    "img/hero/hero1.jpg",
+    "img/hero/hero2.jpg",
+    "img/hero/hero3.jpg"
   ],
   ctaText: 'Mulai Kolaborasi',
   ctaLink: 'https://wa.me/62881012394686?text=Halo%20Wahana%20Data%20Utama,%20saya%20tertarik%20untuk%20berkolaborasi%20mengenai%20layanan%20riset%20dan%20data.',
