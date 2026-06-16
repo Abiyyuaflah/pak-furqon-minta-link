@@ -1,5 +1,25 @@
 # Changelog — WDU CMS Combine
 
+## v1.0.12 — Admin Analytics Dashboard (2026-06-16)
+
+### Added
+- **Analytics Page (`/admin/analytics`)**
+  - Area chart pengunjung per jam/hari dengan filter (Hari Ini, Kemarin, 7/30/90 Hari, Custom).
+  - Donut chart breakdown perangkat & browser.
+  - Bar chart halaman terpopuler & progress bar negara.
+  - Tabel detail pengunjung (IP, negara, device, browser, OS, waktu) dengan pagination.
+- **Dashboard Ringkasan**
+  - Replaced static SVG chart with real area chart (7 hari) menggunakan Recharts.
+  - Added visitor stats summary (page views & unique visitors).
+
+### Changed
+- **Backend Analytics API**
+  - Enhanced `/stats` endpoint with flexible range filtering & hourly/daily breakdown.
+  - Added `/visitors` endpoint for paginated detail table.
+  - Added `verifyAdmin` auth middleware to analytics endpoints.
+- **Database**
+  - Added `ipAddress` field (anonymized) & indexes (`createdAt`, `path`, `sessionId`) to `PageView` model.
+
 ## v1.0.11 — Admin UI Rebuild & Image Overhaul (2026-06-16)
 
 ### Changed
