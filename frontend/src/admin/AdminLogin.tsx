@@ -44,57 +44,94 @@ export default function AdminLogin() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 font-body relative overflow-hidden bg-slate-900">
-      {/* Full Screen Background Image */}
+      {/* Background with overlay */}
       <div
-        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat transition-transform duration-[10000ms] scale-110"
         style={{ backgroundImage: 'url("/img/wdu-building.jpg")' }}
       />
-      {/* Dark Minimalist Overlay */}
-      <div className="absolute inset-0 z-0 bg-[#022c22]/80 backdrop-blur-sm" />
+      <div className="absolute inset-0 z-0 bg-brand-950/80 backdrop-blur-[2px]" />
 
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-[400px] relative z-10">
-        <div className="bg-white/95 dark:bg-emerald-950/90 border border-white/10 shadow-2xl rounded-2xl">
-          <div className="p-10">
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }} 
+        animate={{ opacity: 1, y: 0 }} 
+        className="w-full max-w-[440px] relative z-10"
+      >
+        <div className="bg-white/95 dark:bg-brand-900/90 backdrop-blur-md border border-white/20 dark:border-brand-800/50 shadow-2xl rounded-3xl overflow-hidden">
+          <div className="p-8 lg:p-12">
             <div className="flex flex-col items-center mb-10">
-              <img src="/img/wdu-ijo.png" alt="Logo" className="max-h-12 w-auto object-contain mb-6" />
-              <h1 className="text-[10px] font-black text-slate-900 dark:text-white tracking-[0.4em] uppercase opacity-40 text-center">Content Management System</h1>
+              <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center shadow-lg mb-6 p-4">
+                <img src="/img/wdu-ijo.png" alt="Logo" className="w-full h-full object-contain" />
+              </div>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight text-center">Admin Panel</h1>
+              <p className="text-sm text-slate-500 dark:text-brand-400 font-medium mt-1 text-center">Wahana Data Utama CMS</p>
             </div>
 
             <AnimatePresence>
               {error && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6 p-4 bg-rose-50 text-rose-600 text-[10px] font-black uppercase tracking-widest border-l-4 border-rose-500">
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }} 
+                  animate={{ opacity: 1, height: 'auto' }} 
+                  className="mb-6 p-4 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold rounded-xl border border-rose-100 dark:border-rose-500/20"
+                >
                   {error}
                 </motion.div>
               )}
             </AnimatePresence>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div className="space-y-1">
-                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Email Address</label>
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 dark:text-emerald-200/50" />
-                  <input {...register('email')} type="email" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-950 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-xl dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500" />
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider ml-1">Email Address</label>
+                <div className="relative group">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-brand-500 group-focus-within:text-brand-600 transition-colors" />
+                  <input 
+                    {...register('email')} 
+                    type="email" 
+                    className="w-full pl-12 pr-4 py-3.5 bg-slate-100 dark:bg-brand-950/50 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-brand-950 outline-none text-sm font-medium rounded-2xl dark:text-white transition-all"
+                    placeholder="nama@email.com"
+                  />
                 </div>
+                {errors.email && <p className="text-[10px] text-rose-500 font-bold ml-1">{errors.email.message}</p>}
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 dark:text-emerald-200/50" />
-                  <input {...register('password')} type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-emerald-950 border border-transparent focus:border-emerald-500/30 outline-none text-xs font-bold rounded-xl dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500" />
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider ml-1">Password</label>
+                <div className="relative group">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-brand-500 group-focus-within:text-brand-600 transition-colors" />
+                  <input 
+                    {...register('password')} 
+                    type="password" 
+                    className="w-full pl-12 pr-4 py-3.5 bg-slate-100 dark:bg-brand-950/50 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-brand-950 outline-none text-sm font-medium rounded-2xl dark:text-white transition-all"
+                    placeholder="••••••••"
+                  />
                 </div>
+                {errors.password && <p className="text-[10px] text-rose-500 font-bold ml-1">{errors.password.message}</p>}
               </div>
 
-              <button type="submit" disabled={isSubmitting} className="w-full bg-emerald-600 text-white font-bold py-4 uppercase tracking-[0.2em] text-[10px] active:scale-95 transition-all rounded-xl hover:scale-105">
-                {isSubmitting ? '...' : 'Sign In'}
+              <button 
+                type="submit" 
+                disabled={isSubmitting} 
+                className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-brand-600/20 active:scale-95 transition-all flex items-center justify-center gap-2 group disabled:opacity-70 disabled:active:scale-100"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    <span>Sign In</span>
+                    <MaterialIcon name="login" className="text-xl group-hover:translate-x-1 transition-transform" />
+                  </>
+                )}
               </button>
             </form>
           </div>
-          <div className="p-6 border-t border-slate-50 dark:border-emerald-900/10 text-center">
-            <p className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">© 2026 Wahana Data Utama</p>
+          <div className="p-6 bg-slate-50/50 dark:bg-brand-950/30 border-t border-slate-100 dark:border-brand-800/40 text-center">
+            <p className="text-[10px] font-bold text-slate-400 dark:text-brand-500 uppercase tracking-widest">© 2026 Wahana Data Utama • Admin Panel</p>
           </div>
         </div>
       </motion.div>
     </div>
   );
 }
+
+const MaterialIcon = ({ name, className = "" }: { name: string, className?: string }) => (
+  <span className={`material-symbols-outlined ${className}`}>{name}</span>
+);

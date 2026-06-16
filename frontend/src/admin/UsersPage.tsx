@@ -21,7 +21,7 @@ export default function UsersPage() {
 
   useEffect(() => {
     if (user && user.role !== 'SUPER_ADMIN') {
-      navigate('/admin/dashboard');
+      navigate('/admin');
       return;
     }
     fetchUsers();
@@ -91,95 +91,95 @@ export default function UsersPage() {
   };
 
   return (
-    <div className="space-y-5 max-w-6xl mx-auto pb-20 font-body">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-100 dark:border-zinc-800 shadow-sm">
+    <div className="space-y-6 max-w-6xl mx-auto pb-20 font-body">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-brand-900/40 p-8 rounded-3xl border border-slate-200 dark:border-brand-800/40 shadow-sm">
         <div>
-          <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Manajemen Admin</h1>
-          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1">Kelola akun yang memiliki akses ke dashboard CMS ini.</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Manajemen Admin</h1>
+          <p className="text-sm text-slate-500 dark:text-brand-400 font-medium mt-1">Kelola akun yang memiliki akses ke dashboard CMS ini.</p>
         </div>
         <button 
           onClick={() => handleOpenModal('add')}
-          className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg hover:bg-emerald-700 hover:scale-105 active:scale-95 transition-all"
+          className="admin-btn-primary flex items-center gap-2"
         >
-          <MaterialIcon name="person_add" className="text-sm" />
-          TAMBAH ADMIN
+          <MaterialIcon name="person_add" className="text-lg" />
+          Tambah Admin
         </button>
       </div>
 
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-slate-100 dark:border-zinc-800 shadow-sm"
+        className="admin-table-container"
       >
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="admin-table">
             <thead>
-              <tr className="bg-slate-50 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 text-[10px] uppercase tracking-widest font-black">
-                <th className="px-6 py-4">Nama Pengguna</th>
-                <th className="px-6 py-4">Role / Akses</th>
-                <th className="px-6 py-4">Terdaftar Pada</th>
-                <th className="px-6 py-4 text-right">Aksi</th>
+              <tr>
+                <th>Nama Pengguna</th>
+                <th>Role / Akses</th>
+                <th>Terdaftar Pada</th>
+                <th className="text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+            <tbody>
               {loading ? (
-                 <tr><td colSpan={4} className="px-6 py-12 text-center text-slate-400 dark:text-zinc-500 font-bold text-sm">Memuat data...</td></tr>
+                 <tr><td colSpan={4} className="px-6 py-12 text-center text-slate-400 dark:text-brand-500 font-semibold text-sm">Memuat data...</td></tr>
               ) : users.length === 0 ? (
-                 <tr><td colSpan={4} className="px-6 py-12 text-center text-slate-400 dark:text-zinc-500 font-bold text-sm">Tidak ada data admin.</td></tr>
+                 <tr><td colSpan={4} className="px-6 py-12 text-center text-slate-400 dark:text-brand-500 font-semibold text-sm">Tidak ada data admin.</td></tr>
               ) : users.map((u) => (
-                <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-colors group">
-                  <td className="px-6 py-4">
+                <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-brand-900/20 transition-colors group">
+                  <td>
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-black text-xs">
+                      <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-800 text-brand-600 dark:text-brand-300 flex items-center justify-center font-bold text-sm border border-brand-100 dark:border-brand-700">
                         {u.name.charAt(0)}
                       </div>
                       <div>
-                        <p className="text-sm font-extrabold text-slate-900 dark:text-white">{u.name}</p>
-                        <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-bold">{u.email}</p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">{u.name}</p>
+                        <p className="text-[11px] text-slate-400 dark:text-brand-500 font-medium">{u.email}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1 text-[10px] font-black rounded-lg uppercase tracking-widest ${
+                  <td>
+                    <span className={`px-2.5 py-1 text-[10px] font-bold rounded-lg uppercase tracking-wider ${
                       u.role === 'SUPER_ADMIN' 
-                        ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' 
-                        : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'
+                        ? 'bg-brand-50 dark:bg-brand-500/10 text-brand-700 dark:text-brand-300 border border-brand-100 dark:border-brand-500/20' 
+                        : 'bg-slate-50 dark:bg-brand-800 text-slate-600 dark:text-brand-400 border border-slate-100 dark:border-brand-700'
                     }`}>
-                      {u.role}
+                      {u.role.replace('_', ' ')}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-sm font-bold text-slate-500 dark:text-zinc-400">
-                    {new Date(u.createdAt!).toLocaleDateString('id-ID')}
+                  <td className="text-sm font-medium text-slate-500 dark:text-brand-400">
+                    {new Date(u.createdAt!).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="text-right">
                     <div className="flex items-center justify-end gap-1">
                       <button 
                         onClick={() => navigate(`/admin/profile/${u.id}`)}
-                        className="p-2 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/20" 
+                        className="p-2 text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-all rounded-lg hover:bg-brand-50 dark:hover:bg-brand-800" 
                         title="Lihat Profil"
                       >
-                        <MaterialIcon name="account_circle" className="text-base" />
+                        <MaterialIcon name="account_circle" className="text-xl" />
                       </button>
                       <button 
                         onClick={() => handleOpenModal('reset', u)}
-                        className="p-2 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/20" 
+                        className="p-2 text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-all rounded-lg hover:bg-brand-50 dark:hover:bg-brand-800" 
                         title="Reset Password"
                       >
-                        <MaterialIcon name="lock_reset" className="text-base" />
+                        <MaterialIcon name="lock_reset" className="text-xl" />
                       </button>
                       <button 
                         onClick={() => handleOpenModal('edit', u)}
                         className="p-2 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20" 
                         title="Edit Admin"
                       >
-                        <MaterialIcon name="edit" className="text-base" />
+                        <MaterialIcon name="edit" className="text-xl" />
                       </button>
                       <button 
                         onClick={() => handleDelete(u.id)}
                         className="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-all rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/20" 
                         title="Hapus Admin"
                       >
-                        <MaterialIcon name="delete" className="text-base" />
+                        <MaterialIcon name="delete" className="text-xl" />
                       </button>
                     </div>
                   </td>
@@ -197,27 +197,27 @@ export default function UsersPage() {
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setShowModal(null)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
             />
             <motion.div 
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="bg-white dark:bg-zinc-900 rounded-[2rem] w-full max-w-md relative z-10 border border-slate-100 dark:border-zinc-800 shadow-2xl overflow-hidden"
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              className="bg-white dark:bg-brand-900 rounded-3xl w-full max-w-md relative z-10 border border-slate-200 dark:border-brand-800 shadow-2xl overflow-hidden"
             >
               <form onSubmit={handleSubmit}>
-                <div className="p-6 border-b border-slate-100 dark:border-zinc-800 flex justify-between items-center">
-                  <h3 className="text-lg font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">
+                <div className="p-6 border-b border-slate-100 dark:border-brand-800/40 flex justify-between items-center">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                     {showModal === 'add' ? 'Tambah Admin Baru' : showModal === 'edit' ? 'Edit Admin' : 'Reset Password'}
                   </h3>
-                  <button type="button" onClick={() => setShowModal(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300 transition-all">
-                    <MaterialIcon name="close" className="text-lg" />
+                  <button type="button" onClick={() => setShowModal(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-all">
+                    <MaterialIcon name="close" className="text-xl" />
                   </button>
                 </div>
 
-                <div className="p-6 space-y-4">
+                <div className="p-6 space-y-5">
                   {error && (
-                    <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-xl border border-rose-200 dark:border-rose-800">
+                    <div className="p-4 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-xl border border-rose-200 dark:border-rose-500/20">
                       {error}
                     </div>
                   )}
@@ -225,31 +225,33 @@ export default function UsersPage() {
                   {showModal !== 'reset' && (
                     <>
                       <div>
-                        <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Nama Lengkap</label>
+                        <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2">Nama Lengkap</label>
                         <input 
                           required
                           type="text" 
                           value={formData.name}
                           onChange={e => setFormData({ ...formData, name: e.target.value })}
-                          className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
+                          className="admin-input" 
+                          placeholder="Masukkan nama lengkap"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Email</label>
+                        <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2">Email</label>
                         <input 
                           required
                           type="email" 
                           value={formData.email}
                           onChange={e => setFormData({ ...formData, email: e.target.value })}
-                          className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
+                          className="admin-input"
+                          placeholder="nama@email.com"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Role / Hak Akses</label>
+                        <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2">Role / Hak Akses</label>
                         <select 
                           value={formData.role}
                           onChange={e => setFormData({ ...formData, role: e.target.value as any })}
-                          className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none appearance-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all"
+                          className="admin-input appearance-none"
                         >
                           <option value="EDITOR">EDITOR</option>
                           <option value="SUPER_ADMIN">SUPER ADMIN</option>
@@ -260,7 +262,7 @@ export default function UsersPage() {
 
                   {(showModal === 'add' || showModal === 'reset') && (
                     <div>
-                      <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">
+                      <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2">
                         {showModal === 'add' ? 'Password' : 'Password Baru'}
                       </label>
                       <input 
@@ -268,23 +270,24 @@ export default function UsersPage() {
                         type="password" 
                         value={formData.password}
                         onChange={e => setFormData({ ...formData, password: e.target.value })}
-                        className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
+                        className="admin-input"
+                        placeholder="••••••••"
                       />
                     </div>
                   )}
                 </div>
 
-                <div className="p-6 border-t border-slate-100 dark:border-zinc-800 flex gap-3">
+                <div className="p-6 border-t border-slate-100 dark:border-brand-800/40 flex gap-3 bg-slate-50/50 dark:bg-brand-950/20">
                   <button 
                     type="button"
                     onClick={() => setShowModal(null)} 
-                    className="flex-1 py-3 text-sm font-bold text-slate-500 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-xl transition-all"
+                    className="flex-1 py-3 text-sm font-semibold text-slate-500 dark:text-brand-300 hover:bg-slate-100 dark:hover:bg-brand-800 rounded-xl transition-all"
                   >
                     Batal
                   </button>
                   <button 
                     type="submit"
-                    className="flex-[2] py-3 text-sm font-black text-white bg-emerald-600 rounded-xl shadow-lg hover:bg-emerald-700 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                    className="flex-[2] admin-btn-primary"
                   >
                     {showModal === 'add' ? 'Simpan Admin' : 'Simpan Perubahan'}
                   </button>
@@ -297,9 +300,9 @@ export default function UsersPage() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0, y: 50, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 50, scale: 0.9 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-3 border border-emerald-700">
-            <MaterialIcon name="check_circle" className="text-emerald-400 text-base" />
-            <span className="font-bold text-sm">{toast}</span>
+          <motion.div initial={{ opacity: 0, y: 50, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 50, scale: 0.9 }} className="fixed bottom-8 right-8 z-[110] bg-slate-900 dark:bg-brand-800 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-800 dark:border-brand-700">
+            <MaterialIcon name="check_circle" className="text-brand-400 text-xl" />
+            <span className="font-semibold text-sm">{toast}</span>
           </motion.div>
         )}
       </AnimatePresence>

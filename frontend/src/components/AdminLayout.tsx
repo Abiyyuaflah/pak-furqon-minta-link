@@ -162,39 +162,53 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#022c22] text-on-surface flex font-body transition-colors duration-300">
-      <aside className={`${isSidebarOpen ? 'w-64' : 'w-20'} hidden lg:flex flex-col bg-white dark:bg-[#064e3b] border-r border-slate-200 dark:border-emerald-900/50 sticky top-0 h-screen z-50 transition-all duration-300`}>
-        <div className="px-4 py-10 border-b border-slate-50 dark:border-emerald-900/10 flex flex-col items-center justify-center gap-4">
-          <Link to="/" className={`${isSidebarOpen ? 'flex' : 'hidden'} flex-col items-center gap-4 w-full`}>
-            <img src="/img/wdu-ijo.png" alt="Logo" className="max-h-10 w-auto object-contain" />
-            <span className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.3em] text-center opacity-40">Content Management System</span>
+    <div className="min-h-screen bg-slate-50 dark:bg-brand-950 text-slate-700 dark:text-brand-100 flex font-body transition-colors duration-300">
+      <aside className={`${isSidebarOpen ? 'w-64' : 'w-20'} hidden lg:flex flex-col bg-white dark:bg-brand-900 border-r border-slate-200 dark:border-brand-800/50 sticky top-0 h-screen z-50 transition-all duration-300`}>
+        <div className="px-6 py-8 border-b border-slate-100 dark:border-brand-800/30 flex items-center justify-between">
+          <Link to="/" className={`${isSidebarOpen ? 'flex' : 'hidden'} items-center gap-3`}>
+            <img src="/img/wdu-ijo.png" alt="Logo" className="h-8 w-auto object-contain" />
           </Link>
-          <button onClick={() => setSidebarOpen(!isSidebarOpen)} className="p-2 border border-slate-100 dark:border-emerald-900/30 text-emerald-600 hover:bg-slate-50 transition-all">
-            <MaterialIcon name={isSidebarOpen ? 'close_fullscreen' : 'menu'} className="text-sm" />
+          <button onClick={() => setSidebarOpen(!isSidebarOpen)} className="p-1.5 text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+            <MaterialIcon name={isSidebarOpen ? 'menu_open' : 'menu'} className="text-xl" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-6 custom-scrollbar">
-          <ul className="space-y-1">
-            {filteredNavItems.map((item) => (
-              <li key={item.path}>
-                <Link to={item.path} className={`flex items-center gap-4 py-4 px-6 border-l-4 transition-all group ${location.pathname === item.path || (item.path !== '/admin' && location.pathname.startsWith(item.path)) ? 'bg-emerald-600 text-white border-emerald-400' : 'text-slate-400 dark:text-emerald-100/30 border-transparent hover:bg-slate-50 dark:hover:bg-emerald-900/10 hover:text-emerald-600'}`}>
-                  <MaterialIcon name={item.icon} active={location.pathname === item.path} className="text-lg" />
-                  {isSidebarOpen && <span className="font-black text-[11px] uppercase tracking-widest">{item.name}</span>}
-                </Link>
-              </li>
-            ))}
+        <nav className="flex-1 overflow-y-auto py-6 px-3 custom-scrollbar">
+          <ul className="space-y-1.5">
+            {filteredNavItems.map((item) => {
+              const active = isNavActive(item);
+              return (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    className={`flex items-center gap-3.5 py-2.5 px-4 rounded-xl transition-all group ${
+                      active
+                        ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/20'
+                        : 'text-slate-500 dark:text-brand-300/60 hover:bg-slate-50 dark:hover:bg-brand-800/40 hover:text-brand-600 dark:hover:text-brand-300'
+                    }`}
+                  >
+                    <MaterialIcon name={item.icon} active={active} className="text-[22px]" />
+                    {isSidebarOpen && <span className="text-sm font-medium tracking-tight">{item.name}</span>}
+                    {item.badge ? (
+                      <span className="ml-auto w-5 h-5 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                        {item.badge}
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
-        <div className="p-4 mt-auto border-t border-slate-50 dark:border-emerald-900/10 flex flex-col gap-1">
-          <button onClick={() => setShowFaq(true)} className="w-full flex items-center gap-4 text-slate-300 py-3 px-6 hover:text-emerald-600 transition-all text-[9px] font-black uppercase tracking-widest group">
-            <MaterialIcon name="help" className="text-sm" />
-            {isSidebarOpen && <span>Bantuan</span>}
+        <div className="p-4 mt-auto border-t border-slate-100 dark:border-brand-800/30 space-y-1">
+          <button onClick={() => setShowFaq(true)} className="w-full flex items-center gap-3.5 py-2.5 px-4 rounded-xl text-slate-500 dark:text-brand-300/60 hover:bg-slate-50 dark:hover:bg-brand-800/40 transition-all group">
+            <MaterialIcon name="help" className="text-[20px]" />
+            {isSidebarOpen && <span className="text-sm font-medium">Bantuan</span>}
           </button>
-          <button onClick={handleLogout} className="w-full flex items-center gap-4 text-rose-300 py-3 px-6 hover:bg-rose-50 transition-all text-[9px] font-black uppercase tracking-widest group">
-            <MaterialIcon name="power_settings_new" className="text-sm" />
-            {isSidebarOpen && <span>Keluar</span>}
+          <button onClick={handleLogout} className="w-full flex items-center gap-3.5 py-2.5 px-4 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-all group">
+            <MaterialIcon name="logout" className="text-[20px]" />
+            {isSidebarOpen && <span className="text-sm font-medium">Keluar</span>}
           </button>
         </div>
       </aside>
@@ -207,59 +221,58 @@ export default function AdminLayout() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
+              onClick={() => setMobileMenuOpen(false)}
             />
             <motion.div
               ref={sidebarRef}
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="absolute left-0 top-0 h-full w-64 bg-white dark:bg-[#064e3b] shadow-2xl flex flex-col"
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="absolute left-0 top-0 h-full w-72 bg-white dark:bg-brand-900 shadow-2xl flex flex-col"
             >
-              <div className="px-4 py-8 border-b border-slate-50 dark:border-emerald-900/10 flex items-center justify-between">
-                <Link to="/" className="flex items-center gap-2">
-                  <img src="/img/wdu-ijo.png" alt="Logo" className="max-h-8 w-auto object-contain" />
-                  <span className="text-[6px] font-black text-emerald-600 dark:!text-emerald-300 uppercase tracking-[0.3em] opacity-40">CMS</span>
+              <div className="px-6 py-8 border-b border-slate-100 dark:border-brand-800/30 flex items-center justify-between">
+                <Link to="/" className="flex items-center gap-3">
+                  <img src="/img/wdu-ijo.png" alt="Logo" className="h-8 w-auto" />
                 </Link>
-                <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-emerald-600 dark:!text-emerald-300">
-                  <MaterialIcon name="close" className="text-lg" />
+                <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-slate-400">
+                  <MaterialIcon name="close" className="text-2xl" />
                 </button>
               </div>
-              <nav className="flex-1 overflow-y-auto py-4 custom-scrollbar">
-                <ul className="space-y-1">
+              <nav className="flex-1 overflow-y-auto py-6 px-4 custom-scrollbar">
+                <ul className="space-y-1.5">
                   {filteredNavItems.map((item) => (
                     <li key={item.path}>
                       <Link
                         to={item.path}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center gap-4 py-3 px-6 border-l-4 transition-all group ${
+                        className={`flex items-center gap-3.5 py-3 px-4 rounded-xl transition-all group ${
                           isNavActive(item)
-                            ? 'bg-emerald-600 text-white border-emerald-400'
-                            : 'text-slate-400 dark:text-emerald-100/30 border-transparent hover:bg-slate-50 dark:hover:bg-emerald-900/10 hover:text-emerald-600'
+                            ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/20'
+                            : 'text-slate-500 dark:text-brand-300/60 hover:bg-slate-50 dark:hover:bg-brand-800/40 hover:text-brand-600'
                         }`}
                       >
-                        <MaterialIcon name={item.icon} active={location.pathname === item.path} className="text-lg" />
-                        <span className="font-black text-[11px] uppercase tracking-widest">{item.name}</span>
+                        <MaterialIcon name={item.icon} active={isNavActive(item)} className="text-[22px]" />
+                        <span className="text-sm font-medium">{item.name}</span>
+                        {item.badge ? (
+                          <span className="ml-auto w-5 h-5 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                            {item.badge}
+                          </span>
+                        ) : null}
                       </Link>
                     </li>
                   ))}
                 </ul>
               </nav>
-              <div className="p-4 mt-auto border-t border-slate-50 dark:border-emerald-900/10">
-                <button
-                  onClick={() => { setMobileMenuOpen(false); setShowFaq(true); }}
-                  className="w-full flex items-center gap-4 text-slate-600 dark:text-emerald-100/70 py-3 px-6 hover:text-emerald-600 dark:hover:!text-emerald-300 transition-all text-[9px] font-black uppercase tracking-widest"
-                >
-                  <MaterialIcon name="help" className="text-sm" />
-                  <span>Bantuan</span>
+              <div className="p-6 border-t border-slate-100 dark:border-brand-800/30 space-y-2">
+                <button onClick={() => { setMobileMenuOpen(false); setShowFaq(true); }} className="w-full flex items-center gap-3.5 py-3 px-4 rounded-xl text-slate-500 hover:bg-slate-50 transition-all">
+                  <MaterialIcon name="help" className="text-[20px]" />
+                  <span className="text-sm font-medium">Bantuan</span>
                 </button>
-                <button
-                  onClick={() => { setMobileMenuOpen(false); handleLogout(); }}
-                  className="w-full flex items-center gap-4 text-rose-500 dark:text-rose-400 py-3 px-6 rounded-xl hover:bg-rose-500/15 dark:hover:bg-red-500/25 transition-all text-[9px] font-black uppercase tracking-widest"
-                >
-                  <MaterialIcon name="power_settings_new" className="text-sm" />
-                  <span>Keluar</span>
+                <button onClick={() => { setMobileMenuOpen(false); handleLogout(); }} className="w-full flex items-center gap-3.5 py-3 px-4 rounded-xl text-rose-500 hover:bg-rose-50 transition-all">
+                  <MaterialIcon name="logout" className="text-[20px]" />
+                  <span className="text-sm font-medium">Keluar</span>
                 </button>
               </div>
             </motion.div>
@@ -268,23 +281,30 @@ export default function AdminLayout() {
       </AnimatePresence>
 
       <main className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white/80 dark:bg-[#064e3b]/80 backdrop-blur-xl sticky top-0 z-40 px-8 py-4 flex justify-between items-center w-full border-b border-slate-200 dark:border-emerald-900/20">
+        <header className="bg-white/80 dark:bg-brand-900/80 backdrop-blur-md sticky top-0 z-40 px-6 lg:px-10 py-4 flex justify-between items-center w-full border-b border-slate-200 dark:border-brand-800/50">
           <div className="flex items-center gap-4">
-            <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 text-emerald-600"><MaterialIcon name="menu" /></button>
-            <h2 className="text-md font-black tracking-widest text-slate-900 dark:text-white uppercase">
-              {navItems.find(n => n.path === location.pathname || (n.path !== '/admin' && location.pathname.startsWith(n.path)))?.name || 'Admin'}
-            </h2>
+            <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 text-slate-500 hover:text-brand-600 transition-colors">
+              <MaterialIcon name="menu" className="text-2xl" />
+            </button>
+            <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+              {getActiveNavName()}
+            </h1>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button onClick={toggleTheme} className="p-3 text-slate-300 hover:text-emerald-600 transition-all"><MaterialIcon name={theme === 'light' ? 'dark_mode' : 'light_mode'} className="text-lg" /></button>
-            <div className="h-6 w-px bg-slate-100 dark:bg-emerald-900/30 mx-2" />
+          <div className="flex items-center gap-1.5">
+            <button onClick={toggleTheme} className="p-2.5 text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-brand-800/40 rounded-xl transition-all">
+              <MaterialIcon name={theme === 'light' ? 'dark_mode' : 'light_mode'} className="text-[20px]" />
+            </button>
+            
+            <div className="w-px h-6 bg-slate-200 dark:bg-brand-800/50 mx-2" />
+            
             <div className="relative">
-              <button onClick={() => setIsProfileOpen(!isProfileOpen)} className="flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-zinc-800/50 p-1 transition-all">
+              <button onClick={() => setIsProfileOpen(!isProfileOpen)} className="flex items-center gap-3 pl-2 pr-1 py-1 rounded-2xl hover:bg-slate-50 dark:hover:bg-brand-800/40 transition-all group">
                 <div className="text-right hidden sm:block">
-                  <p className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest">{user?.name || 'Admin'}</p>
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">{user?.name || 'Admin'}</p>
+                  <p className="text-[10px] text-brand-600 dark:text-brand-400 font-medium uppercase tracking-wider">{user?.role?.replace('_', ' ')}</p>
                 </div>
-                <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white text-xs font-black border border-emerald-500 shadow-sm overflow-hidden">
+                <div className="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-800 flex items-center justify-center text-brand-600 dark:text-brand-400 text-sm font-bold border border-brand-200 dark:border-brand-700 shadow-sm overflow-hidden group-hover:border-brand-300 transition-colors">
                    {user?.avatarUrl ? (
                      <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
                    ) : (
@@ -294,51 +314,51 @@ export default function AdminLayout() {
               </button>
 
               <AnimatePresence>
-              {isProfileOpen && (
-                <>
-                  <div className="fixed inset-0 z-0" onClick={() => setIsProfileOpen(false)} />
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute right-0 mt-2 w-56 bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-2xl shadow-xl overflow-hidden z-10"
-                  >
-                    <div className="p-4 border-b border-slate-50 dark:border-zinc-800">
-                      <p className="text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-1">Signed in as</p>
-                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{user?.email}</p>
-                      <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mt-1">{user?.role}</p>
-                    </div>
-                    <div className="p-2">
-                      <button
-                        onClick={() => { navigate('/admin/profile'); setIsProfileOpen(false); }}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-slate-600 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-600 rounded-xl transition-all"
-                      >
-                        <MaterialIcon name="person" className="text-sm" />
-                        Profil Saya
-                      </button>
-                      <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/10 rounded-xl transition-all"
-                      >
-                        <MaterialIcon name="logout" className="text-sm" />
-                        Keluar
-                      </button>
-                    </div>
-                  </motion.div>
-                </>
-              )}
-            </AnimatePresence>
+                {isProfileOpen && (
+                  <>
+                    <div className="fixed inset-0 z-0" onClick={() => setIsProfileOpen(false)} />
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                      className="absolute right-0 mt-3 w-64 bg-white dark:bg-brand-900 border border-slate-200 dark:border-brand-800/60 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-brand-950/50 overflow-hidden z-10"
+                    >
+                      <div className="p-5 border-b border-slate-100 dark:border-brand-800/40 bg-slate-50/50 dark:bg-brand-950/20">
+                        <p className="text-[10px] font-bold text-slate-400 dark:text-brand-400 uppercase tracking-widest mb-2">Akun Saya</p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{user?.email}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-brand-300/60 mt-1">{user?.name}</p>
+                      </div>
+                      <div className="p-2">
+                        <button
+                          onClick={() => { navigate('/admin/profile'); setIsProfileOpen(false); }}
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-brand-100 hover:bg-slate-50 dark:hover:bg-brand-800/60 hover:text-brand-600 dark:hover:text-brand-300 rounded-xl transition-all"
+                        >
+                          <MaterialIcon name="person" className="text-lg opacity-70" />
+                          Profil Saya
+                        </button>
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-all"
+                        >
+                          <MaterialIcon name="logout" className="text-lg opacity-70" />
+                          Keluar
+                        </button>
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </header>
 
-        <div className="p-8 flex-1 overflow-y-auto custom-scrollbar"><Outlet /></div>
+        <div className="p-6 lg:p-10 flex-1 overflow-y-auto custom-scrollbar"><Outlet /></div>
 
         <AnimatePresence>
           {showNotification && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-8 right-8 z-[100] bg-emerald-900 text-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-3 border border-emerald-700">
-              <MaterialIcon name="check_circle" className="text-emerald-400 text-base" />
-              <span className="font-bold text-sm">{showNotification}</span>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-8 right-8 z-[100] bg-slate-900 dark:bg-brand-800 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-800 dark:border-brand-700">
+              <MaterialIcon name="check_circle" className="text-brand-400 text-xl" />
+              <span className="font-semibold text-sm">{showNotification}</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -352,30 +372,30 @@ export default function AdminLayout() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setShowLogoutModal(false)}
-                className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
+                className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
               />
               <motion.div
                 initial={{ scale: 0.9, opacity: 0, y: 20 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                className="bg-white dark:bg-zinc-900 rounded-[2rem] w-full max-w-sm relative z-10 border border-slate-100 dark:border-zinc-800 shadow-2xl overflow-hidden p-8 text-center"
+                className="bg-white dark:bg-brand-900 rounded-3xl w-full max-w-sm relative z-10 border border-slate-200 dark:border-brand-800 shadow-2xl overflow-hidden p-8 text-center"
               >
-                <div className="w-20 h-20 bg-rose-50 dark:bg-rose-900/20 rounded-3xl flex items-center justify-center mx-auto mb-6 text-rose-500">
-                  <MaterialIcon name="logout" className="text-4xl" />
+                <div className="w-16 h-16 bg-rose-50 dark:bg-rose-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-rose-500">
+                  <MaterialIcon name="logout" className="text-3xl" />
                 </div>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-2">Konfirmasi Keluar</h3>
-                <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mb-8 leading-relaxed">Apakah Anda yakin ingin keluar dari sistem? Anda harus login kembali untuk mengakses panel admin.</p>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight mb-2">Konfirmasi Keluar</h3>
+                <p className="text-sm text-slate-500 dark:text-brand-300/60 font-medium mb-8 leading-relaxed">Apakah Anda yakin ingin keluar dari sistem? Anda harus login kembali untuk mengakses panel admin.</p>
                 
                 <div className="flex gap-3">
                   <button
                     onClick={() => setShowLogoutModal(false)}
-                    className="flex-1 py-4 text-sm font-bold text-slate-500 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-2xl transition-all"
+                    className="flex-1 py-3 text-sm font-semibold text-slate-500 dark:text-brand-300 hover:bg-slate-50 dark:hover:bg-brand-800 rounded-xl transition-all"
                   >
                     Batal
                   </button>
                   <button
                     onClick={performLogout}
-                    className="flex-1 py-4 text-sm font-black text-white bg-rose-500 rounded-2xl shadow-lg shadow-rose-500/20 hover:bg-rose-600 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                    className="flex-1 py-3 text-sm font-bold text-white bg-rose-500 rounded-xl shadow-lg shadow-rose-500/20 hover:bg-rose-600 active:scale-95 transition-all"
                   >
                     Ya, Keluar
                   </button>

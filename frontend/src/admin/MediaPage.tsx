@@ -80,10 +80,10 @@ export default function MediaPage() {
       await api.post('/media/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
-      setToast('✅ File Berhasil Diunggah');
+      setToast('File Berhasil Diunggah');
       fetchData();
     } catch {
-      setToast('❌ Gagal Mengunggah File');
+      setToast('Gagal Mengunggah File');
     } finally {
       setIsUploading(false);
       if (event.target) event.target.value = '';
@@ -94,11 +94,11 @@ export default function MediaPage() {
     if (!confirm('Hapus file ini permanen?')) return;
     try {
       await api.delete(`/media/${id}`);
-      setToast('🗑️ File Dihapus');
+      setToast('File Dihapus');
       if (selectedFile?.id === id) setSelectedFile(null);
       fetchData();
     } catch {
-      setToast('❌ Gagal Menghapus File');
+      setToast('Gagal Menghapus File');
     }
   };
 
@@ -119,15 +119,15 @@ export default function MediaPage() {
     try {
       if (editingGallery) {
         await galleryService.update(editingGallery.id, galleryFormData);
-        setToast('✅ Galeri Diperbarui');
+        setToast('Galeri Diperbarui');
       } else {
         await galleryService.create(galleryFormData as { title: string; imageUrl: string });
-        setToast('✅ Galeri Baru Ditambahkan');
+        setToast('Galeri Baru Ditambahkan');
       }
       fetchData();
       setIsGalleryModalOpen(false);
     } catch {
-      setToast('❌ Gagal Menyimpan Galeri');
+      setToast('Gagal Menyimpan Galeri');
     }
   };
 
@@ -135,10 +135,10 @@ export default function MediaPage() {
     if (!confirm('Hapus dari carousel HomePage?')) return;
     try {
       await galleryService.delete(id);
-      setToast('🗑️ Galeri Dihapus');
+      setToast('Galeri Dihapus');
       fetchData();
     } catch {
-      setToast('❌ Gagal Menghapus');
+      setToast('Gagal Menghapus');
     }
   };
 
@@ -176,24 +176,24 @@ export default function MediaPage() {
   });
 
   return (
-    <div className="p-8 md:p-12 space-y-8 max-w-[1600px] mx-auto pb-20 font-body">
+    <div className="space-y-8 max-w-[1600px] mx-auto pb-20 font-body">
       {/* Page Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white dark:bg-[#064e3b]/20 p-8 rounded-3xl border border-slate-200 dark:border-emerald-900/20 shadow-sm">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white dark:bg-brand-900/40 p-8 rounded-3xl border border-slate-200 dark:border-brand-800/40 shadow-sm">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Media & Galeri</h1>
-          <p className="text-xs text-slate-500 dark:text-emerald-100/50 font-bold mt-1 uppercase tracking-widest">Manajemen Aset dan Carousel Beranda</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Media & Galeri</h1>
+          <p className="text-sm text-slate-500 dark:text-brand-400 font-medium mt-1">Manajemen Aset File dan Carousel Beranda</p>
         </div>
         
-        <div className="flex items-center gap-2 bg-slate-100 dark:bg-emerald-900/20 p-1.5 rounded-2xl">
+        <div className="flex items-center gap-2 bg-slate-100 dark:bg-brand-800 p-1.5 rounded-2xl">
           <button 
             onClick={() => setActiveTab('library')}
-            className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'library' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20' : 'text-slate-400 dark:text-emerald-100/30 hover:text-emerald-600'}`}
+            className={`px-6 py-2 rounded-xl text-xs font-bold transition-all ${activeTab === 'library' ? 'bg-brand-600 text-white shadow-md' : 'text-slate-500 dark:text-brand-400 hover:text-brand-600'}`}
           >
-            Library
+            Library File
           </button>
           <button 
             onClick={() => setActiveTab('gallery')}
-            className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'gallery' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20' : 'text-slate-400 dark:text-emerald-100/30 hover:text-emerald-600'}`}
+            className={`px-6 py-2 rounded-xl text-xs font-bold transition-all ${activeTab === 'gallery' ? 'bg-brand-600 text-white shadow-md' : 'text-slate-500 dark:text-brand-400 hover:text-brand-600'}`}
           >
             Carousel Beranda
           </button>
@@ -204,31 +204,31 @@ export default function MediaPage() {
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="flex items-center gap-2">
           {activeTab === 'library' && (
-            <>
+            <div className="bg-white dark:bg-brand-900/50 p-1.5 rounded-2xl border border-slate-200 dark:border-brand-800/40 flex">
               {['ALL', 'IMAGE', 'DOC'].map(f => (
                 <button
                   key={f}
                   onClick={() => setFilter(f as any)}
-                  className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${filter === f ? 'bg-slate-900 dark:bg-emerald-700 text-white' : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-emerald-900/10'}`}
+                  className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all ${filter === f ? 'bg-slate-900 dark:bg-brand-700 text-white shadow-sm' : 'text-slate-500 dark:text-brand-400 hover:bg-slate-100 dark:hover:bg-brand-800'}`}
                 >
                   {f === 'ALL' ? 'Semua' : f === 'IMAGE' ? 'Gambar' : 'Dokumen'}
                 </button>
               ))}
-            </>
+            </div>
           )}
         </div>
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
           {activeTab === 'library' ? (
-            <label className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-2xl font-black text-[10px] flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/10 active:scale-95 transition-all cursor-pointer uppercase tracking-widest">
-              <MaterialIcon name="upload" className="text-lg" />
-              Upload File
+            <label className="w-full sm:w-auto admin-btn-primary flex items-center justify-center gap-2 cursor-pointer">
+              {isUploading ? <MaterialIcon name="refresh" className="animate-spin text-lg" /> : <MaterialIcon name="upload" className="text-lg" />}
+              {isUploading ? 'Mengunggah...' : 'Upload File Baru'}
               <input type="file" className="hidden" onChange={handleFileUpload} disabled={isUploading} />
             </label>
           ) : (
             <button
               onClick={() => openGalleryModal()}
-              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-2xl font-black text-[10px] flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/10 active:scale-95 transition-all uppercase tracking-widest"
+              className="w-full sm:w-auto admin-btn-primary flex items-center justify-center gap-2"
             >
               <MaterialIcon name="add_photo_alternate" className="text-lg" />
               Tambah Carousel
@@ -250,14 +250,14 @@ export default function MediaPage() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.02 }}
               onClick={() => setSelectedFile(file)}
-              className="group relative aspect-square rounded-2xl overflow-hidden bg-white dark:bg-[#064e3b]/10 border border-slate-200 dark:border-emerald-900/20 cursor-pointer hover:border-emerald-500 transition-all"
+              className="group relative aspect-square rounded-2xl overflow-hidden bg-white dark:bg-brand-950/40 border border-slate-200 dark:border-brand-800/40 cursor-pointer hover:border-brand-500 transition-all shadow-sm"
             >
               {file.mimeType.includes('image') ? (
                 <img src={getMediaUrl(file.url)} alt={file.filename} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-2">
-                  <MaterialIcon name="description" className="text-3xl text-emerald-600" />
-                  <span className="text-[8px] font-black uppercase text-slate-400">{file.filename.split('.').pop()}</span>
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-slate-50 dark:bg-brand-900/20">
+                  <MaterialIcon name="description" className="text-3xl text-brand-600 dark:text-brand-400 opacity-80" />
+                  <span className="text-[10px] font-bold uppercase text-slate-400 dark:text-brand-500">{file.filename.split('.').pop()}</span>
                 </div>
               )}
               <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -278,17 +278,17 @@ export default function MediaPage() {
               key={item.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="group relative rounded-3xl overflow-hidden aspect-video bg-white dark:bg-[#064e3b]/10 border border-slate-200 dark:border-emerald-900/20"
+              className="group relative rounded-3xl overflow-hidden aspect-video bg-white dark:bg-brand-950/40 border border-slate-200 dark:border-brand-800/40 shadow-sm"
             >
-              <img src={getMediaUrl(item.imageUrl)} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent p-6 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-all">
-                <p className="text-[10px] font-black text-white uppercase tracking-widest">{item.title || 'Tanpa Judul'}</p>
-                <div className="flex gap-2 mt-3">
-                  <button onClick={() => openGalleryModal(item)} className="px-4 py-2 bg-white/20 hover:bg-white text-white hover:text-slate-900 rounded-xl text-[9px] font-black uppercase transition-all">Edit</button>
-                  <button onClick={() => handleDeleteGallery(item.id)} className="px-4 py-2 bg-rose-500/20 hover:bg-rose-500 text-white rounded-xl text-[9px] font-black uppercase transition-all">Hapus</button>
+              <img src={getMediaUrl(item.imageUrl)} alt="" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent p-6 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-all">
+                <p className="text-xs font-bold text-white uppercase tracking-wider">{item.title || 'Tanpa Judul'}</p>
+                <div className="flex gap-2 mt-4">
+                  <button onClick={() => openGalleryModal(item)} className="px-4 py-2 bg-white/20 hover:bg-white text-white hover:text-slate-900 rounded-xl text-[10px] font-bold uppercase transition-all backdrop-blur-sm">Edit</button>
+                  <button onClick={() => handleDeleteGallery(item.id)} className="px-4 py-2 bg-rose-500/20 hover:bg-rose-500 text-white rounded-xl text-[10px] font-bold uppercase transition-all backdrop-blur-sm">Hapus</button>
                   <div className="flex-1" />
-                  <button onClick={() => handleReorder(item.id, 'up')} className="w-8 h-8 bg-white/10 rounded-lg text-white"><MaterialIcon name="arrow_upward" className="text-sm" /></button>
-                  <button onClick={() => handleReorder(item.id, 'down')} className="w-8 h-8 bg-white/10 rounded-lg text-white"><MaterialIcon name="arrow_downward" className="text-sm" /></button>
+                  <button onClick={() => handleReorder(item.id, 'up')} className="w-8 h-8 bg-white/20 hover:bg-white/40 rounded-lg text-white backdrop-blur-sm transition-all"><MaterialIcon name="arrow_upward" className="text-sm" /></button>
+                  <button onClick={() => handleReorder(item.id, 'down')} className="w-8 h-8 bg-white/20 hover:bg-white/40 rounded-lg text-white backdrop-blur-sm transition-all"><MaterialIcon name="arrow_downward" className="text-sm" /></button>
                 </div>
               </div>
             </motion.div>
@@ -300,29 +300,29 @@ export default function MediaPage() {
       <AnimatePresence>
         {selectedFile && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedFile(null)} className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" />
-             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-white dark:bg-[#022c22] w-full max-w-lg relative z-10 rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/5 p-8">
-                <div className="w-full aspect-video rounded-2xl bg-slate-50 dark:bg-emerald-900/10 mb-6 flex items-center justify-center overflow-hidden">
+             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedFile(null)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" />
+             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white dark:bg-brand-900 w-full max-w-lg relative z-10 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-brand-800 p-8">
+                <div className="w-full aspect-video rounded-2xl bg-slate-50 dark:bg-brand-950/40 border border-slate-100 dark:border-brand-800/40 mb-6 flex items-center justify-center overflow-hidden">
                    {selectedFile.mimeType.includes('image') ? (
                      <img src={getMediaUrl(selectedFile.url)} alt="" className="w-full h-full object-contain" />
                    ) : (
-                     <MaterialIcon name="description" className="text-6xl text-emerald-600" />
+                     <MaterialIcon name="description" className="text-6xl text-brand-600 dark:text-brand-400 opacity-80" />
                    )}
                 </div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white truncate mb-4">{selectedFile.filename}</h3>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white truncate mb-4">{selectedFile.filename}</h3>
                 <div className="grid grid-cols-2 gap-4 mb-8">
-                   <div className="p-4 bg-slate-50 dark:bg-emerald-900/10 rounded-2xl">
-                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Ukuran</p>
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">{formatSize(selectedFile.size)}</p>
+                   <div className="p-4 bg-slate-50 dark:bg-brand-950/40 rounded-xl border border-slate-100 dark:border-brand-800/40">
+                      <p className="text-[10px] font-bold text-slate-400 dark:text-brand-500 uppercase tracking-widest mb-1">Ukuran File</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">{formatSize(selectedFile.size)}</p>
                    </div>
-                   <div className="p-4 bg-slate-50 dark:bg-emerald-900/10 rounded-2xl">
-                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Tipe</p>
-                      <p className="text-xs font-bold text-slate-900 dark:text-white uppercase">{selectedFile.mimeType.split('/')[1]}</p>
+                   <div className="p-4 bg-slate-50 dark:bg-brand-950/40 rounded-xl border border-slate-100 dark:border-brand-800/40">
+                      <p className="text-[10px] font-bold text-slate-400 dark:text-brand-500 uppercase tracking-widest mb-1">Tipe File</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white uppercase">{selectedFile.mimeType.split('/')[1]}</p>
                    </div>
                 </div>
                 <div className="flex gap-3">
-                   <button onClick={() => { navigator.clipboard.writeText(getMediaUrl(selectedFile.url)); setToast('URL Disalin!'); }} className="flex-1 py-4 bg-slate-900 dark:bg-emerald-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl">Salin URL</button>
-                   <button onClick={() => handleDeleteMedia(selectedFile.id)} className="px-6 py-4 bg-rose-500 text-white rounded-2xl"><MaterialIcon name="delete" /></button>
+                   <button onClick={() => { navigator.clipboard.writeText(getMediaUrl(selectedFile.url)); setToast('URL Disalin!'); }} className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-brand-800 dark:hover:bg-brand-700 text-slate-700 dark:text-brand-100 rounded-xl font-bold text-sm transition-all">Salin URL</button>
+                   <button onClick={() => handleDeleteMedia(selectedFile.id)} className="px-6 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl transition-all shadow-md shadow-rose-500/20"><MaterialIcon name="delete" /></button>
                 </div>
              </motion.div>
           </div>
@@ -333,24 +333,26 @@ export default function MediaPage() {
       <AnimatePresence>
         {isGalleryModalOpen && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsGalleryModalOpen(false)} className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" />
-             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-white dark:bg-[#022c22] w-full max-w-lg relative z-10 rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/5 p-10">
-                <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-8 text-center">{editingGallery ? 'Edit Carousel' : 'Tambah Carousel'}</h3>
-                <form onSubmit={handleGallerySubmit} className="space-y-6">
+             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsGalleryModalOpen(false)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" />
+             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white dark:bg-brand-900 w-full max-w-lg relative z-10 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-brand-800">
+                <div className="p-6 border-b border-slate-100 dark:border-brand-800/40">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight uppercase text-center">{editingGallery ? 'Edit Carousel' : 'Tambah Carousel'}</h3>
+                </div>
+                <form onSubmit={handleGallerySubmit} className="p-8 space-y-6">
                    <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Judul</label>
-                      <input className="w-full px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white" value={galleryFormData.title || ''} onChange={e => setGalleryFormData({...galleryFormData, title: e.target.value})} />
+                      <label className="text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider ml-1">Judul / Keterangan</label>
+                      <input className="admin-input" placeholder="Masukkan judul..." value={galleryFormData.title || ''} onChange={e => setGalleryFormData({...galleryFormData, title: e.target.value})} />
                    </div>
                    <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Gambar URL</label>
+                      <label className="text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider ml-1">Gambar URL</label>
                       <div className="flex gap-2">
-                        <input required className="flex-1 px-6 py-4 rounded-2xl outline-none bg-slate-50 dark:bg-emerald-900/10 border border-slate-200 dark:border-emerald-900/20 text-sm font-bold text-slate-900 dark:text-white" value={galleryFormData.imageUrl || ''} onChange={e => setGalleryFormData({...galleryFormData, imageUrl: e.target.value})} />
-                        <button type="button" onClick={() => setIsPickerOpen(true)} className="px-6 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-2xl border border-emerald-100 dark:border-emerald-900/30"><MaterialIcon name="image" /></button>
+                        <input required className="admin-input flex-1" placeholder="https://..." value={galleryFormData.imageUrl || ''} onChange={e => setGalleryFormData({...galleryFormData, imageUrl: e.target.value})} />
+                        <button type="button" onClick={() => setIsPickerOpen(true)} className="p-3 bg-brand-50 dark:bg-brand-800 text-brand-600 dark:text-brand-400 rounded-xl border border-brand-100 dark:border-brand-700 hover:bg-brand-100 transition-all"><MaterialIcon name="image" /></button>
                       </div>
                    </div>
-                   <div className="pt-6 flex gap-3">
-                      <button type="button" onClick={() => setIsGalleryModalOpen(false)} className="flex-1 py-4 text-xs font-black uppercase tracking-widest text-slate-400">Batal</button>
-                      <button type="submit" className="flex-1 py-4 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-emerald-600/20">Simpan</button>
+                   <div className="pt-4 flex gap-3">
+                      <button type="button" onClick={() => setIsGalleryModalOpen(false)} className="flex-1 py-3 text-sm font-bold text-slate-500 dark:text-brand-300 hover:bg-slate-100 dark:hover:bg-brand-800 rounded-xl transition-all">Batal</button>
+                      <button type="submit" className="flex-[2] admin-btn-primary">Simpan</button>
                    </div>
                 </form>
              </motion.div>
@@ -366,9 +368,9 @@ export default function MediaPage() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0, y: 50, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 50, scale: 0.9 }} className="fixed bottom-8 right-8 z-[120] bg-emerald-900 text-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-3 border border-emerald-700">
-            <MaterialIcon name="check_circle" className="text-emerald-400 text-base" />
-            <span className="font-bold text-sm">{toast}</span>
+          <motion.div initial={{ opacity: 0, y: 50, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 50, scale: 0.9 }} className="fixed bottom-8 right-8 z-[120] bg-slate-900 dark:bg-brand-800 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-800 dark:border-brand-700">
+            <MaterialIcon name="check_circle" className="text-brand-400 text-xl" />
+            <span className="font-semibold text-sm">{toast}</span>
           </motion.div>
         )}
       </AnimatePresence>

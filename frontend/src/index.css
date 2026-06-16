@@ -4,26 +4,66 @@
 
 @layer base {
   body {
-    @apply font-body text-on-surface;
+    @apply font-body text-slate-700 bg-slate-50 antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline text-slate-900 font-semibold tracking-tight;
   }
 }
 
 @layer components {
+  .admin-card {
+    @apply bg-white dark:bg-brand-950/40 border border-slate-200 dark:border-brand-900/30 rounded-2xl shadow-sm overflow-hidden;
+  }
+
+  .admin-table-container {
+    @apply admin-card;
+  }
+
+  .admin-table {
+    @apply w-full text-left border-collapse;
+  }
+
+  .admin-table thead {
+    @apply bg-slate-50 dark:bg-brand-900/20 border-b border-slate-100 dark:border-brand-900/10;
+  }
+
+  .admin-table th {
+    @apply px-6 py-4 text-xs font-bold text-slate-500 dark:text-brand-300/50 uppercase tracking-wider;
+  }
+
+  .admin-table td {
+    @apply px-6 py-4 text-sm text-slate-600 dark:text-brand-100/70 border-b border-slate-50 dark:border-brand-900/5;
+  }
+
+  .admin-btn-primary {
+    @apply px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition-all shadow-md shadow-brand-600/10 active:scale-95;
+  }
+
+  .admin-btn-secondary {
+    @apply px-5 py-2.5 bg-white dark:bg-brand-900/20 border border-slate-200 dark:border-brand-900/30 text-slate-700 dark:text-brand-100 text-sm font-semibold rounded-xl transition-all hover:bg-slate-50 dark:hover:bg-brand-900/40 active:scale-95;
+  }
+
+  .admin-input {
+    @apply w-full px-4 py-3 bg-white dark:bg-brand-950 border border-slate-200 dark:border-brand-900/30 rounded-xl text-sm focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all;
+  }
+
   .custom-scrollbar::-webkit-scrollbar {
-    width: 4px;
+    width: 6px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {
     @apply bg-transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-slate-200 dark:bg-emerald-900/30 rounded-full;
+    @apply bg-slate-200 dark:bg-brand-900/30 rounded-full;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-300 dark:bg-emerald-900/50;
+    @apply bg-slate-300 dark:bg-brand-900/50;
   }
 
   .emerald-glow {
-    @apply hover:shadow-lg hover:shadow-emerald-500/5 hover:border-emerald-500/30 transition-all duration-300;
+    @apply hover:shadow-lg hover:shadow-brand-500/5 hover:border-brand-500/30 transition-all duration-300;
   }
 }
 

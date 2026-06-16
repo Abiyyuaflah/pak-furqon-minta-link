@@ -99,49 +99,51 @@ export default function ConfigPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="w-12 h-12 border-4 border-emerald-500/30 border-t-emerald-600 rounded-full animate-spin"></div>
+        <div className="w-12 h-12 border-4 border-brand-500/30 border-t-brand-600 rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-5 max-w-6xl mx-auto pb-20 font-body">
-      <div className="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-100 dark:border-zinc-800 shadow-sm">
-        <h1 className="text-2xl font-extrabold text-emerald-900 dark:text-white uppercase tracking-tight">Pengaturan Sistem</h1>
-        <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1">Konfigurasi utama identitas website PT. Wahana Data Utama.</p>
+    <div className="space-y-8 max-w-[1600px] mx-auto pb-20 font-body">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white dark:bg-brand-900/40 p-8 rounded-3xl border border-slate-200 dark:border-brand-800/40 shadow-sm">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Pengaturan Sistem</h1>
+          <p className="text-sm text-slate-500 dark:text-brand-400 font-medium mt-1">Konfigurasi utama identitas website PT. Wahana Data Utama.</p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-100 dark:border-zinc-800 shadow-sm space-y-6"
+          className="admin-card p-6 lg:p-8 space-y-6"
         >
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 pb-4">
-            <MaterialIcon name="language" className="text-emerald-600 text-xl" />
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-3 border-b border-slate-100 dark:border-brand-800/40 pb-4">
+            <MaterialIcon name="language" className="text-brand-600 dark:text-brand-400 text-xl" />
             General Branding
           </h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Nama Website</label>
+              <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2 ml-1">Nama Website</label>
               <input 
-                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
+                className="admin-input" 
                 value={configs.site_name} 
                 onChange={e => handleUpdate('site_name', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Slogan / Tagline</label>
+              <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2 ml-1">Slogan / Tagline</label>
               <input 
-                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
+                className="admin-input" 
                 value={configs.site_tagline} 
                 onChange={e => handleUpdate('site_tagline', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Teks Copyright Footer</label>
+              <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2 ml-1">Teks Copyright Footer</label>
               <input 
-                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
+                className="admin-input" 
                 value={configs.site_footer_copyright} 
                 onChange={e => handleUpdate('site_footer_copyright', e.target.value)}
               />
@@ -150,17 +152,17 @@ export default function ConfigPage() {
               <button 
                 onClick={handleSave}
                 disabled={isSaving}
-                className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg hover:bg-emerald-700 hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:hover:scale-100"
+                className="w-full admin-btn-primary py-4 flex items-center justify-center gap-2 text-base"
               >
                 {isSaving ? (
                   <>
-                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                    MENYIMPAN...
+                    <MaterialIcon name="refresh" className="animate-spin text-xl" />
+                    Menyimpan...
                   </>
                 ) : (
                   <>
-                    <MaterialIcon name="save" className="text-sm" />
-                    SIMPAN PERUBAHAN
+                    <MaterialIcon name="save" className="text-xl" />
+                    Simpan Perubahan
                   </>
                 )}
               </button>
@@ -172,60 +174,62 @@ export default function ConfigPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-100 dark:border-zinc-800 shadow-sm space-y-6"
+          className="admin-card p-6 lg:p-8 space-y-6"
         >
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 pb-4">
-            <MaterialIcon name="contact_mail" className="text-emerald-600 text-xl" />
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-3 border-b border-slate-100 dark:border-brand-800/40 pb-4">
+            <MaterialIcon name="contact_mail" className="text-brand-600 dark:text-brand-400 text-xl" />
             Kontak & Sosial Media
           </h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Email Perusahaan</label>
+              <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2 ml-1">Email Perusahaan</label>
               <input 
-                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
+                className="admin-input" 
                 value={configs.company_email} 
                 onChange={e => handleUpdate('company_email', e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Nomor Telepon</label>
+              <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2 ml-1">Nomor Telepon</label>
               <input 
-                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
+                className="admin-input" 
                 value={configs.company_phone} 
                 onChange={e => handleUpdate('company_phone', e.target.value)}
               />
             </div>
-            <div>
-              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">YouTube URL</label>
-              <input 
-                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
-                value={configs.youtube_url} 
-                onChange={e => handleUpdate('youtube_url', e.target.value)}
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2 ml-1">YouTube URL</label>
+                <input 
+                  className="admin-input" 
+                  value={configs.youtube_url} 
+                  onChange={e => handleUpdate('youtube_url', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2 ml-1">Instagram URL</label>
+                <input 
+                  className="admin-input" 
+                  value={configs.instagram_url} 
+                  onChange={e => handleUpdate('instagram_url', e.target.value)}
+                />
+              </div>
             </div>
             <div>
-              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Instagram URL</label>
-              <input 
-                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all" 
-                value={configs.instagram_url} 
-                onChange={e => handleUpdate('instagram_url', e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Alamat Perusahaan</label>
+              <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2 ml-1">Alamat Perusahaan</label>
               <textarea 
-                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 dark:focus:border-emerald-500 transition-all resize-none" 
-                rows={3}
+                className="admin-input resize-none" 
+                rows={2}
                 value={configs.company_address} 
                 onChange={e => handleUpdate('company_address', e.target.value)}
                 placeholder="Masukkan alamat lengkap kantor..."
               />
             </div>
             <div>
-              <label className="block text-[10px] font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-2">Company Profile (PDF)</label>
+              <label className="block text-xs font-bold text-slate-500 dark:text-brand-400 uppercase tracking-wider mb-2 ml-1">Company Profile (PDF)</label>
               <div className="flex gap-2">
                 <input
-                  className="flex-1 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 dark:text-white outline-none"
+                  className="admin-input flex-1"
                   value={configs.company_profile_pdf}
                   placeholder="Belum ada file PDF"
                   readOnly
@@ -240,23 +244,23 @@ export default function ConfigPage() {
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
-                  className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 px-4 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-all disabled:opacity-50"
+                  className="admin-btn-secondary px-6"
                 >
                   {isUploading ? (
-                    <MaterialIcon name="refresh" className="text-sm animate-spin" />
+                    <MaterialIcon name="refresh" className="animate-spin" />
                   ) : (
-                    'UPLOAD'
+                    'Upload'
                   )}
                 </button>
               </div>
-              <p className="text-[9px] text-slate-400 dark:text-zinc-500 mt-1.5 font-medium italic">*Upload file PDF Company Profile. Maks 10MB.</p>
+              <p className="text-[10px] text-slate-400 dark:text-brand-500 mt-2 ml-1 font-medium italic">*Upload file PDF Company Profile. Maks 10MB.</p>
               {configs.company_profile_pdf && (
-                <div className="flex items-center gap-3 mt-2">
+                <div className="flex items-center gap-4 mt-3 ml-1">
                   <a
                     href={configs.company_profile_pdf}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1 hover:underline uppercase tracking-widest"
+                    className="text-[10px] font-bold text-brand-600 dark:text-brand-400 flex items-center gap-1.5 hover:underline uppercase tracking-wider"
                   >
                     <MaterialIcon name="visibility" className="text-sm" />
                     Lihat PDF Saat Ini
@@ -265,10 +269,10 @@ export default function ConfigPage() {
                     onClick={() => {
                       setConfigs(prev => ({ ...prev, company_profile_pdf: '' }));
                     }}
-                    className="text-[10px] font-black text-rose-500 flex items-center gap-1 hover:underline uppercase tracking-widest"
+                    className="text-[10px] font-bold text-rose-500 flex items-center gap-1.5 hover:underline uppercase tracking-wider"
                   >
                     <MaterialIcon name="delete" className="text-sm" />
-                    Hapus
+                    Hapus File
                   </button>
                 </div>
               )}
@@ -279,9 +283,9 @@ export default function ConfigPage() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div initial={{ opacity: 0, y: 50, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 50, scale: 0.9 }} className="fixed bottom-8 right-8 z-[110] bg-emerald-900 text-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-3 border border-emerald-700">
-            <MaterialIcon name="check_circle" className="text-emerald-400 text-base" />
-            <span className="font-bold text-sm">{toast}</span>
+          <motion.div initial={{ opacity: 0, y: 50, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 50, scale: 0.9 }} className="fixed bottom-8 right-8 z-[110] bg-slate-900 dark:bg-brand-800 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-800 dark:border-brand-700">
+            <MaterialIcon name="check_circle" className="text-brand-400 text-xl" />
+            <span className="font-semibold text-sm">{toast}</span>
           </motion.div>
         )}
       </AnimatePresence>
