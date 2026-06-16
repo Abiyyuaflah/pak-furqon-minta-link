@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { body, validationResult } from 'express-validator';
+import { verifyAdmin } from '../middleware/auth';
 
 const router = Router();
 
@@ -29,6 +30,75 @@ const parseDevice = (ua: string) => {
   return { os, browser, device };
 };
 
+const anonymizeIP = (ip: string): string => {
+  if (!ip) return '';
+  if (ip.includes(':')) {
+    const parts = ip.split(':');
+    return parts.slice(0, 4).join(':') + '::';
+  }
+  const parts = ip.split('.');
+  if (parts.length === 4) {
+    return parts.slice(0, 3).join('.') + '.0';
+  }
+  return ip;
+};
+
+const getClientIP = (req: Request): string => {
+  const xff = req.headers['x-forwarded-for'];
+  if (xff) {
+    const ip = Array.isArray(xff) ? xff[0] : xff.split(',')[0].trim();
+    return ip;
+  }
+  const realIP = req.headers['x-real-ip'];
+  if (realIP) {
+    return Array.isArray(realIP) ? realIP[0] : realIP;
+  }
+  return req.socket.remoteAddress || '';
+};
+
+const parseRange = (range: string, from?: string, to?: string) => {
+  const now = new Date();
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+
+  switch (range) {
+    case 'today':
+      return { start, end: now };
+    case 'yesterday': {
+      const y = new Date();
+      y.setDate(y.getDate() - 1);
+      y.setHours(0, 0, 0, 0);
+      const yEnd = new Date(y);
+      yEnd.setHours(23, 59, 59, 999);
+      return { start: y, end: yEnd };
+    }
+    case '7days':
+      start.setDate(start.getDate() - 6);
+      return { start, end: now };
+    case '30days':
+      start.setDate(start.getDate() - 29);
+      return { start, end: now };
+    case '90days':
+      start.setDate(start.getDate() - 89);
+      return { start, end: now };
+    case 'custom': {
+      if (from && to) {
+        const f = new Date(from);
+        f.setHours(0, 0, 0, 0);
+        const t = new Date(to);
+        t.setHours(23, 59, 59, 999);
+        return { start: f, end: t };
+      }
+      start.setDate(start.getDate() - 29);
+      return { start, end: now };
+    }
+    default:
+      start.setDate(start.getDate() - 29);
+      return { start, end: now };
+  }
+};
+
+// ── Track Page View (Public) ──────────────────────────
 router.post(
   '/track',
   [
@@ -47,6 +117,8 @@ router.post(
       const { path, page, referrer, sessionId } = req.body;
       const userAgent = req.headers['user-agent'] || '';
       const { os, browser, device } = parseDevice(userAgent);
+      const rawIP = getClientIP(req);
+      const ipAddress = anonymizeIP(rawIP);
 
       const pageView = await prisma.pageView.create({
         data: {
@@ -55,6 +127,7 @@ router.post(
           sessionId,
           referrer: referrer || '',
           userAgent,
+          ipAddress,
           os,
           browser,
           device,
@@ -69,85 +142,142 @@ router.post(
   }
 );
 
+// ── Heartbeat (Public) ────────────────────────────────
 router.post('/heartbeat', async (req: Request, res: Response) => {
   try {
     const { id } = req.body;
     if (!id) return res.status(400).json({ error: 'ID required' });
-
-    // Just acknowledge for now
     res.json({ success: true });
   } catch (error) {
     res.status(500).json({ error: 'Failed to process heartbeat' });
   }
 });
 
-router.get('/stats', async (req: Request, res: Response) => {
+// ── Stats Overview (Admin) ────────────────────────────
+router.get('/stats', verifyAdmin, async (req: Request, res: Response) => {
   try {
-    const days = parseInt(req.query.days as string) || 30;
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+    const range = (req.query.range as string) || '30days';
+    const from = req.query.from as string | undefined;
+    const to = req.query.to as string | undefined;
+    const { start, end } = parseRange(range, from, to);
 
     const pageViews = await prisma.pageView.count({
-      where: { createdAt: { gte: startDate } },
+      where: { createdAt: { gte: start, lte: end } },
     });
 
     const uniqueVisitors = await prisma.pageView.groupBy({
       by: ['sessionId'],
-      where: { 
-        createdAt: { gte: startDate },
-        sessionId: { not: null }
+      where: {
+        createdAt: { gte: start, lte: end },
+        sessionId: { not: null },
       },
     });
 
     const topPages = await prisma.pageView.groupBy({
       by: ['page'],
       _count: { id: true },
+      where: { createdAt: { gte: start, lte: end } },
       orderBy: { _count: { id: 'desc' } },
       take: 10,
     });
 
     const dailyStats = await prisma.dailyStats.findMany({
-      where: { date: { gte: startDate } },
+      where: { date: { gte: start, lte: end } },
       orderBy: { date: 'asc' },
     });
 
     const deviceStats = await prisma.pageView.groupBy({
       by: ['device'],
       _count: { id: true },
-      where: { createdAt: { gte: startDate } },
+      where: { createdAt: { gte: start, lte: end } },
     });
 
     const browserStats = await prisma.pageView.groupBy({
       by: ['browser'],
       _count: { id: true },
-      where: { createdAt: { gte: startDate } },
+      where: { createdAt: { gte: start, lte: end } },
       orderBy: { _count: { id: 'desc' } },
       take: 5,
     });
+
+    const countryStats = await prisma.pageView.groupBy({
+      by: ['country'],
+      _count: { id: true },
+      where: {
+        createdAt: { gte: start, lte: end },
+        country: { not: null },
+      },
+      orderBy: { _count: { id: 'desc' } },
+      take: 10,
+    });
+
+    // Hourly breakdown for chart
+    const allViews = await prisma.pageView.findMany({
+      where: { createdAt: { gte: start, lte: end } },
+      select: { createdAt: true, sessionId: true },
+    });
+
+    const hourlyMap: Record<string, { views: number; sessionIds: Set<string> }> = {};
+
+    const isSameDay = start.toDateString() === end.toDateString();
+    const totalDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+
+    if (isSameDay || totalDays <= 3) {
+      // Hourly breakdown
+      for (let h = 0; h < 24; h++) {
+        const key = `${String(h).padStart(2, '0')}:00`;
+        hourlyMap[key] = { views: 0, sessionIds: new Set() };
+      }
+      allViews.forEach((v) => {
+        const h = v.createdAt.getHours();
+        const key = `${String(h).padStart(2, '0')}:00`;
+        hourlyMap[key].views++;
+        if (v.sessionId) hourlyMap[key].sessionIds.add(v.sessionId);
+      });
+    } else {
+      // Daily breakdown
+      allViews.forEach((v) => {
+        const key = v.createdAt.toISOString().split('T')[0];
+        if (!hourlyMap[key]) hourlyMap[key] = { views: 0, sessionIds: new Set() };
+        hourlyMap[key].views++;
+        if (v.sessionId) hourlyMap[key].sessionIds.add(v.sessionId);
+      });
+    }
+
+    const hourly = Object.entries(hourlyMap)
+      .map(([label, data]) => ({
+        label,
+        views: data.views,
+        visitors: data.sessionIds.size,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
 
     res.json({
       overview: {
         pageViews,
         uniqueVisitors: uniqueVisitors.length,
-        avgSessionDuration: '3m 24s',
-        bounceRate: '42%',
       },
-      topPages: topPages.map((p: any) => ({
+      hourly,
+      topPages: topPages.map((p) => ({
         page: p.page,
         views: p._count.id,
       })),
-      dailyStats: dailyStats.map((d: any) => ({
+      dailyStats: dailyStats.map((d) => ({
         date: d.date.toISOString().split('T')[0],
         pageViews: d.pageViews,
         visitors: d.visitors,
       })),
-      deviceStats: deviceStats.map((d: any) => ({
+      deviceStats: deviceStats.map((d) => ({
         device: d.device,
         count: d._count.id,
       })),
-      browserStats: browserStats.map((b: any) => ({
+      browserStats: browserStats.map((b) => ({
         browser: b.browser,
         count: b._count.id,
+      })),
+      countryStats: countryStats.map((c) => ({
+        country: c.country,
+        count: c._count.id,
       })),
     });
   } catch (err) {
@@ -156,14 +286,68 @@ router.get('/stats', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/realtime', async (req: Request, res: Response) => {
+// ── Visitor Detail Table (Admin) ──────────────────────
+router.get('/visitors', verifyAdmin, async (req: Request, res: Response) => {
+  try {
+    const range = (req.query.range as string) || '30days';
+    const from = req.query.from as string | undefined;
+    const to = req.query.to as string | undefined;
+    const { start, end } = parseRange(range, from, to);
+    const page = Math.max(1, parseInt(req.query.page as string) || 1);
+    const pageSize = Math.min(50, Math.max(1, parseInt(req.query.pageSize as string) || 20));
+
+    const where = { createdAt: { gte: start, lte: end } };
+
+    const [data, total] = await Promise.all([
+      prisma.pageView.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: {
+          id: true,
+          page: true,
+          path: true,
+          ipAddress: true,
+          country: true,
+          city: true,
+          device: true,
+          browser: true,
+          os: true,
+          referrer: true,
+          createdAt: true,
+        },
+      }),
+      prisma.pageView.count({ where }),
+    ]);
+
+    res.json({
+      data: data.map((d) => ({
+        ...d,
+        createdAt: d.createdAt.toISOString(),
+      })),
+      pagination: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
+      },
+    });
+  } catch (err) {
+    console.error('Analytics visitors error:', err);
+    res.status(500).json({ error: 'Failed to fetch visitors' });
+  }
+});
+
+// ── Realtime (Admin) ──────────────────────────────────
+router.get('/realtime', verifyAdmin, async (req: Request, res: Response) => {
   try {
     const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
     const activeUsers = await prisma.pageView.groupBy({
       by: ['sessionId'],
-      where: { 
+      where: {
         createdAt: { gte: fiveMinutesAgo },
-        sessionId: { not: null }
+        sessionId: { not: null },
       },
     });
 

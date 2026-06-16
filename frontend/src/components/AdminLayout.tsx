@@ -141,6 +141,7 @@ export default function AdminLayout() {
     { name: 'Media & Galeri', path: '/admin/media', icon: 'perm_media' },
     { name: 'Berita', path: '/admin/news', icon: 'newspaper' },
     { name: 'Pesan', path: '/admin/messages', icon: 'mail', badge: unreadCount },
+    { name: 'Analytics', path: '/admin/analytics', icon: 'analytics', role: 'SUPER_ADMIN' },
     { name: 'Pengguna', path: '/admin/users', icon: 'group', role: 'SUPER_ADMIN' },
     { name: 'Setelan', path: '/admin/config', icon: 'settings', role: 'SUPER_ADMIN' },
   ];

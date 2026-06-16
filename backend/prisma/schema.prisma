@@ -141,6 +141,7 @@ model PageView {
   sessionId String?
   referrer  String?
   userAgent String?
+  ipAddress String?
   country   String?
   city      String?
   device    String   @default("desktop")
@@ -148,6 +149,10 @@ model PageView {
   os        String?
   isUnique  Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path])
+  @@index([sessionId])
 }
 
 model DailyStats {

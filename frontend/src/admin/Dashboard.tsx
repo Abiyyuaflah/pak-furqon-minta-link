@@ -11,6 +11,7 @@ import {
   type ActivityLog as IActivityLog,
 } from '../utils/activityLogger';
 import QuickAction from '../components/QuickAction';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
 interface DashboardStats {
   totalPartners: number;
@@ -76,6 +77,8 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [activityLogs, setActivityLogs] = useState<IActivityLog[]>([]);
   const [toast, setToast] = useState<string | null>(null);
+  const [visitorStats, setVisitorStats] = useState({ pageViews: 0, uniqueVisitors: 0 });
+  const [visitorChart, setVisitorChart] = useState<{ label: string; views: number; visitors: number }[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => { 
@@ -94,11 +97,12 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [projectsRes, servicesRes, messagesRes, partnersRes] = await Promise.allSettled([
+      const [projectsRes, servicesRes, messagesRes, partnersRes, analyticsRes] = await Promise.allSettled([
         api.get('/projects'),
         api.get('/services'),
         api.get('/contact/messages'),
         api.get('/partners'),
+        api.get('/analytics/stats', { params: { range: '7days' } }),
       ]);
 
       const services = servicesRes.status === 'fulfilled' ? servicesRes.value.data : [];
@@ -117,6 +121,11 @@ export default function Dashboard() {
 
       setRecentMessages(messages.slice(0, 5));
       setActivityLogs(getActivityLogs());
+
+      if (analyticsRes.status === 'fulfilled') {
+        setVisitorStats(analyticsRes.value.data.overview);
+        setVisitorChart(analyticsRes.value.data.hourly || []);
+      }
     } catch (err) {
       console.error('Failed to fetch dashboard data:', err);
     } finally {
@@ -207,49 +216,77 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 admin-card p-8 lg:p-10 relative overflow-hidden">
-          <div className="flex items-center gap-3 mb-10">
-             <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/40 flex items-center justify-center text-brand-600 dark:text-brand-400">
-                <MaterialIcon name="show_chart" />
-             </div>
-             <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Aktivitas Sistem</h2>
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3">
+               <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/40 flex items-center justify-center text-brand-600 dark:text-brand-400">
+                  <MaterialIcon name="show_chart" />
+               </div>
+               <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Pengunjung 7 Hari</h2>
+            </div>
+            <Link to="/admin/analytics" className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 transition-colors flex items-center gap-1">
+              Detail <MaterialIcon name="arrow_forward" className="text-sm" />
+            </Link>
           </div>
-          <div className="h-64 w-full relative">
-            <div className="absolute inset-0 flex flex-col justify-between py-2 text-[11px] font-semibold text-slate-300 dark:text-brand-800 tracking-wider z-0">
-              {[20, 10, 0].map(val => (
-                <div key={val} className="flex items-center gap-4">
-                  <span className="w-8 text-right">{val}</span>
-                  <div className="h-px w-full bg-slate-100 dark:bg-brand-800/30"></div>
-                </div>
-              ))}
-            </div>
-            <div className="absolute inset-0 ml-12 mb-8 flex items-end z-10">
-              <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 250" preserveAspectRatio="none">
-                <path d="M0,225 C150,200 300,180 450,140 C600,100 750,80 900,120 L1000,50" fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" className="drop-shadow-lg shadow-brand-500/20" />
-              </svg>
-            </div>
+          <div className="h-56 w-full">
+            {visitorChart.length === 0 ? (
+              <div className="flex items-center justify-center h-full text-slate-400 dark:text-brand-500 text-sm font-medium">
+                {loading ? 'Memuat data...' : 'Belum ada data pengunjung'}
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={visitorChart} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="miniGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#fff',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '10px',
+                      fontSize: '11px',
+                      boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                    }}
+                  />
+                  <Area type="monotone" dataKey="views" stroke="#10b981" strokeWidth={2.5} fill="url(#miniGrad)" name="Views" />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
 
         <div className="admin-card p-6 lg:p-8 flex flex-col">
-          <div className="flex items-center gap-3 mb-8">
+          <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/40 flex items-center justify-center text-brand-600 dark:text-brand-400">
-               <MaterialIcon name="history" />
+               <MaterialIcon name="group" />
             </div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Log Terbaru</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Ringkasan Kunjungan</h2>
           </div>
-          <div className="space-y-1.5 flex-1 overflow-y-auto custom-scrollbar pr-1">
-            {activityLogs.slice(0, 6).map((log) => (
-              <div key={log.id} className="flex gap-4 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-brand-900/40 transition-all group">
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${getActivityColor(log.type)}`}>
-                  <MaterialIcon name={getActivityIcon(log.type)} className="text-lg" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{log.actor}</p>
-                  <p className="text-xs text-slate-500 dark:text-brand-400 mt-0.5">{log.action} {log.target}</p>
-                  <p className="text-[10px] text-slate-400 dark:text-brand-500 mt-1 font-medium">{timeAgo(log.timestamp)}</p>
-                </div>
-              </div>
-            ))}
+          <div className="space-y-4 flex-1">
+            <div className="p-4 bg-slate-50 dark:bg-brand-900/30 rounded-xl">
+              <p className="text-[10px] font-bold text-slate-400 dark:text-brand-500 uppercase tracking-widest mb-1">Page Views (7 Hari)</p>
+              <p className="text-2xl font-bold text-slate-900 dark:text-white">
+                {loading ? '...' : visitorStats.pageViews.toLocaleString('id-ID')}
+              </p>
+            </div>
+            <div className="p-4 bg-slate-50 dark:bg-brand-900/30 rounded-xl">
+              <p className="text-[10px] font-bold text-slate-400 dark:text-brand-500 uppercase tracking-widest mb-1">Unique Visitors (7 Hari)</p>
+              <p className="text-2xl font-bold text-slate-900 dark:text-white">
+                {loading ? '...' : visitorStats.uniqueVisitors.toLocaleString('id-ID')}
+              </p>
+            </div>
+            <Link
+              to="/admin/analytics"
+              className="mt-auto flex items-center justify-center gap-2 py-3 bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 rounded-xl text-sm font-semibold hover:bg-brand-100 dark:hover:bg-brand-900/60 transition-all"
+            >
+              <MaterialIcon name="analytics" className="text-lg" />
+              Lihat Analytics Lengkap
+            </Link>
           </div>
         </div>
       </div>
