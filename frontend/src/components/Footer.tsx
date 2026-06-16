@@ -92,17 +92,6 @@ const Footer: React.FC = () => {
                 </motion.div>
               </div>
               {config.company_profile_pdf && (
-                <motion.a
-                  href={config.company_profile_pdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-2 mt-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full text-xs font-bold uppercase tracking-wider transition-all hover:shadow-lg hover:shadow-emerald-500/25"
-                >
-                  <span className="material-symbols-outlined text-sm">download</span>
-                  Unduh Company Profile
-                </motion.a>
               )}
             </motion.div>
 
