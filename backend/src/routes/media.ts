@@ -38,28 +38,33 @@ router.get('/', verifyAdmin, async (req: Request, res: Response) => {
   }
 });
 
-// Upload file to gallery
-router.post('/upload', verifyAdmin, uploadGallery.single('file'), async (req: Request, res: Response) => {
+// Upload multiple files to gallery
+router.post('/upload', verifyAdmin, uploadGallery.array('files', 20), async (req: Request, res: Response) => {
   try {
-    if (!req.file) {
-      return res.status(400).json({ error: 'No file uploaded' });
+    const files = req.files as Express.Multer.File[];
+    if (!files || files.length === 0) {
+      return res.status(400).json({ error: 'No files uploaded' });
     }
 
     const baseUrl = process.env.BASE_URL || 'http://localhost:3001';
-    const fileUrl = `${baseUrl}/uploads/gallery/${req.file.filename}`;
+    
+    const results = await Promise.all(
+      files.map(async (file) => {
+        const fileUrl = `${baseUrl}/uploads/gallery/${file.filename}`;
+        return prisma.media.create({
+          data: {
+            filename: file.originalname,
+            url: fileUrl,
+            mimeType: file.mimetype,
+            size: file.size,
+            altText: req.body.altText || null,
+            uploadedBy: req.body.uploadedBy || 'admin',
+          },
+        });
+      })
+    );
 
-    const media = await prisma.media.create({
-      data: {
-        filename: req.file.originalname,
-        url: fileUrl,
-        mimeType: req.file.mimetype,
-        size: req.file.size,
-        altText: req.body.altText || null,
-        uploadedBy: req.body.uploadedBy || 'admin',
-      },
-    });
-
-    res.status(201).json(media);
+    res.status(201).json(results);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }

@@ -71,16 +71,20 @@ export default function MediaPage() {
 
   // Media Handlers
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    
     const formData = new FormData();
-    formData.append('file', file);
+    for (let i = 0; i < files.length; i++) {
+      formData.append('files', files[i]);
+    }
+
     setIsUploading(true);
     try {
       await api.post('/media/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
-      setToast('File Berhasil Diunggah');
+      setToast(`${files.length} File Berhasil Diunggah`);
       fetchData();
     } catch {
       setToast('Gagal Mengunggah File');
@@ -223,7 +227,7 @@ export default function MediaPage() {
             <label className="w-full sm:w-auto admin-btn-primary flex items-center justify-center gap-2 cursor-pointer">
               {isUploading ? <MaterialIcon name="refresh" className="animate-spin text-lg" /> : <MaterialIcon name="upload" className="text-lg" />}
               {isUploading ? 'Mengunggah...' : 'Upload File Baru'}
-              <input type="file" className="hidden" onChange={handleFileUpload} disabled={isUploading} />
+              <input type="file" className="hidden" onChange={handleFileUpload} disabled={isUploading} multiple />
             </label>
           ) : (
             <button
